@@ -1,0 +1,36 @@
+{
+  "all_real_higher": true,
+  "n_windows": 200,
+  "suites": {
+    "l2_code": {
+      "mean_real": 0.05109050968957016,
+      "mean_real_minus_shuffled": 0.059844154278757916,
+      "mean_shuffled": -0.008753644589187766,
+      "n": 200,
+      "n_perm": 2000,
+      "paired_signflip_p": 0.0004997501249375312,
+      "perm_seed": 42,
+      "real_higher": true
+    },
+    "l2_gsm8k_solutions": {
+      "mean_real": 0.05773011622795674,
+      "mean_real_minus_shuffled": 0.07099968359121728,
+      "mean_shuffled": -0.01326956736326054,
+      "n": 200,
+      "n_perm": 2000,
+      "paired_signflip_p": 0.0004997501249375312,
+      "perm_seed": 42,
+      "real_higher": true
+    },
+    "l2_mmlu_stem_bio": {
+      "mean_real": 0.07924808912594324,
+      "mean_real_minus_shuffled": 0.0822981140397685,
+      "mean_shuffled": -0.00305002491382528,
+      "n": 200,
+      "n_perm": 2000,
+      "paired_signflip_p": 0.0004997501249375312,
+      "perm_seed": 42,
+      "real_higher": true
+    }
+  }
+}

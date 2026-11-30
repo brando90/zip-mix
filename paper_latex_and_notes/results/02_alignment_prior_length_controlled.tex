@@ -1,0 +1,41 @@
+%% title: Experiment 02 length-controlled follow-up: fixed 2048-byte windows
+%% result-date: 11-29-2026
+%% result-time: 21:11
+%% experiment: experiments/02_alignment_prior_analysis/phase3_4_length_controlled
+%% headline: Matched 2048-byte windows remove the length confound. B4--B5 beats B6--B7, and the call is literal_pass_not_goldilocks, not a mid-band peak.
+
+\section*{Experiment 02 length-controlled follow-up (11-29-2026)}
+
+\paragraph{Bottom line.}
+Fixing every scored string at 2{,}048 bytes removes the byte-length confound from the locked Phase 3--4 pilot.
+It does not produce a mid-band peak that beats both the low band and the high band.
+On the LZ4 compression ratio of the window, ZIP-FIT mean similarity in B4--B5 exceeds B6--B7 on 53 of 54 draws, and mid-band excess weight is positive on all 54.
+The pre-registered call is \texttt{literal\_pass\_not\_goldilocks} for condition L1 and condition L2, for ZIP-FIT and for Zip-Mix.
+On the full-document LZ4 compression ratio the call is \texttt{still\_refuted}.
+No model was trained. Source: \texttt{experiments/02\_alignment\_prior\_analysis/results/phase3\_4\_length\_controlled\_report.md}.
+
+\paragraph{Results.}
+Spearman correlation of full-document byte length with ZIP-FIT similarity is $-0.108$ to $+0.035$ in L1 and $-0.109$ to $+0.028$ in L2.
+The locked pilot's correlation was $-0.995$ to $-0.977$.
+The mean gap, B4+B5 minus B6+B7, is $+0.00102$ to $+0.00864$ similarity units in L1 and $+0.00517$ to $+0.01172$ in L2.
+Every excess-weight permutation $p$-value is $1.0\times 10^{-4}$ (10{,}000 shuffles, seed 42).
+One mean-gap test fails: Pile, L1 GSM8K questions, seed 42, gap $+0.00102$, permutation $p=0.089$.
+Cross-reference Spearman correlation is $0.482$ to $0.945$ in L1 and $0.462$ to $0.808$ in L2.
+USPTO Backgrounds remains rank 1 or 2 among 17 Pile domains for every L2 alignment reference.
+StackExchange is rank 1 only under the code blocks.
+
+\paragraph{Caveats.}
+The draw keeps documents of at least 2{,}048 bytes. It is not the locked 512-byte sample.
+B7 is empty or nearly empty, so the high band is B6.
+Code blocks and GSM8K solution blocks compress more tightly than the windows, and their similarity falls as compression ratio rises.
+The predicted call was \texttt{still\_refuted}. The observed call is \texttt{literal\_pass\_not\_goldilocks}.
+\texttt{pdflatex} was not available in the scoring environment, so this fragment has no companion PDF from that run.
+
+\paragraph{Appendix: method.}
+Similarity is $1-\mathrm{NCD}$ with gzip level 9.
+\[
+\mathrm{NCD}(x,y)=\frac{C(xy)-\min(C(x),C(y))}{\max(C(x),C(y))}.
+\]
+$C$ is gzip length. $x$ is the 2{,}048-byte document window and $y$ is a 2{,}048-byte reference block.
+ZIP-FIT is the mean over 32 blocks. Zip-Mix is the maximum.
+Wall clock 782 seconds, 4 CPU workers, 45{,}000 windows, seeds 42, 123, and 456.

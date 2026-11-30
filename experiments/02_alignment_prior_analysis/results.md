@@ -2,7 +2,7 @@
 
 **Status:** PILOT COMPLETE (scoring finished 11-29-2026; the 50,000-document grid and any model training are not part of this pilot)
 
-**Last updated:** 11-29-2026 20:55 PT. The Phase 3–4 pilot section below is unchanged. A separate length-controlled follow-up is running; it has no corpus scores yet.
+**Last updated:** 11-29-2026 21:11 PT. The Phase 3–4 pilot section below is unchanged. The length-controlled follow-up is scored.
 
 **Bottom line.** Q2 is not supported on this pilot. ZIP-FIT mean similarity is higher in high-CR buckets B6–B7 than in mid-CR buckets B4–B5 on all 27 draws (3 corpora × 3 alignment references × 3 seeds). The gap, B4+B5 mean minus B6+B7 mean, is −0.0459 to −0.0306 similarity units (1 − gzip normalized compression distance), and every document-resample 95 percent interval is negative. Zip-Mix maximum similarity gives the same call. Full tables: [`results/phase3_4_pilot_report.md`](results/phase3_4_pilot_report.md). Google Doc: <https://docs.google.com/document/d/1ISOrfAoetuwN9L9fbaf43OG1mxJuztO0MS9qA_XxfX0/edit>. `pdflatex` is not installed here, so `paper_latex_and_notes/results/02_alignment_prior_phase3_4.tex` has no PDF yet.
 
@@ -39,14 +39,16 @@ Permutation p-values near 1 on the negative gaps are the one-sided test for a po
 
 ## Length-controlled follow-up (condition L1 and condition L2)
 
-**Status:** RUNNING (started 11-29-2026 20:55 PT). No corpus document has been scored. Predictions are in [`phase3_4_length_controlled/PROTOCOL.md`](phase3_4_length_controlled/PROTOCOL.md). The predicted ZIP-FIT call on the 2,048-byte window, for both conditions, is `still_refuted`.
+**Status:** COMPLETE (scored 11-29-2026 21:11 PT; 45,000 windows; 0 missing draws; wall clock 782 seconds)
+
+**Bottom line.** Matched 2,048-byte windows remove the byte-length confound. Spearman correlation of full-document byte length with ZIP-FIT mean similarity is −0.109 to +0.035. On the window LZ4 compression ratio, B4–B5 mean similarity minus B6–B7 mean similarity is positive on 53 of 54 ZIP-FIT draws (+0.00102 to +0.00864 in condition L1; +0.00517 to +0.01172 in condition L2). Excess weight is positive on all 54 draws, permutation p = 1.0×10⁻⁴. The call is `literal_pass_not_goldilocks` for both conditions: B4–B5 beats B6–B7, and it does not beat the low band on enough alignment references in every corpus. The predicted call was `still_refuted`. On the full-document LZ4 compression ratio the call is `still_refuted`. Report: [`results/phase3_4_length_controlled_report.md`](results/phase3_4_length_controlled_report.md).
 
 | Piece | State |
 |---|---|
-| Procedure, predictions, and unit tests | DONE before scoring. 11 new tests plus the locked 14. |
-| Score 5,000 × 3 corpora × seeds 42, 123, 456, conditions L1 and L2 | Not started |
-| Permutation tests, bootstrap intervals, report | Not started |
+| Procedure and tests | DONE before scoring. [`phase3_4_length_controlled/PROTOCOL.md`](phase3_4_length_controlled/PROTOCOL.md). 11 unit tests. |
+| Score 5,000 × 3 corpora × seeds 42, 123, 456 | DONE. 9/9 draws. |
+| Permutation tests, bootstrap intervals, report | DONE. Window-CR call `literal_pass_not_goldilocks`. Full-document CR call `still_refuted`. |
 
-The locked pilot's decision rule is not the rule for this follow-up. `expt_v2` remains the 1,024-byte short-question window and is not this run.
+`expt_v2` remains the 1,024-byte short-question window. The locked Phase 3–4 decision rule was not edited.
 
-**TLDR-end:** [zip-mix: exp02 length-controlled] Condition L1 and L2 are locked and not yet scored. The predicted ZIP-FIT call is still_refuted on both.
+**TLDR-end:** [zip-mix: exp02 length-controlled] Matched 2,048-byte windows remove the length confound. B4–B5 beats B6–B7 on 53/54 ZIP-FIT draws; the call is literal_pass_not_goldilocks, and the full-document CR call stays still_refuted.

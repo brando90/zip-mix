@@ -294,7 +294,7 @@ def stream_documents(corpus: str, n: int, seed: int, buffer: int, max_seen: int)
                 "window_bytes": len(window),
                 "cr_lz4_full": cr_full,
                 "window_sha256": sha256_bytes(window),
-                "text_prefix": window.decode("utf-8", errors="replace")[:240],
+                "text_prefix": " ".join(window.decode("utf-8", errors="replace").split())[:240],
                 "window": window,
             })
             if len(rows) % 1000 == 0:
@@ -663,11 +663,17 @@ def make_figures(bucket_rows_in: list[dict], pairs: list[dict]) -> None:
             sub = frame[(frame["condition"] == condition) & (frame["corpus"] == corpus)]
             for suite in suites:
                 one = sub[sub["suite"] == suite]
+                xs = []
                 means = []
                 for bucket_index in range(pc.N_BUCKETS):
-                    vals = one[one["bucket_index"] == bucket_index]["mean_similarity"].to_numpy(dtype=float)
-                    means.append(float(np.nanmean(vals)) if len(vals) else np.nan)
-                ax.plot(range(pc.N_BUCKETS), means, marker="o", label=suite.replace(condition.lower() + "_", ""))
+                    sl = one[one["bucket_index"] == bucket_index]
+                    # A mean over fewer than 30 documents in a draw is not plotted.
+                    if sl.empty or float(sl["n"].mean()) < 30:
+                        continue
+                    vals = sl["mean_similarity"].to_numpy(dtype=float)
+                    xs.append(bucket_index)
+                    means.append(float(np.nanmean(vals)))
+                ax.plot(xs, means, marker="o", label=lc.SUITE_LABEL[suite].split(",")[0])
             ax.set_xticks(range(pc.N_BUCKETS), list(pc.P7_NAMES))
             ax.grid(True)
             ax.set_title(f"{condition}, {corpus}")
