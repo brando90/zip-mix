@@ -1,0 +1,73 @@
+{
+  "wall_seconds": 344.41676926612854,
+  "written": [
+    "/agent/repos/zip-mix/experiments/02_alignment_prior_analysis/results/ncd_pilot_fineweb_edu_seed42.csv",
+    "/agent/repos/zip-mix/experiments/02_alignment_prior_analysis/results/ncd_pilot_fineweb_edu_seed123.csv",
+    "/agent/repos/zip-mix/experiments/02_alignment_prior_analysis/results/ncd_pilot_fineweb_edu_seed456.csv"
+  ],
+  "failures": [
+    {
+      "corpus": "dclm",
+      "seed": 42,
+      "error": "Compression type zstd not supported"
+    },
+    {
+      "corpus": "dclm",
+      "seed": 123,
+      "error": "Compression type zstd not supported"
+    },
+    {
+      "corpus": "dclm",
+      "seed": 456,
+      "error": "Compression type zstd not supported"
+    },
+    {
+      "corpus": "pile",
+      "seed": 42,
+      "error": "Compression type zstd not supported"
+    },
+    {
+      "corpus": "pile",
+      "seed": 123,
+      "error": "Compression type zstd not supported"
+    },
+    {
+      "corpus": "pile",
+      "seed": 456,
+      "error": "Compression type zstd not supported"
+    }
+  ],
+  "reference_manifest": "val_suite_manifest_seed42.json",
+  "controls": {
+    "pos_max": 0.9108910891089109,
+    "pos_mean": 0.30588773609209996,
+    "neg_max": 0.03656307129798908,
+    "doc_bytes": 524,
+    "n_items": 8,
+    "max_beats_mean": true,
+    "copy_beats_noise": true
+  },
+  "n": 5000,
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "corpora": [
+    "fineweb_edu",
+    "dclm",
+    "pile"
+  ],
+  "val_n": 200,
+  "reference_seed": 42,
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "datasets": "5.2.0",
+    "lz4": "4.4.5",
+    "pyarrow": "24.0.0"
+  },
+  "command": "experiments/02_alignment_prior_analysis/scripts/02_compute_ncd.py --corpora fineweb_edu,dclm,pile --seeds 42,123,456 --n 5000 --val-n 200 --reference-seed 42 --workers 4"
+}

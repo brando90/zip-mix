@@ -232,7 +232,11 @@ This experiment directly fills the following paper sections:
 - Outputs: `results/phase2_*.csv|png`, `results/phase2_report.md`. Pilot scale only (the 500K plan is not run); no ZIP-FIT scoring (Phase 3 not started; scripts 02-04 still unwritten).
 - Findings (pilot): FineWeb-EDU and DCLM quartiles match Compel's reported ones to within 0.02; share of docs inside Compel's [0.65, 0.80] band is 64.7% (FineWeb-EDU), 61.9% (DCLM), 50.0% (Pile). Pile is wider and left-skewed (IQR 0.160, skew -0.79). Pairwise KS D is 0.09-0.20 (Cohen's d 0.24-0.54), so corpora differ modestly; p-values are not informative at this n.
 
-## Phase 3–4 pilot (locked 11-29-2026, scores not yet run)
+## Phase 3–4 pilot (scored 11-29-2026)
+
+Q2 is not supported. ZIP-FIT mean similarity is higher in B6–B7 than in B4–B5 on all 27 draws. Ledger: [`results.md`](results.md). Report: [`results/phase3_4_pilot_report.md`](results/phase3_4_pilot_report.md).
+
+## Phase 3–4 procedure
 
 Procedure: [`PROTOCOL.md`](PROTOCOL.md). Live ledger: [`results.md`](results.md).
 

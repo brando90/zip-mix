@@ -50,6 +50,8 @@ def fmt(x, digits=4):
 def fmt_p(p):
     if p is None or not np.isfinite(p):
         return "NA"
+    if p == 0:
+        return "<1e-300"
     if p < 1e-4:
         return f"{p:.1e}"
     return f"{p:.4f}"
@@ -398,6 +400,30 @@ def write_report(tests, quart, cross, sens, extreme_rows, groups_by_agg, calls, 
     lines.append("As of 11-29-2026 (America/Los_Angeles). UTC date of the run is in the timing log below.")
     lines.append("")
     lines.append(f"**Bottom line.** {bottom}")
+    zfit = tests[tests["aggregation"] == "zipfit_mean"]
+    lines.append("")
+    lines.append(
+        "Reading the sign, not only the p-value. "
+        f"On all {len(zfit)} ZIP-FIT draws, mid-band mean similarity minus high-band mean similarity is negative "
+        f"({fmt(zfit['mean_diff'].min(), 4)} to {fmt(zfit['mean_diff'].max(), 4)} similarity units). "
+        "Every bootstrap interval for that gap lies below zero. "
+        "The permutation test is one-sided for a positive gap. When the estimate is negative, the p-value sits near 1. "
+        "That is the opposite of the hypothesis, not an inconclusive test. "
+        f"FineWeb-EDU excess weight is {fmt(zfit.loc[zfit.corpus=='fineweb_edu','excess_mid'].min())} to "
+        f"{fmt(zfit.loc[zfit.corpus=='fineweb_edu','excess_mid'].max())}. "
+        f"DCLM excess weight is {fmt(zfit.loc[zfit.corpus=='dclm','excess_mid'].min())} to "
+        f"{fmt(zfit.loc[zfit.corpus=='dclm','excess_mid'].max())}. "
+        "Both are below the document share. "
+        f"The Pile excess weight is positive, {fmt(zfit.loc[zfit.corpus=='pile','excess_mid'].min())} to "
+        f"{fmt(zfit.loc[zfit.corpus=='pile','excess_mid'].max())}, and part A passes there, "
+        "because low-CR buckets score even lower and the sum shifts toward B4–B5. "
+        "Part B still fails on the Pile: B6–B7 has the higher mean. "
+        f"Spearman correlation of byte length with ZIP-FIT MMLU similarity is "
+        f"{fmt(zfit.loc[zfit.suite=='mmlu','spearman_length_score'].min(), 3)} to "
+        f"{fmt(zfit.loc[zfit.suite=='mmlu','spearman_length_score'].max(), 3)}. "
+        "Short documents score higher. The three references are all short questions, and their document orderings "
+        "move together (see the cross-reference table)."
+    )
     lines.append("")
     lines.append(
         "This is a compression-scoring pilot. It does not train a model, and it does not measure "
@@ -512,9 +538,30 @@ def write_report(tests, quart, cross, sens, extreme_rows, groups_by_agg, calls, 
     lines.append("")
     lines.append(
         "Partial r is the Pearson partial correlation of ZIP-FIT similarity with LZ4 CR, controlling for byte length. "
-        "A mid-band peak is not a straight line in CR, so a near-zero partial correlation does not by itself fail the length split. "
-        "The length split is the quartile sign check in column `length split`."
+        "It stays positive, about 0.4 to 0.7, so a straight-line length control does not remove the rise of similarity with CR. "
+        "The rank partial correlation in the later table is negative. The two controls disagree, and neither is the pass/fail rule. "
+        "The length split column is the quartile sign check. A positive partial correlation is a rise toward high CR, not a peak in B4–B5."
     )
+    lines.append("")
+    lines.append(
+        "Byte-length quartiles, ZIP-FIT, MMLU validation, seed 42. "
+        "Mean gap is mid-band mean minus high-band mean inside that quartile. "
+        "The other references track MMLU (Spearman above 0.996). "
+        "A quartile is eligible for the decision only when both bands have at least 30 documents. "
+        "The longest quartile has almost no B6–B7 documents, because high CR on this draw is mostly short text."
+    )
+    lines.append("")
+    qshow = quart[(quart["aggregation"] == "zipfit_mean") & (quart["suite"] == "mmlu") & (quart["seed"] == 42)]
+    qrows = []
+    for rec in qshow.sort_values(["corpus", "quartile"]).itertuples(index=False):
+        qrows.append([
+            rec.corpus, f"Q{int(rec.quartile) + 1}", rec.n, rec.n_mid, rec.n_high,
+            fmt(rec.mean_diff, 5), "yes" if rec.eligible else "no",
+        ])
+    lines.append(_md_table(
+        ["corpus", "length quartile", "n", "n in B4+B5", "n in B6+B7", "mid minus high", "eligible"],
+        qrows,
+    ))
     lines.append("")
     lines.append("### Majority across seeds")
     lines.append("")
@@ -571,7 +618,7 @@ def write_report(tests, quart, cross, sens, extreme_rows, groups_by_agg, calls, 
     lines.append(_md_table(
         ["corpus", "seed", "Spearman LZ4 CR vs gzip CR", "Spearman length vs LZ4 CR",
          "Spearman length vs ZIP-FIT MMLU", "Spearman ZIP-FIT MMLU vs LZ4 CR",
-         "rank partial similarity vs CR | length", "fraction of pairwise similarities below 0"],
+         "rank partial, CR given length", "fraction of pairwise similarities below 0"],
         comp_rows,
     ))
     lines.append("")
@@ -651,6 +698,17 @@ def write_report(tests, quart, cross, sens, extreme_rows, groups_by_agg, calls, 
     lines.append("")
     lines.append("## Timing and regenerate")
     lines.append("")
+    attempt1 = os.path.join(RESULTS, "ncd_pilot_run_summary_attempt1.json")
+    if os.path.exists(attempt1):
+        lines.append(
+            "The first scoring attempt wrote the three FineWeb-EDU files and then failed on DCLM and the Pile "
+            "with `Compression type zstd not supported` (the filesystem library had no zstd codec). "
+            "That attempt is `results/ncd_pilot_run_summary_attempt1.json`. "
+            "Installing the `zstandard` package and rerunning the same command kept the FineWeb-EDU files and "
+            "completed DCLM and the Pile. The document count, seeds, and alignment references did not change. "
+            "The datasets are public. The first failure was a missing codec."
+        )
+        lines.append("")
     summary_path = os.path.join(RESULTS, "ncd_pilot_run_summary.json")
     if os.path.exists(summary_path):
         with open(summary_path) as handle:

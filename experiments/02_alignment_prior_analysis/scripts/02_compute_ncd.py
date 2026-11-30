@@ -281,6 +281,9 @@ def one_corpus(corpus, seed, n, buffer, max_seen, workers, prepared, level):
         records.append(rec)
     frame = pd.DataFrame(records)
     frame.to_csv(out_csv, index=False)
+    failed_marker = os.path.join(RESULTS, f"ncd_pilot_{corpus}_seed{seed}_FAILED.json")
+    if os.path.exists(failed_marker):
+        os.remove(failed_marker)
     # Local text cache is gitignored. It is not required to regenerate the tables.
     try:
         os.makedirs(CACHE, exist_ok=True)

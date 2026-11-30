@@ -1,0 +1,31 @@
+{
+  "corpus": "dclm",
+  "hf": {
+    "path": "mlfoundations/dclm-baseline-1.0",
+    "name": null,
+    "split": "train"
+  },
+  "seed": 123,
+  "n_kept": 5000,
+  "min_bytes": 512,
+  "shuffle_buffer": 10000,
+  "max_seen": 200000,
+  "gzip_level": 9,
+  "workers": 4,
+  "sampling": "HF streaming IterableDataset.shuffle(seed, buffer_size) then the first N documents with at least 512 bytes",
+  "wall_seconds": 139.6743369102478,
+  "score_seconds": 129.02964245500016,
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "datasets": "5.2.0",
+    "lz4": "4.4.5",
+    "pyarrow": "24.0.0"
+  },
+  "output": "ncd_pilot_dclm_seed123.csv",
+  "n_seen": 5291,
+  "n_short_dropped": 291,
+  "lz4_seconds": 0.09369391300560892
+}
