@@ -8,7 +8,7 @@
 |---|---|---|
 | [00_related_work](00_related_work/README.md) | Historical literature notes | Retained; current source-verified design is in Experiment 04 |
 | [01_compression_threshold_buckets](01_compression_threshold_buckets/README.md) | Compression-bucket proposal | Proposal |
-| [02_alignment_prior_analysis](02_alignment_prior_analysis/README.md) | Public corpus compression distributions and priors | 20,000-document pilots committed (`results/cr_pilot_*.csv`); Phase 2 CR-distribution analysis done on CPU, [report](02_alignment_prior_analysis/results/phase2_report.md); ZIP-FIT scoring (Phase 3) not started |
+| [02_alignment_prior_analysis](02_alignment_prior_analysis/README.md) | Public corpus compression distributions and priors | 20,000-document CR pilots and Phase 2 report committed; Phase 3–4 scoring procedure locked 11-29-2026 in [PROTOCOL.md](02_alignment_prior_analysis/PROTOCOL.md), corpus NCD scores not finished ([ledger](02_alignment_prior_analysis/results.md)) |
 | [03_zipmix_fixes_doremi_proxy_mixtures](03_zipmix_fixes_doremi_proxy_mixtures/README.md) | Earlier robust-optimization proxy-mixture proposal (grounded redesign 10-05-2026) | Designed, not run; blocked on the Experiment 02 gate |
 | [04_validation_guided_zipmix](04_validation_guided_zipmix/README.md) | Nine methods × three seeds; from-scratch target/broad held-out language-model loss | 27/27 complete; prespecified gain criterion not met; [results](04_validation_guided_zipmix/results.md) |
 | [05_validation_guided_sft](05_validation_guided_sft/README.md) | Seven methods × three seeds; Qwen2.5-0.5B supervised multiple-choice fine-tuning | 21/21 complete; positive shuffled/wrong-target contrasts, below unchanged base; [results](05_validation_guided_sft/results.md) |

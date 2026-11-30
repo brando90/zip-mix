@@ -104,7 +104,9 @@ def zipfit_score(doc: str, val_suite: list[str]) -> float:
     return max(scores)  # max-similarity (following ZIP-FIT paper)
 ```
 
-**Note:** NCD uses gzip (not LZ4) — this is deliberate and matches the ZIP-FIT paper. LZ4 is for CR computation; gzip's higher compression gives more discriminative NCD scores.
+**Note:** NCD uses gzip (not LZ4). LZ4 is for CR computation; gzip is the NCD compressor.
+
+**Name correction (11-29-2026).** The snippet above returns the maximum and calls that maximum ZIP-FIT. That name is wrong. Zip-Mix is the maximum over reference strings. ZIP-FIT (arXiv:2410.18194) is the mean. The Phase 3–4 pilot in [`PROTOCOL.md`](PROTOCOL.md) reports the two aggregations separately and does not average them. The snippet is left as the original design note.
 
 **Subsample for NCD:** NCD is O(n) per pair, so use a **stratified subsample** of 50K docs per corpus (stratified by CR quintile to preserve distribution shape). Each call to `zipfit_score` computes NCD against every item in the validation suite and returns the max. Total NCD calls = 50K docs × ≤200 val items × 5 suites × 3 corpora = up to 150M NCD pair evaluations (each requiring 3 gzip calls). To keep this tractable: (1) subsample each validation suite to at most 200 representative items, and (2) parallelize aggressively with `multiprocessing`.
 
@@ -229,3 +231,16 @@ This experiment directly fills the following paper sections:
 - Command: `python scripts/02_cr_distribution.py` (CPU, seconds). Inputs: committed `results/cr_pilot_*.csv` (20,000 docs per corpus, seed 42, LZ4 frame default, docs < 512 B dropped; meta JSONs). Env: Python 3.12, pandas 3.1.0, scipy 1.18.1, matplotlib 3.11.2, numpy.
 - Outputs: `results/phase2_*.csv|png`, `results/phase2_report.md`. Pilot scale only (the 500K plan is not run); no ZIP-FIT scoring (Phase 3 not started; scripts 02-04 still unwritten).
 - Findings (pilot): FineWeb-EDU and DCLM quartiles match Compel's reported ones to within 0.02; share of docs inside Compel's [0.65, 0.80] band is 64.7% (FineWeb-EDU), 61.9% (DCLM), 50.0% (Pile). Pile is wider and left-skewed (IQR 0.160, skew -0.79). Pairwise KS D is 0.09-0.20 (Cohen's d 0.24-0.54), so corpora differ modestly; p-values are not informative at this n.
+
+## Phase 3–4 pilot (locked 11-29-2026, scores not yet run)
+
+Procedure: [`PROTOCOL.md`](PROTOCOL.md). Live ledger: [`results.md`](results.md).
+
+```bash
+python3 -m pytest -q experiments/02_alignment_prior_analysis/tests/test_prior_core.py
+python3 experiments/02_alignment_prior_analysis/scripts/02_compute_ncd.py --corpora fineweb_edu,dclm,pile --seeds 42,123,456 --n 5000 --val-n 200 --reference-seed 42 --workers 4
+python3 experiments/02_alignment_prior_analysis/scripts/03_compute_priors.py
+python3 experiments/02_alignment_prior_analysis/scripts/04_analysis.py
+```
+
+The pilot scores 5,000 documents per corpus per seed (seeds 42, 123, 456) against MMLU validation, GSM8K train questions, and ARC-Challenge validation. It reports mean similarity and excess weight (sum-score alpha minus the document share) for Zip-Mix maximum similarity and ZIP-FIT mean similarity separately. It is not the 50,000-document grid in the design above.
