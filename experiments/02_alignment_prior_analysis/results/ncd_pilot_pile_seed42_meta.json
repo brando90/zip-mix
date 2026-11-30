@@ -1,0 +1,31 @@
+{
+  "corpus": "pile",
+  "hf": {
+    "path": "monology/pile-uncopyrighted",
+    "name": null,
+    "split": "train"
+  },
+  "seed": 42,
+  "n_kept": 5000,
+  "min_bytes": 512,
+  "shuffle_buffer": 10000,
+  "max_seen": 200000,
+  "gzip_level": 9,
+  "workers": 4,
+  "sampling": "HF streaming IterableDataset.shuffle(seed, buffer_size) then the first N documents with at least 512 bytes",
+  "wall_seconds": 135.81622433662415,
+  "score_seconds": 131.40571640000007,
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "datasets": "5.2.0",
+    "lz4": "4.4.5",
+    "pyarrow": "24.0.0"
+  },
+  "output": "ncd_pilot_pile_seed42.csv",
+  "n_seen": 5648,
+  "n_short_dropped": 648,
+  "lz4_seconds": 0.12111859199740138
+}

@@ -1,0 +1,31 @@
+{
+  "corpus": "fineweb_edu",
+  "hf": {
+    "path": "HuggingFaceFW/fineweb-edu",
+    "name": "sample-10BT",
+    "split": "train"
+  },
+  "seed": 456,
+  "n_kept": 5000,
+  "min_bytes": 512,
+  "shuffle_buffer": 10000,
+  "max_seen": 200000,
+  "gzip_level": 9,
+  "workers": 4,
+  "sampling": "HF streaming IterableDataset.shuffle(seed, buffer_size) then the first N documents with at least 512 bytes",
+  "wall_seconds": 101.18868470191956,
+  "score_seconds": 86.70781450499999,
+  "versions": {
+    "python": "3.12.3",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "datasets": "5.2.0",
+    "lz4": "4.4.5",
+    "pyarrow": "24.0.0"
+  },
+  "output": "ncd_pilot_fineweb_edu_seed456.csv",
+  "n_seen": 5064,
+  "n_short_dropped": 64,
+  "lz4_seconds": 1.7163671490093293
+}

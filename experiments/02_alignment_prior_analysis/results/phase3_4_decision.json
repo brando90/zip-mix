@@ -1,0 +1,367 @@
+{
+  "calls": {
+    "zipmix_max": {
+      "call": "not_supported",
+      "n_complete": 9,
+      "n_ab": 0,
+      "n_abc": 0,
+      "per_corpus_ab": {
+        "fineweb_edu": 0,
+        "dclm": 0,
+        "pile": 0
+      },
+      "per_corpus_abc": {
+        "fineweb_edu": 0,
+        "dclm": 0,
+        "pile": 0
+      }
+    },
+    "zipfit_mean": {
+      "call": "not_supported",
+      "n_complete": 9,
+      "n_ab": 0,
+      "n_abc": 0,
+      "per_corpus_ab": {
+        "fineweb_edu": 0,
+        "dclm": 0,
+        "pile": 0
+      },
+      "per_corpus_abc": {
+        "fineweb_edu": 0,
+        "dclm": 0,
+        "pile": 0
+      }
+    }
+  },
+  "groups": {
+    "zipmix_max": [
+      {
+        "corpus": "fineweb_edu",
+        "suite": "mmlu",
+        "aggregation": "zipmix_max",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "fail",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": -0.023778535047079274,
+        "excess_max": -0.021771099405988315,
+        "diff_min": -0.05157939644070986,
+        "diff_max": -0.049799460430110645
+      },
+      {
+        "corpus": "fineweb_edu",
+        "suite": "gsm8k",
+        "aggregation": "zipmix_max",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "fail",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": -0.04937186432528018,
+        "excess_max": -0.04761999782323523,
+        "diff_min": -0.052909827341491716,
+        "diff_max": -0.050717403264510734
+      },
+      {
+        "corpus": "fineweb_edu",
+        "suite": "arc",
+        "aggregation": "zipmix_max",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "fail",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": -0.044449875782873405,
+        "excess_max": -0.04233546807710631,
+        "diff_min": -0.05453017171173049,
+        "diff_max": -0.05259147601478949
+      },
+      {
+        "corpus": "dclm",
+        "suite": "mmlu",
+        "aggregation": "zipmix_max",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "fail",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": -0.06295515945654934,
+        "excess_max": -0.05131030384974489,
+        "diff_min": -0.053232752619824394,
+        "diff_max": -0.05126867598481266
+      },
+      {
+        "corpus": "dclm",
+        "suite": "gsm8k",
+        "aggregation": "zipmix_max",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "fail",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": -0.0968571147996824,
+        "excess_max": -0.0816823152175824,
+        "diff_min": -0.05350463145867426,
+        "diff_max": -0.05208487101146036
+      },
+      {
+        "corpus": "dclm",
+        "suite": "arc",
+        "aggregation": "zipmix_max",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "fail",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": -0.09329840972380471,
+        "excess_max": -0.07848626936381697,
+        "diff_min": -0.055311749271314596,
+        "diff_max": -0.05341624106372412
+      },
+      {
+        "corpus": "pile",
+        "suite": "mmlu",
+        "aggregation": "zipmix_max",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "pass",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": 0.03495015341620694,
+        "excess_max": 0.03879417848521877,
+        "diff_min": -0.036510528595166944,
+        "diff_max": -0.035564216933730616
+      },
+      {
+        "corpus": "pile",
+        "suite": "gsm8k",
+        "aggregation": "zipmix_max",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "pass",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": 0.021786000007186557,
+        "excess_max": 0.02667141473419521,
+        "diff_min": -0.03766150141186164,
+        "diff_max": -0.03708338762679857
+      },
+      {
+        "corpus": "pile",
+        "suite": "arc",
+        "aggregation": "zipmix_max",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "pass",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": 0.025020339720119744,
+        "excess_max": 0.02944170065567342,
+        "diff_min": -0.03904041218522601,
+        "diff_max": -0.03857634805546875
+      }
+    ],
+    "zipfit_mean": [
+      {
+        "corpus": "fineweb_edu",
+        "suite": "mmlu",
+        "aggregation": "zipfit_mean",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "fail",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": -0.04652874086937542,
+        "excess_max": -0.045070103124015604,
+        "diff_min": -0.04397560160196797,
+        "diff_max": -0.042469411358818966
+      },
+      {
+        "corpus": "fineweb_edu",
+        "suite": "gsm8k",
+        "aggregation": "zipfit_mean",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "fail",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": -0.055524321973766555,
+        "excess_max": -0.05381823997195245,
+        "diff_min": -0.043940257564501185,
+        "diff_max": -0.04235425289551926
+      },
+      {
+        "corpus": "fineweb_edu",
+        "suite": "arc",
+        "aggregation": "zipfit_mean",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "fail",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": -0.053434242422487066,
+        "excess_max": -0.05182767118535081,
+        "diff_min": -0.04478729305849019,
+        "diff_max": -0.043171752294901375
+      },
+      {
+        "corpus": "dclm",
+        "suite": "mmlu",
+        "aggregation": "zipfit_mean",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "fail",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": -0.09675854446820886,
+        "excess_max": -0.08153417264416013,
+        "diff_min": -0.04500018461880187,
+        "diff_max": -0.043660963996509726
+      },
+      {
+        "corpus": "dclm",
+        "suite": "gsm8k",
+        "aggregation": "zipfit_mean",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "fail",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": -0.10722877906745076,
+        "excess_max": -0.09055913932119775,
+        "diff_min": -0.04484543602769944,
+        "diff_max": -0.043864883732309595
+      },
+      {
+        "corpus": "dclm",
+        "suite": "arc",
+        "aggregation": "zipfit_mean",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "fail",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": -0.10606405468217,
+        "excess_max": -0.09039139665509294,
+        "diff_min": -0.045868091727032996,
+        "diff_max": -0.04436787898958356
+      },
+      {
+        "corpus": "pile",
+        "suite": "mmlu",
+        "aggregation": "zipfit_mean",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "pass",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": 0.027392034100746476,
+        "excess_max": 0.031898947293900415,
+        "diff_min": -0.03121113179276558,
+        "diff_max": -0.03055624118458393
+      },
+      {
+        "corpus": "pile",
+        "suite": "gsm8k",
+        "aggregation": "zipfit_mean",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "pass",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": 0.01912285793162294,
+        "excess_max": 0.023972127237557928,
+        "diff_min": -0.031924277384079616,
+        "diff_max": -0.031245232433201854
+      },
+      {
+        "corpus": "pile",
+        "suite": "arc",
+        "aggregation": "zipfit_mean",
+        "n_seeds_present": 3,
+        "seeds_present": [
+          42,
+          123,
+          456
+        ],
+        "A": "pass",
+        "B": "fail",
+        "C": "fail",
+        "excess_min": 0.021666936739876186,
+        "excess_max": 0.025800051548377,
+        "diff_min": -0.032894068198116445,
+        "diff_max": -0.03201555565976024
+      }
+    ]
+  },
+  "missing": []
+}

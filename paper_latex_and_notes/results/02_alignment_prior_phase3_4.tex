@@ -1,0 +1,39 @@
+%% title: Experiment 02 Phase 3--4 pilot: ZIP-FIT similarity by compression bucket
+%% result-date: 11-29-2026
+%% result-time: 19:40
+%% experiment: experiments/02_alignment_prior_analysis
+%% headline: Q2 is not supported. B6--B7 has higher ZIP-FIT mean similarity than B4--B5 on all 27 draws.
+
+\section*{Experiment 02 Phase 3--4 pilot (11-29-2026)}
+
+\paragraph{Bottom line.}
+Q2 is not supported on this CPU pilot.
+ZIP-FIT mean similarity is higher in high compression-ratio buckets B6--B7 than in mid buckets B4--B5 on all 27 draws (3 corpora $\times$ 3 alignment references $\times$ 3 seeds).
+The gap, mean similarity in B4+B5 minus mean similarity in B6+B7, is $-0.0459$ to $-0.0306$ similarity units ($1$ minus gzip normalized compression distance).
+Every document-resample 95 percent interval for that gap is negative.
+Zip-Mix maximum similarity receives the same call.
+This pilot does not train a model and does not measure held-out loss.
+Source: \texttt{experiments/02\_alignment\_prior\_analysis/results.md} and \texttt{results/phase3\_4\_pilot\_report.md}.
+Google Doc: \url{https://docs.google.com/document/d/1ISOrfAoetuwN9L9fbaf43OG1mxJuztO0MS9qA_XxfX0/edit}.
+
+\paragraph{Results.}
+Zero of nine corpus-by-reference settings pass both pre-registered parts A and B.
+Part A asks whether sum-score weight on B4+B5 exceeds that band's document share (one-sided permutation, not a comparison to $1/7$).
+Part B asks whether the mean similarity in B4+B5 exceeds the mean in B6+B7.
+FineWeb-EDU and DCLM fail both.
+The Pile passes A (excess $0.0191$ to $0.0319$) and fails B.
+Spearman correlation of byte length with ZIP-FIT MMLU similarity is $-0.995$ to $-0.977$.
+Inside byte-length quartiles the gap shrinks toward zero, and the longest quartile has almost no B6--B7 documents.
+Spearman correlation between the three short-question references is above $0.996$.
+
+\paragraph{Caveats.}
+The draw is 5{,}000 documents per corpus per seed after a 512-byte minimum, not the 50{,}000-document grid.
+The alignment references are MMLU validation, GSM8K train questions, and ARC-Challenge validation, 200 strings each, answers excluded.
+They are the strings inside the distance, not a model test split.
+A missing zstd codec blocked the first DCLM and Pile attempt; the same command completed after the codec was installed, and the FineWeb-EDU files were kept.
+
+\paragraph{Appendix: method.}
+No model. Gzip level 9. LZ4 compression ratio defines P7 buckets.
+Zip-Mix is the maximum similarity. ZIP-FIT (arXiv:2410.18194) is the mean similarity.
+The two are reported separately.
+Seeds 42, 123, and 456. The permutation and bootstrap settings are in \texttt{PROTOCOL.md}.
