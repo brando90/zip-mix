@@ -234,8 +234,8 @@ def sampling_probabilities(arm, data, cfg, seed):
 
 
 def exponentiated_update(weights, scores, eta=1.0, smoothing=0.0):
-    w = torch.as_tensor(weights, dtype=torch.float64)
-    s = torch.as_tensor(scores, dtype=torch.float64, device=w.device)
+    w = torch.as_tensor(weights, dtype=torch.float64, device="cpu")
+    s = torch.as_tensor(scores, dtype=torch.float64, device="cpu")
     if not torch.isfinite(w).all() or not torch.isfinite(s).all() or torch.any(w <= 0):
         raise ValueError("nonfinite score or nonpositive weight in mixture update")
     p = torch.softmax(w.log() + eta * s, dim=0)
@@ -259,7 +259,7 @@ def doge_update(weights, train_gradients, target_gradient, lr, mu, smoothing=0.0
     scores = train_gradients @ target_gradient
     scores = scores / (train_gradients.norm(dim=1).mean() + 1e-6)
     scores = scores.clamp(-score_clip, score_clip)
-    new_weights = exponentiated_update(weights, scores, lr / mu, smoothing)
+    new_weights = exponentiated_update(weights, scores.detach().cpu(), lr / mu, smoothing)
     return new_weights, scores
 
 
@@ -321,8 +321,11 @@ def autocast_context(cfg):
 
 
 def sync(cfg):
-    if torch.device(cfg.device).type == "cuda":
+    dev_type = torch.device(cfg.device).type
+    if dev_type == "cuda":
         torch.cuda.synchronize()
+    elif dev_type == "mps":
+        torch.mps.synchronize()
 
 
 def batch_tensor(tokens, indices, cfg):
@@ -380,7 +383,7 @@ def train_stage(cfg, train, dev, directory, stage, seed, fingerprint,
     domain_ids = np.unique(train["domain"])
     domain_indices = [np.flatnonzero(train["domain"] == k) for k in domain_ids]
     k = len(domain_ids)
-    weights = torch.full((k,), 1 / k, dtype=torch.float64, device=cfg.device)
+    weights = torch.full((k,), 1 / k, dtype=torch.float64)
     weight_sum = torch.zeros_like(weights)
     seen = np.zeros(len(train["tokens"]), dtype=np.int64)
     counters = {"optimizer_tokens": 0, "forward_only_tokens": 0, "gradient_probe_tokens": 0}
@@ -392,8 +395,8 @@ def train_stage(cfg, train, dev, directory, stage, seed, fingerprint,
             raise ValueError("checkpoint identity mismatch")
         model.load_state_dict(saved["model"])
         optimizer.load_state_dict(saved["optimizer"])
-        weights = saved["weights"].to(cfg.device)
-        weight_sum = saved["weight_sum"].to(cfg.device)
+        weights = saved["weights"].cpu().to(torch.float64)
+        weight_sum = saved["weight_sum"].cpu().to(torch.float64)
         counters, seen = saved["counters"], saved["seen"]
         start_step, elapsed_previous = saved["step"], saved["wall_seconds"]
         restore_rng(saved["rng"], rng)
@@ -438,8 +441,8 @@ def train_stage(cfg, train, dev, directory, stage, seed, fingerprint,
                     with torch.no_grad():
                         ref_nll = causal_token_nll(reference, batch_tensor(train["tokens"], indices, cfg))
                 scores = (nll.detach() - ref_nll).clamp_min(0).reshape(k, -1).mean(dim=1)
-                weights = exponentiated_update(weights, scores, cfg.doremi_eta, cfg.smoothing)
-                loss = (nll.reshape(k, -1).mean(dim=1) * weights.to(nll.dtype)).sum()
+                weights = exponentiated_update(weights, scores.detach().cpu(), cfg.doremi_eta, cfg.smoothing)
+                loss = (nll.reshape(k, -1).mean(dim=1) * weights.to(device=nll.device, dtype=nll.dtype)).sum()
                 loss.backward()
                 counters["forward_only_tokens"] += len(indices) * cfg.seq_len
             elif method == "doge":
@@ -456,12 +459,12 @@ def train_stage(cfg, train, dev, directory, stage, seed, fingerprint,
                 train_gradients = torch.stack(train_gradients)
                 weights, scores = doge_update(weights, train_gradients, target_gradient, lr, cfg.doge_mu,
                                               cfg.doge_smoothing, cfg.doge_score_clip)
-                combined_gradient = weights.to(train_gradients.dtype) @ train_gradients
+                combined_gradient = weights.to(device=train_gradients.device, dtype=train_gradients.dtype) @ train_gradients
                 offset = 0
                 for p in params:
                     p.grad = combined_gradient[offset:offset + p.numel()].reshape_as(p).clone()
                     offset += p.numel()
-                loss = (torch.stack(losses) * weights).sum()
+                loss = (torch.stack(losses) * weights.to(device=train_gradients.device, dtype=train_gradients.dtype)).sum()
                 counters["gradient_probe_tokens"] += cfg.dev_batch_size * cfg.seq_len
             else:
                 raise ValueError("unknown proxy method")
@@ -516,7 +519,7 @@ def _evaluate_split_file(model, eval_path, prefix, cfg, metrics, arrays):
             for i in range(0, len(tokens), cfg.eval_batch_size):
                 with autocast_context(cfg):
                     nll = causal_token_nll(model, batch_tensor(tokens, slice(i, i + cfg.eval_batch_size), cfg))
-                losses.append(nll.mean(dim=1).double().cpu().numpy())
+                losses.append(nll.mean(dim=1).cpu().double().numpy())
             per_example = np.concatenate(losses)
             if not np.isfinite(per_example).all():
                 raise ValueError("nonfinite evaluation loss")
@@ -652,7 +655,7 @@ def main():
             atomic_json(frozen_path, {**identity, "fingerprint": fingerprint, "frozen_at": utc_now(),
                                       "runtime": {"torch": torch.__version__, "numpy": np.__version__,
                                                   "python": platform.python_version(), "cuda": torch.version.cuda,
-                                                  "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu"}})
+                                                  "device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else ("mps" if torch.device(cfg.device).type == "mps" else "cpu")}})
         train, dev = load_training_data(args.data_dir, cfg)
         manifest_path = args.output_dir / "manifest.json"
         if manifest_path.exists():

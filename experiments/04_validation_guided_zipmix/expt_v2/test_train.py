@@ -127,3 +127,38 @@ def test_dual_window_evaluation_cli_and_analysis(tmp_path):
     assert analysis["primary_arm"] == "zipmix_domain_bin"
     assert "domain_matched_zipmix" in analysis["primary_minus_baseline"]
     assert "fresh_target" in analysis["within_domain_conditional_minus_token_proportional"]
+
+
+@pytest.mark.skipif(not torch.backends.mps.is_available(), reason="MPS unavailable")
+def test_mps_fp32_end_to_end_including_doremi_and_doge(tmp_path):
+    data_dir, output_dir = tmp_path / "data", tmp_path / "results_mps"
+    data_dir.mkdir()
+    data = synthetic_data()
+    np.savez(data_dir / "train.npz", **data)
+    rng = np.random.default_rng(41)
+    np.savez(data_dir / "dev.npz", tokens=rng.integers(0, 11, (4, 5), dtype=np.int32), domain=np.zeros(4, dtype=np.int32))
+    np.savez(data_dir / "eval.npz", target_tokens=rng.integers(0, 11, (4, 5), dtype=np.int32),
+             target_domain=np.array([0, 0, 2, 2], dtype=np.int32),
+             broad_tokens=rng.integers(0, 11, (4, 5), dtype=np.int32),
+             broad_domain=np.array([0, 0, 2, 2], dtype=np.int32))
+    np.savez(data_dir / "eval_window2.npz", target_tokens=rng.integers(0, 11, (3, 5), dtype=np.int32),
+             target_domain=np.array([0, 2, 2], dtype=np.int32),
+             broad_tokens=rng.integers(0, 11, (3, 5), dtype=np.int32),
+             broad_domain=np.array([0, 1, 2], dtype=np.int32))
+    cfg = tiny_config(
+        arms=["token_proportional", "zipmix_domain_bin", "doremi", "doge"],
+        seeds=[0], final_steps=1, proxy_steps=1, reference_steps=1,
+        device="mps", precision="fp32",
+    )
+    config_path = tmp_path / "config_mps.json"
+    config_path.write_text(json.dumps(asdict(cfg)))
+    script_dir = Path(__file__).parent
+    command = [sys.executable, str(script_dir / "train.py"), "--data-dir", str(data_dir),
+               "--output-dir", str(output_dir), "--config", str(config_path)]
+    result = subprocess.run(command, text=True, capture_output=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    from analyze import analyze
+    analysis = analyze(output_dir)
+    assert analysis["full_clean_matrix"]
+    for arm in cfg.arms:
+        assert np.isfinite(analysis["arms"][arm]["fresh_target_nll"]["mean"])
