@@ -1,0 +1,149 @@
+{
+  "calls": {
+    "L1": {
+      "zipfit_mean__cr_lz4_full": "still_refuted",
+      "zipfit_mean__cr_lz4_win": "literal_pass_not_goldilocks",
+      "zipmix_max__cr_lz4_full": "still_refuted",
+      "zipmix_max__cr_lz4_win": "literal_pass_not_goldilocks"
+    },
+    "L2": {
+      "zipfit_mean__cr_lz4_full": "still_refuted",
+      "zipfit_mean__cr_lz4_win": "literal_pass_not_goldilocks",
+      "zipmix_max__cr_lz4_full": "still_refuted",
+      "zipmix_max__cr_lz4_win": "literal_pass_not_goldilocks"
+    }
+  },
+  "command": "experiments/02_alignment_prior_analysis/phase3_4_length_controlled/run_length_controlled.py --workers 4",
+  "corpora": [
+    "fineweb_edu",
+    "dclm",
+    "pile"
+  ],
+  "failures": [],
+  "n_blocks": 32,
+  "n_docs": 5000,
+  "positive_control_ok": true,
+  "prediction_check": [
+    {
+      "condition": "L1",
+      "match": false,
+      "observed": "literal_pass_not_goldilocks",
+      "predicted": "still_refuted",
+      "quantity": "q2_zipfit"
+    },
+    {
+      "condition": "L1",
+      "match": false,
+      "observed": "literal_pass_not_goldilocks",
+      "predicted": "still_refuted",
+      "quantity": "q2_zipmix"
+    },
+    {
+      "condition": "L1",
+      "match": true,
+      "observed": "length_decoupled",
+      "predicted": "length_decoupled",
+      "quantity": "length"
+    },
+    {
+      "condition": "L1",
+      "match": true,
+      "observed": "partial_retarget",
+      "predicted": "partial_retarget",
+      "quantity": "retarget"
+    },
+    {
+      "condition": "L2",
+      "match": false,
+      "observed": "literal_pass_not_goldilocks",
+      "predicted": "still_refuted",
+      "quantity": "q2_zipfit"
+    },
+    {
+      "condition": "L2",
+      "match": false,
+      "observed": "literal_pass_not_goldilocks",
+      "predicted": "still_refuted",
+      "quantity": "q2_zipmix"
+    },
+    {
+      "condition": "L2",
+      "match": true,
+      "observed": "length_decoupled",
+      "predicted": "length_decoupled",
+      "quantity": "length"
+    },
+    {
+      "condition": "L2",
+      "match": true,
+      "observed": "retargets",
+      "predicted": "retargets",
+      "quantity": "retarget"
+    }
+  ],
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "shuffled_reference_control": {
+    "all_real_higher": true,
+    "n_windows": 200,
+    "suites": {
+      "l2_code": {
+        "mean_real": 0.05109050968957016,
+        "mean_real_minus_shuffled": 0.059844154278757916,
+        "mean_shuffled": -0.008753644589187766,
+        "n": 200,
+        "n_perm": 2000,
+        "paired_signflip_p": 0.0004997501249375312,
+        "perm_seed": 42,
+        "real_higher": true
+      },
+      "l2_gsm8k_solutions": {
+        "mean_real": 0.05773011622795674,
+        "mean_real_minus_shuffled": 0.07099968359121728,
+        "mean_shuffled": -0.01326956736326054,
+        "n": 200,
+        "n_perm": 2000,
+        "paired_signflip_p": 0.0004997501249375312,
+        "perm_seed": 42,
+        "real_higher": true
+      },
+      "l2_mmlu_stem_bio": {
+        "mean_real": 0.07924808912594324,
+        "mean_real_minus_shuffled": 0.0822981140397685,
+        "mean_shuffled": -0.00305002491382528,
+        "n": 200,
+        "n_perm": 2000,
+        "paired_signflip_p": 0.0004997501249375312,
+        "perm_seed": 42,
+        "real_higher": true
+      }
+    }
+  },
+  "versions": {
+    "datasets": "5.2.0",
+    "lz4": "4.4.5",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "pyarrow": "26.0.1",
+    "python": "3.12.3",
+    "scipy": "1.18.1",
+    "zstandard": "0.25.0"
+  },
+  "wall_seconds": 782.4703030586243,
+  "window_bytes": 2048,
+  "written": [
+    "/agent/repos/zip-mix/experiments/02_alignment_prior_analysis/phase3_4_length_controlled/results/scores_fineweb_edu_seed42.csv",
+    "/agent/repos/zip-mix/experiments/02_alignment_prior_analysis/phase3_4_length_controlled/results/scores_fineweb_edu_seed123.csv",
+    "/agent/repos/zip-mix/experiments/02_alignment_prior_analysis/phase3_4_length_controlled/results/scores_fineweb_edu_seed456.csv",
+    "/agent/repos/zip-mix/experiments/02_alignment_prior_analysis/phase3_4_length_controlled/results/scores_dclm_seed42.csv",
+    "/agent/repos/zip-mix/experiments/02_alignment_prior_analysis/phase3_4_length_controlled/results/scores_dclm_seed123.csv",
+    "/agent/repos/zip-mix/experiments/02_alignment_prior_analysis/phase3_4_length_controlled/results/scores_dclm_seed456.csv",
+    "/agent/repos/zip-mix/experiments/02_alignment_prior_analysis/phase3_4_length_controlled/results/scores_pile_seed42.csv",
+    "/agent/repos/zip-mix/experiments/02_alignment_prior_analysis/phase3_4_length_controlled/results/scores_pile_seed123.csv",
+    "/agent/repos/zip-mix/experiments/02_alignment_prior_analysis/phase3_4_length_controlled/results/scores_pile_seed456.csv"
+  ]
+}

@@ -1,0 +1,452 @@
+[
+  {
+    "cr_lz4_win": 0.8564453125,
+    "doc_id": "fineweb_edu_seed42_001145",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2455,
+    "similarity": 0.027083333333333348,
+    "stratum": "lowest",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "223. The preposition \u1f10\u03be (or \u1f10\u03ba) usually expresses motion out from an object. It is not used purely adverbially, but there are many examples of tmesis.\n\u1f10\u03be \u1f14\u03c1\u03bf\u03bd \u1f15\u03bd\u03c4\u03bf, \u1f10\u03ba \u03b4\u03ad \u03bf\u1f31 \u1f21\u03bd\u03af\u03bf\u03c7\u03bf\u03c2 \u03c0\u03bb\u03ae\u03b3\u03b7 \u03c6\u03c1\u03ad\u03bd\u03b1\u03c2\nhis chari\u03bfteer lost (lit. was stuck out of) h"
+  },
+  {
+    "cr_lz4_win": 0.66845703125,
+    "doc_id": "fineweb_edu_seed42_002212",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2894,
+    "similarity": 0.03847052790518756,
+    "stratum": "lowest",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "EUdict :: English-Chinese dictionary\nResults for: [Zhen1 zhu1 gang3] Pearl Harbor (Hawaii) Translations: 1 \u2013 30 / 74 English Chinese (jade), Yao, mother-of-pearl \u7464 [yao2] (jade), Yao, mother-of-pearl \u7476 [yao2] (pearl) \u74b8 [bin1] a pearl, a jew"
+  },
+  {
+    "cr_lz4_win": 0.828125,
+    "doc_id": "fineweb_edu_seed42_004363",
+    "domain": "fineweb_edu",
+    "full_byte_length": 7173,
+    "similarity": 0.04476696647587898,
+    "stratum": "lowest",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "GPG or GNU Privacy Guard is an \"encryption\" thing by Free Software Foundation which is a free implementation from OpenPGP standard. In internet, you cannot trust anyone especially in using services you don't know how it works under the hood"
+  },
+  {
+    "cr_lz4_win": 0.83251953125,
+    "doc_id": "fineweb_edu_seed42_003299",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2589,
+    "similarity": 0.0463960231980116,
+    "stratum": "lowest",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "There's the Old English dumb, but for\nDUMB the dictionary offers the Indo-European root dheu (to rise in a cloud. .\n.related to defective perception or wits). TeeMaiR (a dental-shift from\nDM)means to rise in a cloud see THYME.\nDIM is traced"
+  },
+  {
+    "cr_lz4_win": 0.837890625,
+    "doc_id": "fineweb_edu_seed42_004568",
+    "domain": "fineweb_edu",
+    "full_byte_length": 8787,
+    "similarity": 0.04695767195767196,
+    "stratum": "lowest",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "Harivamsha MahA PurANam - ViShNu Parva\nharivamsha in the\nmahAbharata - viShNuparva\nLesson 9 - Moving to Vrindavana\nevaM vR^ikAMshcha tAndR^iShTvA vardhamAnAndurAsadAn |\nsastrIpumAnsa ghoSho vai samasto.amantrayattadA ||2-9-1\n(O janamejaya) "
+  },
+  {
+    "cr_lz4_win": 0.7626953125,
+    "doc_id": "fineweb_edu_seed42_004227",
+    "domain": "fineweb_edu",
+    "full_byte_length": 6429,
+    "similarity": 0.07925712503074314,
+    "stratum": "middle",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "There is a lot of chicken jargon that gets thrown around, which can be quite confusing, especially if you\u2019ve never owned chooks before. One of the first peculiar terms new chicken enthusiasts encounter is \u201cpullet\u201d. In context it often seems"
+  },
+  {
+    "cr_lz4_win": 0.75341796875,
+    "doc_id": "fineweb_edu_seed42_002082",
+    "domain": "fineweb_edu",
+    "full_byte_length": 4559,
+    "similarity": 0.07925813018474653,
+    "stratum": "middle",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "The Death And Life Of The Great Lakes Pdf\n- and pdf\n- Tuesday, June 1, 2021 2:11:00 AM\n- 1 comment\nFile Name: the death and life of the great lakes .zip\n- Discussion questions for \u2018The Death and Life of the Great Lakes\u2019\n- PDF Download The D"
+  },
+  {
+    "cr_lz4_win": 0.78857421875,
+    "doc_id": "fineweb_edu_seed42_004057",
+    "domain": "fineweb_edu",
+    "full_byte_length": 4543,
+    "similarity": 0.07926324510113823,
+    "stratum": "middle",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "Manchuria, the northeastern part of China, known to the Chinese as Dongbei (\u201cthe Northeast\u201d). It is a geographical and historical region that consists of Heilongjiang, Jilin and Liaoning provinces and the eastern half of the autonomous regi"
+  },
+  {
+    "cr_lz4_win": 0.76025390625,
+    "doc_id": "fineweb_edu_seed42_001647",
+    "domain": "fineweb_edu",
+    "full_byte_length": 8590,
+    "similarity": 0.07926541987896558,
+    "stratum": "middle",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "I would like to write a paper about how headphones change the way people turn public space into their own private space. My thesis statement is \u201d How headphones demarcate personal space\u201d. Headphones help demarcate personal space even though"
+  },
+  {
+    "cr_lz4_win": 0.77294921875,
+    "doc_id": "fineweb_edu_seed42_002408",
+    "domain": "fineweb_edu",
+    "full_byte_length": 3229,
+    "similarity": 0.0792656010499508,
+    "stratum": "middle",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "With many people still without power in areas hit by Hurricanes Harvey and Irma, the Electrical Safety Foundation International (ESFI) is providing the following safety tips for homeowners:\nPortable generators can be a convenient source of "
+  },
+  {
+    "cr_lz4_win": 0.74853515625,
+    "doc_id": "fineweb_edu_seed42_002470",
+    "domain": "fineweb_edu",
+    "full_byte_length": 5102,
+    "similarity": 0.09750864877752999,
+    "stratum": "highest",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "Rare disease day falls on the last day of February every year.\nThe National Congenital Anomaly and Rare Disease Register (NCARDRS) has been working with stakeholders in the rare disease community to find out what our rare disease priorities"
+  },
+  {
+    "cr_lz4_win": 0.74560546875,
+    "doc_id": "fineweb_edu_seed42_000792",
+    "domain": "fineweb_edu",
+    "full_byte_length": 7186,
+    "similarity": 0.0984278706201283,
+    "stratum": "highest",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "Spreadsheets are one of the most useful work tools today , especially when it comes to calculating the percentage in Excel.\nIts use is not limited to any area , this type of calculations are necessary in different areas. In offices, stores,"
+  },
+  {
+    "cr_lz4_win": 0.64306640625,
+    "doc_id": "fineweb_edu_seed42_001865",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2733,
+    "similarity": 0.09859538946553549,
+    "stratum": "highest",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "What is Expected Value?\nExpected value (also known as EV, expectation, average, or mean value) is a long-run average value of random variables. It also indicates the probability-weighted average of all possible values.\nExpected value is a c"
+  },
+  {
+    "cr_lz4_win": 0.74609375,
+    "doc_id": "fineweb_edu_seed42_001803",
+    "domain": "fineweb_edu",
+    "full_byte_length": 8947,
+    "similarity": 0.09873026874939517,
+    "stratum": "highest",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "The electronics industry is one of the most rapidly expanding industries, with an almost unlimited range of applications. Printed circuit boards (PCBs) are found in many domestic, industrial, automotive and military devices and require prot"
+  },
+  {
+    "cr_lz4_win": 0.7119140625,
+    "doc_id": "fineweb_edu_seed42_001799",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2351,
+    "similarity": 0.10016932017062835,
+    "stratum": "highest",
+    "suite": "l2_mmlu_stem_bio",
+    "text_prefix": "Attributing changes in food insecurity to a changing climate\nIt is generally accepted that climate change is having a negative impact on food security. However, most of the literature variously focuses on the complex and many mechanisms lin"
+  },
+  {
+    "cr_lz4_win": 0.8564453125,
+    "doc_id": "fineweb_edu_seed42_001145",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2455,
+    "similarity": 0.023759920634920658,
+    "stratum": "lowest",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "223. The preposition \u1f10\u03be (or \u1f10\u03ba) usually expresses motion out from an object. It is not used purely adverbially, but there are many examples of tmesis.\n\u1f10\u03be \u1f14\u03c1\u03bf\u03bd \u1f15\u03bd\u03c4\u03bf, \u1f10\u03ba \u03b4\u03ad \u03bf\u1f31 \u1f21\u03bd\u03af\u03bf\u03c7\u03bf\u03c2 \u03c0\u03bb\u03ae\u03b3\u03b7 \u03c6\u03c1\u03ad\u03bd\u03b1\u03c2\nhis chari\u03bfteer lost (lit. was stuck out of) h"
+  },
+  {
+    "cr_lz4_win": 0.8369140625,
+    "doc_id": "fineweb_edu_seed42_000550",
+    "domain": "fineweb_edu",
+    "full_byte_length": 3804,
+    "similarity": 0.023805401662049856,
+    "stratum": "lowest",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "Study skills tips for third graders\nLHeterodyne weakest of his deration Roscoe and predicts inventorially! Sturgis helpless and babbling rocket and its sensors hyphenizing Mumms aristocratically. Janos furcate marinate his study instruments"
+  },
+  {
+    "cr_lz4_win": 0.66845703125,
+    "doc_id": "fineweb_edu_seed42_002212",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2894,
+    "similarity": 0.026897969052224364,
+    "stratum": "lowest",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "EUdict :: English-Chinese dictionary\nResults for: [Zhen1 zhu1 gang3] Pearl Harbor (Hawaii) Translations: 1 \u2013 30 / 74 English Chinese (jade), Yao, mother-of-pearl \u7464 [yao2] (jade), Yao, mother-of-pearl \u7476 [yao2] (pearl) \u74b8 [bin1] a pearl, a jew"
+  },
+  {
+    "cr_lz4_win": 0.826171875,
+    "doc_id": "fineweb_edu_seed42_000169",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2324,
+    "similarity": 0.028287304204451774,
+    "stratum": "lowest",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "\u6587\u732e\u30bf\u30a4\u30c8\u30eb\uff1aPRIMARY HEALTH CARE -theory and practice-(BMJ books).\n\u96d1\u8a8c\u540d\u30fb\u66f8\u7c4d\u540d\uff1aBlackwell Publishing. P23-56\nTwo medical disciplines are very important to effective practice\n1 Biomedical science (anatomy, physiology, pathology, cardiology, pharmacolog"
+  },
+  {
+    "cr_lz4_win": 0.8173828125,
+    "doc_id": "fineweb_edu_seed42_002324",
+    "domain": "fineweb_edu",
+    "full_byte_length": 3897,
+    "similarity": 0.030225889513108607,
+    "stratum": "lowest",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "English belongs to the Indo-European language family, of which Sanskrit is the oldest existing language. Here we will take a look at some English words and prefixes that are very similar to Sanskrit.\n|karsharpan / karsha (coin)||cash|\n|mukh"
+  },
+  {
+    "cr_lz4_win": 0.7978515625,
+    "doc_id": "fineweb_edu_seed42_002322",
+    "domain": "fineweb_edu",
+    "full_byte_length": 5283,
+    "similarity": 0.057306255835667605,
+    "stratum": "middle",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "By Matt Doll, Minnesota Environmental Partnership\nYesterday, September 21, the City of Minneapolis partnered with Move Minneapolis to celebrate World Car Free Day, marked by cities around the world as a day to raise awareness of the many su"
+  },
+  {
+    "cr_lz4_win": 0.7734375,
+    "doc_id": "fineweb_edu_seed42_000825",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2125,
+    "similarity": 0.057306763285024154,
+    "stratum": "middle",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "Sacred Heart Seminary and School of Theology (Wisconsin)\nWhen Catholics think of the Church and science, they often squirm with thoughts of Galileo; rarely to they contemplate the rich legacy of Catholic scientists in the past or the acclai"
+  },
+  {
+    "cr_lz4_win": 0.7177734375,
+    "doc_id": "fineweb_edu_seed42_004178",
+    "domain": "fineweb_edu",
+    "full_byte_length": 5128,
+    "similarity": 0.057311020762870535,
+    "stratum": "middle",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "Should we restore or protect, on land or in the sea, to best benefit marine ecosystems?\nWe developed a model that compared restoration to protection, on either the land or in the ocean, to maximise the extent of coastal marine ecosystems\nWe"
+  },
+  {
+    "cr_lz4_win": 0.74267578125,
+    "doc_id": "fineweb_edu_seed42_000278",
+    "domain": "fineweb_edu",
+    "full_byte_length": 6944,
+    "similarity": 0.05731201171875,
+    "stratum": "middle",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "The 1995 fissure eruption in Cha das Caldeiras :\nAfter a seismic swarm, discussed below , the initial strombolian activity localizes from April 2 on a crack on the southwest flank of Pico do Fogo . A cinder cone called Pico Pequeno, was bui"
+  },
+  {
+    "cr_lz4_win": 0.8251953125,
+    "doc_id": "fineweb_edu_seed42_004132",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2266,
+    "similarity": 0.05731981981981982,
+    "stratum": "middle",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "By Bill Gregware\nPresident Obama's long-touted plan to put 1 million electric cars on the road by 2015 is hitting some bumps in road. The \"bumps\" are American consumers who are not convinced it's a good idea to plunk down an exorbitant amou"
+  },
+  {
+    "cr_lz4_win": 0.71728515625,
+    "doc_id": "fineweb_edu_seed42_001215",
+    "domain": "fineweb_edu",
+    "full_byte_length": 4986,
+    "similarity": 0.08301130784067033,
+    "stratum": "highest",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "86 is conjectured to be the largest power of 2 not containing a zero. This simply stated conjecture has proven itself to be proof-resistant. Let us see why.\nWhat is the probability that the nth power of two will not have any zeroes? The fir"
+  },
+  {
+    "cr_lz4_win": 0.64306640625,
+    "doc_id": "fineweb_edu_seed42_001865",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2733,
+    "similarity": 0.08332292611181744,
+    "stratum": "highest",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "What is Expected Value?\nExpected value (also known as EV, expectation, average, or mean value) is a long-run average value of random variables. It also indicates the probability-weighted average of all possible values.\nExpected value is a c"
+  },
+  {
+    "cr_lz4_win": 0.6943359375,
+    "doc_id": "fineweb_edu_seed42_004535",
+    "domain": "fineweb_edu",
+    "full_byte_length": 5205,
+    "similarity": 0.08641359989845615,
+    "stratum": "highest",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "What is basic mathematics?\nBasic Mathematics is define as the \u201cthe science of Quantity\u201d it gives you the basic concepts of mathematics. Every student must know these concepts and practice them in daily life through word problems.\nBasic math"
+  },
+  {
+    "cr_lz4_win": 0.6923828125,
+    "doc_id": "fineweb_edu_seed42_003928",
+    "domain": "fineweb_edu",
+    "full_byte_length": 3251,
+    "similarity": 0.08844039358413026,
+    "stratum": "highest",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "8,000 schools use Gynzy\n92,000 teachers use Gynzy\n1,600,000 students use Gynzy\nStudents learn that in addition, it does not matter if the addends swap places, because the total remains the same.\nStart with decomposing by using beads. You co"
+  },
+  {
+    "cr_lz4_win": 0.63232421875,
+    "doc_id": "fineweb_edu_seed42_001497",
+    "domain": "fineweb_edu",
+    "full_byte_length": 7118,
+    "similarity": 0.0925788885025115,
+    "stratum": "highest",
+    "suite": "l2_gsm8k_solutions",
+    "text_prefix": "Common stock dividend distributable is reported in the stockholders equity\nThis will normally have the effect of reducing the market price of the share by half, so that the total market capitalization remains unchanged. When it actually dis"
+  },
+  {
+    "cr_lz4_win": 0.8564453125,
+    "doc_id": "fineweb_edu_seed42_001145",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2455,
+    "similarity": 0.014310515873015867,
+    "stratum": "lowest",
+    "suite": "l2_code",
+    "text_prefix": "223. The preposition \u1f10\u03be (or \u1f10\u03ba) usually expresses motion out from an object. It is not used purely adverbially, but there are many examples of tmesis.\n\u1f10\u03be \u1f14\u03c1\u03bf\u03bd \u1f15\u03bd\u03c4\u03bf, \u1f10\u03ba \u03b4\u03ad \u03bf\u1f31 \u1f21\u03bd\u03af\u03bf\u03c7\u03bf\u03c2 \u03c0\u03bb\u03ae\u03b3\u03b7 \u03c6\u03c1\u03ad\u03bd\u03b1\u03c2\nhis chari\u03bfteer lost (lit. was stuck out of) h"
+  },
+  {
+    "cr_lz4_win": 0.8369140625,
+    "doc_id": "fineweb_edu_seed42_000550",
+    "domain": "fineweb_edu",
+    "full_byte_length": 3804,
+    "similarity": 0.018871191135734072,
+    "stratum": "lowest",
+    "suite": "l2_code",
+    "text_prefix": "Study skills tips for third graders\nLHeterodyne weakest of his deration Roscoe and predicts inventorially! Sturgis helpless and babbling rocket and its sensors hyphenizing Mumms aristocratically. Janos furcate marinate his study instruments"
+  },
+  {
+    "cr_lz4_win": 0.837890625,
+    "doc_id": "fineweb_edu_seed42_004568",
+    "domain": "fineweb_edu",
+    "full_byte_length": 8787,
+    "similarity": 0.02813602292768961,
+    "stratum": "lowest",
+    "suite": "l2_code",
+    "text_prefix": "Harivamsha MahA PurANam - ViShNu Parva\nharivamsha in the\nmahAbharata - viShNuparva\nLesson 9 - Moving to Vrindavana\nevaM vR^ikAMshcha tAndR^iShTvA vardhamAnAndurAsadAn |\nsastrIpumAnsa ghoSho vai samasto.amantrayattadA ||2-9-1\n(O janamejaya) "
+  },
+  {
+    "cr_lz4_win": 0.66845703125,
+    "doc_id": "fineweb_edu_seed42_002212",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2894,
+    "similarity": 0.028197533849129593,
+    "stratum": "lowest",
+    "suite": "l2_code",
+    "text_prefix": "EUdict :: English-Chinese dictionary\nResults for: [Zhen1 zhu1 gang3] Pearl Harbor (Hawaii) Translations: 1 \u2013 30 / 74 English Chinese (jade), Yao, mother-of-pearl \u7464 [yao2] (jade), Yao, mother-of-pearl \u7476 [yao2] (pearl) \u74b8 [bin1] a pearl, a jew"
+  },
+  {
+    "cr_lz4_win": 0.826171875,
+    "doc_id": "fineweb_edu_seed42_000169",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2324,
+    "similarity": 0.02828730420445177,
+    "stratum": "lowest",
+    "suite": "l2_code",
+    "text_prefix": "\u6587\u732e\u30bf\u30a4\u30c8\u30eb\uff1aPRIMARY HEALTH CARE -theory and practice-(BMJ books).\n\u96d1\u8a8c\u540d\u30fb\u66f8\u7c4d\u540d\uff1aBlackwell Publishing. P23-56\nTwo medical disciplines are very important to effective practice\n1 Biomedical science (anatomy, physiology, pathology, cardiology, pharmacolog"
+  },
+  {
+    "cr_lz4_win": 0.7734375,
+    "doc_id": "fineweb_edu_seed42_000560",
+    "domain": "fineweb_edu",
+    "full_byte_length": 4151,
+    "similarity": 0.0508188824662813,
+    "stratum": "middle",
+    "suite": "l2_code",
+    "text_prefix": "The federal government must spend up to $12 billion to improve the nation\u2019s flood maps and should do more to steer development out of flood-prone areas, according to two recent studies that warn about increasing flood damage from climate ch"
+  },
+  {
+    "cr_lz4_win": 0.7822265625,
+    "doc_id": "fineweb_edu_seed42_004064",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2326,
+    "similarity": 0.05081977317554242,
+    "stratum": "middle",
+    "suite": "l2_code",
+    "text_prefix": "Snare drums are a type of drum that makes a distinct cracking sound when hit with a drumstick. They are also the type of drum on which the drum roll was perfected. These drums owe their sound to snares, which are plastic, gut, or metal cord"
+  },
+  {
+    "cr_lz4_win": 0.80029296875,
+    "doc_id": "fineweb_edu_seed42_003103",
+    "domain": "fineweb_edu",
+    "full_byte_length": 5361,
+    "similarity": 0.05082762557077627,
+    "stratum": "middle",
+    "suite": "l2_code",
+    "text_prefix": "David Bourget (Western Ontario)\nDavid Chalmers (ANU, NYU)\nRafael De Clercq\nJack Alan Reynolds\nLearn more about PhilPapers\nOUP Oxford (2011)\nWith more people in the world living into older age, Alzheimer's and other Dementias: The Facts take"
+  },
+  {
+    "cr_lz4_win": 0.78271484375,
+    "doc_id": "fineweb_edu_seed42_004226",
+    "domain": "fineweb_edu",
+    "full_byte_length": 3750,
+    "similarity": 0.05083333333333334,
+    "stratum": "middle",
+    "suite": "l2_code",
+    "text_prefix": "Alopecia areata is the autoimmune disease that can lead to hair loss. Since this is an autoimmune disease, it is the body\u2019s own immune system that is attacking the hair follicles. It sometimes appears as mild and patchy hair loss but if mor"
+  },
+  {
+    "cr_lz4_win": 0.77392578125,
+    "doc_id": "fineweb_edu_seed42_000481",
+    "domain": "fineweb_edu",
+    "full_byte_length": 5270,
+    "similarity": 0.050835396039604,
+    "stratum": "middle",
+    "suite": "l2_code",
+    "text_prefix": "Without a family, probably each of us is as incomplete as the other. It is said that a brick and mortar house transforms into a home, only when there is love and affection and a sense of care and belongingness among the members of the famil"
+  },
+  {
+    "cr_lz4_win": 0.6884765625,
+    "doc_id": "fineweb_edu_seed42_004118",
+    "domain": "fineweb_edu",
+    "full_byte_length": 3063,
+    "similarity": 0.08220248091441168,
+    "stratum": "highest",
+    "suite": "l2_code",
+    "text_prefix": "In machine learning, our main motive is to create a model that can predict the output from new data. We can do this by training the model.\nSo this recipe is a short example of how to make predictions using keras model?\nimport pandas as pd i"
+  },
+  {
+    "cr_lz4_win": 0.7001953125,
+    "doc_id": "fineweb_edu_seed42_004855",
+    "domain": "fineweb_edu",
+    "full_byte_length": 6312,
+    "similarity": 0.08468122983031372,
+    "stratum": "highest",
+    "suite": "l2_code",
+    "text_prefix": "In this article, you will learn how to use the SUM formula in Excel.\nIn Microsoft Excel, the SUM function adds together a range of cells.\nThe SUM formula in Excel is beneficial in various situations when you need to sum up a range of values"
+  },
+  {
+    "cr_lz4_win": 0.64306640625,
+    "doc_id": "fineweb_edu_seed42_001865",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2733,
+    "similarity": 0.08624172691705018,
+    "stratum": "highest",
+    "suite": "l2_code",
+    "text_prefix": "What is Expected Value?\nExpected value (also known as EV, expectation, average, or mean value) is a long-run average value of random variables. It also indicates the probability-weighted average of all possible values.\nExpected value is a c"
+  },
+  {
+    "cr_lz4_win": 0.6591796875,
+    "doc_id": "fineweb_edu_seed42_000864",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2453,
+    "similarity": 0.09234891680961163,
+    "stratum": "highest",
+    "suite": "l2_code",
+    "text_prefix": "Before I start with control flow tools, here are a few definitions:\n- Value: Basic units of data. Eg-\n- Variable: A name that refers to a value. Eg-\nvaris the variable.\n- Statement: A section of code that represents a command or action.\n- O"
+  },
+  {
+    "cr_lz4_win": 0.630859375,
+    "doc_id": "fineweb_edu_seed42_003189",
+    "domain": "fineweb_edu",
+    "full_byte_length": 2670,
+    "similarity": 0.108879504573911,
+    "stratum": "highest",
+    "suite": "l2_code",
+    "text_prefix": "In this post, we will learn how to print an array in reverse order in Python. For example, if the array is [1, 2, 3, 4, 5], it will print it in reverse order i.e. from the last element to the first element:\n5 4 3 2 1\nWe will use a loop to d"
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "corpus": "dclm",
+  "gzip_level": 9,
+  "hf": {
+    "name": null,
+    "path": "mlfoundations/dclm-baseline-1.0",
+    "split": "train"
+  },
+  "lz4_full_seconds": 0.10719125799766971,
+  "max_seen": 200000,
+  "min_raw_bytes": 2048,
+  "n_blocks": 32,
+  "n_kept": 5000,
+  "n_seen": 7749,
+  "n_short_dropped": 2749,
+  "output": "scores_dclm_seed123.csv",
+  "sampling": "HF streaming IterableDataset.shuffle(seed, buffer_size) then the first N documents with at least 2048 UTF-8 bytes. The scored string is the first window_bytes of that document. This is not the Phase 3-4 512-byte draw.",
+  "score_seconds": 18.975483779,
+  "seed": 123,
+  "shuffle_buffer": 10000,
+  "versions": {
+    "datasets": "5.2.0",
+    "lz4": "4.4.5",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "pyarrow": "26.0.1",
+    "python": "3.12.3",
+    "scipy": "1.18.1",
+    "zstandard": "0.25.0"
+  },
+  "wall_seconds": 30.55997896194458,
+  "window_bytes": 2048,
+  "window_std": 0.0,
+  "workers": 4
+}

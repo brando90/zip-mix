@@ -1,0 +1,295 @@
+corpus,seed,domain,suite,condition,n,mean_similarity
+pile,42,ArXiv,l1_mmlu,L1,156,0.07661588807769955
+pile,42,DM Mathematics,l1_mmlu,L1,141,0.0005757387471867591
+pile,42,Enron Emails,l1_mmlu,L1,11,0.07382259181023897
+pile,42,EuroParl,l1_mmlu,L1,6,0.023121925776838043
+pile,42,FreeLaw,l1_mmlu,L1,278,0.06828573471307306
+pile,42,Github,l1_mmlu,L1,526,0.03740367997744326
+pile,42,Gutenberg (PG-19),l1_mmlu,L1,3,0.06337020154067091
+pile,42,HackerNews,l1_mmlu,L1,38,0.07436951088054214
+pile,42,NIH ExPorter,l1_mmlu,L1,70,0.08416949953293333
+pile,42,PhilPapers,l1_mmlu,L1,1,0.04803139078693405
+pile,42,Pile-CC,l1_mmlu,L1,1691,0.07872795831430741
+pile,42,PubMed Abstracts,l1_mmlu,L1,128,0.08045326003867906
+pile,42,PubMed Central,l1_mmlu,L1,321,0.08178159620397885
+pile,42,StackExchange,l1_mmlu,L1,766,0.06082837911849042
+pile,42,USPTO Backgrounds,l1_mmlu,L1,466,0.08407253816695787
+pile,42,Ubuntu IRC,l1_mmlu,L1,2,0.04013685467244795
+pile,42,Wikipedia (en),l1_mmlu,L1,396,0.07475729495785524
+pile,42,ArXiv,l1_gsm8k,L1,156,0.06513748072836342
+pile,42,DM Mathematics,l1_gsm8k,L1,141,0.012725419827101911
+pile,42,Enron Emails,l1_gsm8k,L1,11,0.06874661556186265
+pile,42,EuroParl,l1_gsm8k,L1,6,0.021841857069251822
+pile,42,FreeLaw,l1_gsm8k,L1,278,0.060333392472225175
+pile,42,Github,l1_gsm8k,L1,526,0.03431861182338012
+pile,42,Gutenberg (PG-19),l1_gsm8k,L1,3,0.05161349216794059
+pile,42,HackerNews,l1_gsm8k,L1,38,0.06671344820526051
+pile,42,NIH ExPorter,l1_gsm8k,L1,70,0.06766503633163862
+pile,42,PhilPapers,l1_gsm8k,L1,1,0.04354939217903619
+pile,42,Pile-CC,l1_gsm8k,L1,1691,0.07254095581753348
+pile,42,PubMed Abstracts,l1_gsm8k,L1,128,0.07190625929226713
+pile,42,PubMed Central,l1_gsm8k,L1,321,0.06901321839192943
+pile,42,StackExchange,l1_gsm8k,L1,766,0.05687044153623769
+pile,42,USPTO Backgrounds,l1_gsm8k,L1,466,0.0734945388709219
+pile,42,Ubuntu IRC,l1_gsm8k,L1,2,0.04350670420577191
+pile,42,Wikipedia (en),l1_gsm8k,L1,396,0.07071238667205641
+pile,42,ArXiv,l1_arc,L1,156,0.07018061236231111
+pile,42,DM Mathematics,l1_arc,L1,141,-0.0034989150236237263
+pile,42,Enron Emails,l1_arc,L1,11,0.06599550591479103
+pile,42,EuroParl,l1_arc,L1,6,0.02001939267453502
+pile,42,FreeLaw,l1_arc,L1,278,0.054908212517354796
+pile,42,Github,l1_arc,L1,526,0.030841869759837853
+pile,42,Gutenberg (PG-19),l1_arc,L1,3,0.05851914964296181
+pile,42,HackerNews,l1_arc,L1,38,0.06544495005350937
+pile,42,NIH ExPorter,l1_arc,L1,70,0.08283025601093154
+pile,42,PhilPapers,l1_arc,L1,1,0.04656400086418489
+pile,42,Pile-CC,l1_arc,L1,1691,0.07177929059423284
+pile,42,PubMed Abstracts,l1_arc,L1,128,0.07762968008031351
+pile,42,PubMed Central,l1_arc,L1,321,0.07724520843300524
+pile,42,StackExchange,l1_arc,L1,766,0.05529103226666265
+pile,42,USPTO Backgrounds,l1_arc,L1,466,0.08462054684794978
+pile,42,Ubuntu IRC,l1_arc,L1,2,0.035137440637183014
+pile,42,Wikipedia (en),l1_arc,L1,396,0.06700072713322726
+pile,42,ArXiv,l2_mmlu_stem_bio,L2,156,0.07990425015637839
+pile,42,DM Mathematics,l2_mmlu_stem_bio,L2,141,0.013012201967627734
+pile,42,Enron Emails,l2_mmlu_stem_bio,L2,11,0.07021597231266806
+pile,42,EuroParl,l2_mmlu_stem_bio,L2,6,0.021159546071186124
+pile,42,FreeLaw,l2_mmlu_stem_bio,L2,278,0.06599165782479062
+pile,42,Github,l2_mmlu_stem_bio,L2,526,0.041101780066420464
+pile,42,Gutenberg (PG-19),l2_mmlu_stem_bio,L2,3,0.05781956696164168
+pile,42,HackerNews,l2_mmlu_stem_bio,L2,38,0.07048145297799914
+pile,42,NIH ExPorter,l2_mmlu_stem_bio,L2,70,0.07913536398181713
+pile,42,PhilPapers,l2_mmlu_stem_bio,L2,1,0.04639492766217273
+pile,42,Pile-CC,l2_mmlu_stem_bio,L2,1691,0.07313331433636804
+pile,42,PubMed Abstracts,l2_mmlu_stem_bio,L2,128,0.08126145526063312
+pile,42,PubMed Central,l2_mmlu_stem_bio,L2,321,0.08141948132201585
+pile,42,StackExchange,l2_mmlu_stem_bio,L2,766,0.06236970175634411
+pile,42,USPTO Backgrounds,l2_mmlu_stem_bio,L2,466,0.08194367707859675
+pile,42,Ubuntu IRC,l2_mmlu_stem_bio,L2,2,0.04302966980061468
+pile,42,Wikipedia (en),l2_mmlu_stem_bio,L2,396,0.07139897944342856
+pile,42,ArXiv,l2_gsm8k_solutions,L2,156,0.05608998787900527
+pile,42,DM Mathematics,l2_gsm8k_solutions,L2,141,0.028961801174408115
+pile,42,Enron Emails,l2_gsm8k_solutions,L2,11,0.05740707464096773
+pile,42,EuroParl,l2_gsm8k_solutions,L2,6,0.013494634626773366
+pile,42,FreeLaw,l2_gsm8k_solutions,L2,278,0.052414023991675704
+pile,42,Github,l2_gsm8k_solutions,L2,526,0.03803573614046574
+pile,42,Gutenberg (PG-19),l2_gsm8k_solutions,L2,3,0.03875688682417193
+pile,42,HackerNews,l2_gsm8k_solutions,L2,38,0.05395636929457155
+pile,42,NIH ExPorter,l2_gsm8k_solutions,L2,70,0.05319365865455218
+pile,42,PhilPapers,l2_gsm8k_solutions,L2,1,0.03600804278506789
+pile,42,Pile-CC,l2_gsm8k_solutions,L2,1691,0.0550703752519048
+pile,42,PubMed Abstracts,l2_gsm8k_solutions,L2,128,0.06282507915435595
+pile,42,PubMed Central,l2_gsm8k_solutions,L2,321,0.058941312554052536
+pile,42,StackExchange,l2_gsm8k_solutions,L2,766,0.05422648393820079
+pile,42,USPTO Backgrounds,l2_gsm8k_solutions,L2,466,0.062489456633069394
+pile,42,Ubuntu IRC,l2_gsm8k_solutions,L2,2,0.04389557243569697
+pile,42,Wikipedia (en),l2_gsm8k_solutions,L2,396,0.05728914410125719
+pile,42,ArXiv,l2_code,L2,156,0.05921865317008447
+pile,42,DM Mathematics,l2_code,L2,141,0.014283489841529926
+pile,42,Enron Emails,l2_code,L2,11,0.052036722839843924
+pile,42,EuroParl,l2_code,L2,6,0.01011388241646348
+pile,42,FreeLaw,l2_code,L2,278,0.047215241364134866
+pile,42,Github,l2_code,L2,526,0.0505759136414034
+pile,42,Gutenberg (PG-19),l2_code,L2,3,0.03618881180018887
+pile,42,HackerNews,l2_code,L2,38,0.05049742015168563
+pile,42,NIH ExPorter,l2_code,L2,70,0.05424091842963703
+pile,42,PhilPapers,l2_code,L2,1,0.032403634476444954
+pile,42,Pile-CC,l2_code,L2,1691,0.04780490377349296
+pile,42,PubMed Abstracts,l2_code,L2,128,0.0607724678675856
+pile,42,PubMed Central,l2_code,L2,321,0.058717726457167684
+pile,42,StackExchange,l2_code,L2,766,0.06266904140735448
+pile,42,USPTO Backgrounds,l2_code,L2,466,0.061986058018773355
+pile,42,Ubuntu IRC,l2_code,L2,2,0.03986448665369528
+pile,42,Wikipedia (en),l2_code,L2,396,0.049994337821797345
+pile,123,ArXiv,l1_mmlu,L1,139,0.0776796375038335
+pile,123,DM Mathematics,l1_mmlu,L1,116,-0.003402780587642433
+pile,123,Enron Emails,l1_mmlu,L1,10,0.06289747481376755
+pile,123,EuroParl,l1_mmlu,L1,8,0.03635980407627556
+pile,123,FreeLaw,l1_mmlu,L1,281,0.06702175068147899
+pile,123,Github,l1_mmlu,L1,560,0.03665860619948471
+pile,123,Gutenberg (PG-19),l1_mmlu,L1,5,0.058825148440106875
+pile,123,HackerNews,l1_mmlu,L1,54,0.07302624608286992
+pile,123,NIH ExPorter,l1_mmlu,L1,61,0.08317467237379622
+pile,123,PhilPapers,l1_mmlu,L1,2,0.08249996496416089
+pile,123,Pile-CC,l1_mmlu,L1,1750,0.07912263577765612
+pile,123,PubMed Abstracts,l1_mmlu,L1,146,0.07968303513338869
+pile,123,PubMed Central,l1_mmlu,L1,316,0.08120778865039689
+pile,123,StackExchange,l1_mmlu,L1,669,0.06025475495984297
+pile,123,USPTO Backgrounds,l1_mmlu,L1,445,0.08417444122217914
+pile,123,Wikipedia (en),l1_mmlu,L1,438,0.07613248231689311
+pile,123,ArXiv,l1_gsm8k,L1,139,0.06567936650756796
+pile,123,DM Mathematics,l1_gsm8k,L1,116,0.009438396493913493
+pile,123,Enron Emails,l1_gsm8k,L1,10,0.059339325035337856
+pile,123,EuroParl,l1_gsm8k,L1,8,0.033640643394532266
+pile,123,FreeLaw,l1_gsm8k,L1,281,0.05951159693612686
+pile,123,Github,l1_gsm8k,L1,560,0.03372005126353393
+pile,123,Gutenberg (PG-19),l1_gsm8k,L1,5,0.05361766610720432
+pile,123,HackerNews,l1_gsm8k,L1,54,0.06567801087217513
+pile,123,NIH ExPorter,l1_gsm8k,L1,61,0.0664832425874268
+pile,123,PhilPapers,l1_gsm8k,L1,2,0.07250597371856657
+pile,123,Pile-CC,l1_gsm8k,L1,1750,0.07289326189062435
+pile,123,PubMed Abstracts,l1_gsm8k,L1,146,0.07074578787723783
+pile,123,PubMed Central,l1_gsm8k,L1,316,0.06836166367140505
+pile,123,StackExchange,l1_gsm8k,L1,669,0.056232207759622295
+pile,123,USPTO Backgrounds,l1_gsm8k,L1,445,0.07371348778845715
+pile,123,Wikipedia (en),l1_gsm8k,L1,438,0.07118452200228993
+pile,123,ArXiv,l1_arc,L1,139,0.07158493166531942
+pile,123,DM Mathematics,l1_arc,L1,116,-0.007676069774529679
+pile,123,Enron Emails,l1_arc,L1,10,0.053463402263461114
+pile,123,EuroParl,l1_arc,L1,8,0.03295272990617252
+pile,123,FreeLaw,l1_arc,L1,281,0.05360238705299724
+pile,123,Github,l1_arc,L1,560,0.03005691644246063
+pile,123,Gutenberg (PG-19),l1_arc,L1,5,0.05091169490058069
+pile,123,HackerNews,l1_arc,L1,54,0.06477723157045591
+pile,123,NIH ExPorter,l1_arc,L1,61,0.08229800076419952
+pile,123,PhilPapers,l1_arc,L1,2,0.07338125869269987
+pile,123,Pile-CC,l1_arc,L1,1750,0.0721534487960791
+pile,123,PubMed Abstracts,l1_arc,L1,146,0.07654982575148066
+pile,123,PubMed Central,l1_arc,L1,316,0.07635629231549113
+pile,123,StackExchange,l1_arc,L1,669,0.05460484992321768
+pile,123,USPTO Backgrounds,l1_arc,L1,445,0.08447131943096937
+pile,123,Wikipedia (en),l1_arc,L1,438,0.06870641780393955
+pile,123,ArXiv,l2_mmlu_stem_bio,L2,139,0.08089007574436917
+pile,123,DM Mathematics,l2_mmlu_stem_bio,L2,116,0.009261483851919551
+pile,123,Enron Emails,l2_mmlu_stem_bio,L2,10,0.06256845123906386
+pile,123,EuroParl,l2_mmlu_stem_bio,L2,8,0.03371287866157897
+pile,123,FreeLaw,l2_mmlu_stem_bio,L2,281,0.06487819415759062
+pile,123,Github,l2_mmlu_stem_bio,L2,560,0.04045060300136156
+pile,123,Gutenberg (PG-19),l2_mmlu_stem_bio,L2,5,0.05694319128839772
+pile,123,HackerNews,l2_mmlu_stem_bio,L2,54,0.06951450049109088
+pile,123,NIH ExPorter,l2_mmlu_stem_bio,L2,61,0.07858171272880086
+pile,123,PhilPapers,l2_mmlu_stem_bio,L2,2,0.07547721730005649
+pile,123,Pile-CC,l2_mmlu_stem_bio,L2,1750,0.07336740305327523
+pile,123,PubMed Abstracts,l2_mmlu_stem_bio,L2,146,0.0801778337932789
+pile,123,PubMed Central,l2_mmlu_stem_bio,L2,316,0.08084325862559152
+pile,123,StackExchange,l2_mmlu_stem_bio,L2,669,0.06170715013407197
+pile,123,USPTO Backgrounds,l2_mmlu_stem_bio,L2,445,0.08208688598856027
+pile,123,Wikipedia (en),l2_mmlu_stem_bio,L2,438,0.07245944958200766
+pile,123,ArXiv,l2_gsm8k_solutions,L2,139,0.05630090837158535
+pile,123,DM Mathematics,l2_gsm8k_solutions,L2,116,0.02686679314379999
+pile,123,Enron Emails,l2_gsm8k_solutions,L2,10,0.05250338745705311
+pile,123,EuroParl,l2_gsm8k_solutions,L2,8,0.02425374062967841
+pile,123,FreeLaw,l2_gsm8k_solutions,L2,281,0.05172279093978928
+pile,123,Github,l2_gsm8k_solutions,L2,560,0.037419078000047026
+pile,123,Gutenberg (PG-19),l2_gsm8k_solutions,L2,5,0.043562669996205686
+pile,123,HackerNews,l2_gsm8k_solutions,L2,54,0.05382955650384819
+pile,123,NIH ExPorter,l2_gsm8k_solutions,L2,61,0.051737550215885976
+pile,123,PhilPapers,l2_gsm8k_solutions,L2,2,0.05669527092297996
+pile,123,Pile-CC,l2_gsm8k_solutions,L2,1750,0.055286404251667885
+pile,123,PubMed Abstracts,l2_gsm8k_solutions,L2,146,0.0622750294356007
+pile,123,PubMed Central,l2_gsm8k_solutions,L2,316,0.05822821560148744
+pile,123,StackExchange,l2_gsm8k_solutions,L2,669,0.05390404487167386
+pile,123,USPTO Backgrounds,l2_gsm8k_solutions,L2,445,0.0627073866444785
+pile,123,Wikipedia (en),l2_gsm8k_solutions,L2,438,0.057269908489158416
+pile,123,ArXiv,l2_code,L2,139,0.05969080205529976
+pile,123,DM Mathematics,l2_code,L2,116,0.011235161863599736
+pile,123,Enron Emails,l2_code,L2,10,0.04713051984389162
+pile,123,EuroParl,l2_code,L2,8,0.0224819839624225
+pile,123,FreeLaw,l2_code,L2,281,0.046604706480400715
+pile,123,Github,l2_code,L2,560,0.04970094443083221
+pile,123,Gutenberg (PG-19),l2_code,L2,5,0.04294532311740782
+pile,123,HackerNews,l2_code,L2,54,0.05117195543322741
+pile,123,NIH ExPorter,l2_code,L2,61,0.053119047059436285
+pile,123,PhilPapers,l2_code,L2,2,0.05118377187840917
+pile,123,Pile-CC,l2_code,L2,1750,0.0478191427844483
+pile,123,PubMed Abstracts,l2_code,L2,146,0.06026246112667861
+pile,123,PubMed Central,l2_code,L2,316,0.05839501715749595
+pile,123,StackExchange,l2_code,L2,669,0.0626347397097874
+pile,123,USPTO Backgrounds,l2_code,L2,445,0.06197638414171297
+pile,123,Wikipedia (en),l2_code,L2,438,0.05057154570608984
+pile,456,ArXiv,l1_mmlu,L1,139,0.07748510578064835
+pile,456,DM Mathematics,l1_mmlu,L1,113,-0.001076810811481616
+pile,456,Enron Emails,l1_mmlu,L1,10,0.07023190978937391
+pile,456,EuroParl,l1_mmlu,L1,8,0.029412286926941953
+pile,456,FreeLaw,l1_mmlu,L1,250,0.06898280109049551
+pile,456,Github,l1_mmlu,L1,578,0.037596933164559934
+pile,456,Gutenberg (PG-19),l1_mmlu,L1,1,0.06310514332795288
+pile,456,HackerNews,l1_mmlu,L1,33,0.07353312777213818
+pile,456,NIH ExPorter,l1_mmlu,L1,74,0.08452026568185592
+pile,456,PhilPapers,l1_mmlu,L1,4,0.08266704191422813
+pile,456,Pile-CC,l1_mmlu,L1,1697,0.07881066257653124
+pile,456,PubMed Abstracts,l1_mmlu,L1,142,0.07987725741654313
+pile,456,PubMed Central,l1_mmlu,L1,323,0.08136219696737738
+pile,456,StackExchange,l1_mmlu,L1,770,0.06004362206987716
+pile,456,USPTO Backgrounds,l1_mmlu,L1,441,0.08434282280538885
+pile,456,Wikipedia (en),l1_mmlu,L1,417,0.07495960475935025
+pile,456,ArXiv,l1_gsm8k,L1,139,0.06556372375788357
+pile,456,DM Mathematics,l1_gsm8k,L1,113,0.011237533113210147
+pile,456,Enron Emails,l1_gsm8k,L1,10,0.06374991422036123
+pile,456,EuroParl,l1_gsm8k,L1,8,0.02582906220961259
+pile,456,FreeLaw,l1_gsm8k,L1,250,0.060988194994280896
+pile,456,Github,l1_gsm8k,L1,578,0.034512032801607195
+pile,456,Gutenberg (PG-19),l1_gsm8k,L1,1,0.05828716528162511
+pile,456,HackerNews,l1_gsm8k,L1,33,0.06564678112057874
+pile,456,NIH ExPorter,l1_gsm8k,L1,74,0.06731878917821785
+pile,456,PhilPapers,l1_gsm8k,L1,4,0.07048691738553328
+pile,456,Pile-CC,l1_gsm8k,L1,1697,0.07269187578200216
+pile,456,PubMed Abstracts,l1_gsm8k,L1,142,0.0706049098256071
+pile,456,PubMed Central,l1_gsm8k,L1,323,0.06842428480231236
+pile,456,StackExchange,l1_gsm8k,L1,770,0.05631203110058788
+pile,456,USPTO Backgrounds,l1_gsm8k,L1,441,0.07371744903010892
+pile,456,Wikipedia (en),l1_gsm8k,L1,417,0.0712523080648049
+pile,456,ArXiv,l1_arc,L1,139,0.07084021945748435
+pile,456,DM Mathematics,l1_arc,L1,113,-0.005171276879907616
+pile,456,Enron Emails,l1_arc,L1,10,0.062436713056890525
+pile,456,EuroParl,l1_arc,L1,8,0.024460047438188734
+pile,456,FreeLaw,l1_arc,L1,250,0.0555945121278413
+pile,456,Github,l1_arc,L1,578,0.03102148984039103
+pile,456,Gutenberg (PG-19),l1_arc,L1,1,0.056902123730378576
+pile,456,HackerNews,l1_arc,L1,33,0.06438923189689061
+pile,456,NIH ExPorter,l1_arc,L1,74,0.08313118534020633
+pile,456,PhilPapers,l1_arc,L1,4,0.0729844651258166
+pile,456,Pile-CC,l1_arc,L1,1697,0.0720404799320074
+pile,456,PubMed Abstracts,l1_arc,L1,142,0.07661465549341706
+pile,456,PubMed Central,l1_arc,L1,323,0.07680588823930243
+pile,456,StackExchange,l1_arc,L1,770,0.05445353609721068
+pile,456,USPTO Backgrounds,l1_arc,L1,441,0.08495037985605258
+pile,456,Wikipedia (en),l1_arc,L1,417,0.06741202487955665
+pile,456,ArXiv,l2_mmlu_stem_bio,L2,139,0.08051555389613158
+pile,456,DM Mathematics,l2_mmlu_stem_bio,L2,113,0.011348589165142385
+pile,456,Enron Emails,l2_mmlu_stem_bio,L2,10,0.06730867083874381
+pile,456,EuroParl,l2_mmlu_stem_bio,L2,8,0.026948844296588906
+pile,456,FreeLaw,l2_mmlu_stem_bio,L2,250,0.06661444149460193
+pile,456,Github,l2_mmlu_stem_bio,L2,578,0.04138766670191172
+pile,456,Gutenberg (PG-19),l2_mmlu_stem_bio,L2,1,0.05492850094288088
+pile,456,HackerNews,l2_mmlu_stem_bio,L2,33,0.06940621489144881
+pile,456,NIH ExPorter,l2_mmlu_stem_bio,L2,74,0.07999808391451019
+pile,456,PhilPapers,l2_mmlu_stem_bio,L2,4,0.07686607510463102
+pile,456,Pile-CC,l2_mmlu_stem_bio,L2,1697,0.07320848417157377
+pile,456,PubMed Abstracts,l2_mmlu_stem_bio,L2,142,0.08063243002362826
+pile,456,PubMed Central,l2_mmlu_stem_bio,L2,323,0.08097101776286808
+pile,456,StackExchange,l2_mmlu_stem_bio,L2,770,0.06170649137604363
+pile,456,USPTO Backgrounds,l2_mmlu_stem_bio,L2,441,0.08235392158396633
+pile,456,Wikipedia (en),l2_mmlu_stem_bio,L2,417,0.071866784369025
+pile,456,ArXiv,l2_gsm8k_solutions,L2,139,0.056295448204150215
+pile,456,DM Mathematics,l2_gsm8k_solutions,L2,113,0.027841141020575222
+pile,456,Enron Emails,l2_gsm8k_solutions,L2,10,0.05176432281315896
+pile,456,EuroParl,l2_gsm8k_solutions,L2,8,0.017889077978840352
+pile,456,FreeLaw,l2_gsm8k_solutions,L2,250,0.05272110994127637
+pile,456,Github,l2_gsm8k_solutions,L2,578,0.03799694844996464
+pile,456,Gutenberg (PG-19),l2_gsm8k_solutions,L2,1,0.04031048014773777
+pile,456,HackerNews,l2_gsm8k_solutions,L2,33,0.05237345218013021
+pile,456,NIH ExPorter,l2_gsm8k_solutions,L2,74,0.05329865112448226
+pile,456,PhilPapers,l2_gsm8k_solutions,L2,4,0.05720451860293202
+pile,456,Pile-CC,l2_gsm8k_solutions,L2,1697,0.055179086940379075
+pile,456,PubMed Abstracts,l2_gsm8k_solutions,L2,142,0.06221502870181012
+pile,456,PubMed Central,l2_gsm8k_solutions,L2,323,0.0584475167832746
+pile,456,StackExchange,l2_gsm8k_solutions,L2,770,0.05388930912656048
+pile,456,USPTO Backgrounds,l2_gsm8k_solutions,L2,441,0.06267783164379485
+pile,456,Wikipedia (en),l2_gsm8k_solutions,L2,417,0.05762537850229062
+pile,456,ArXiv,l2_code,L2,139,0.059876870762427516
+pile,456,DM Mathematics,l2_code,L2,113,0.012757779918454433
+pile,456,Enron Emails,l2_code,L2,10,0.04660979021216788
+pile,456,EuroParl,l2_code,L2,8,0.016276106000476402
+pile,456,FreeLaw,l2_code,L2,250,0.04741382933180146
+pile,456,Github,l2_code,L2,578,0.050329065233112084
+pile,456,Gutenberg (PG-19),l2_code,L2,1,0.0359533702677747
+pile,456,HackerNews,l2_code,L2,33,0.04795210691433355
+pile,456,NIH ExPorter,l2_code,L2,74,0.05439177400867378
+pile,456,PhilPapers,l2_code,L2,4,0.0535454250368979
+pile,456,Pile-CC,l2_code,L2,1697,0.047913901422993024
+pile,456,PubMed Abstracts,l2_code,L2,142,0.06068148388609571
+pile,456,PubMed Central,l2_code,L2,323,0.05864773935200937
+pile,456,StackExchange,l2_code,L2,770,0.062299442600096955
+pile,456,USPTO Backgrounds,l2_code,L2,441,0.06211036532472597
+pile,456,Wikipedia (en),l2_code,L2,417,0.04995745496328414
