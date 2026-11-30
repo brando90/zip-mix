@@ -1,0 +1,18 @@
+---
+description: Zip-Mix project rules — refresh agents-config, follow AGENTS.md, and keep method names distinct
+alwaysApply: true
+---
+
+# Repo rules (zip-mix, 11-30-2026)
+
+**Doc link:** <https://github.com/brando90/zip-mix/blob/main/.cursor/rules/repo-rules.mdc>
+
+Read and follow the repository-root [`AGENTS.md`](../../AGENTS.md) before working in this project. `CLAUDE.md` is byte-identical.
+
+1. **Shared rules first.** At each new non-trivial task, refresh `~/agents-config` (`git -C ~/agents-config pull --ff-only`, or clone <https://github.com/brando90/agents-config.git> when it is missing) and read `INDEX_RULES.md`. If that checkout is unavailable, read <https://raw.githubusercontent.com/brando90/agents-config/main/INDEX_RULES.md>.
+2. **Project records.** Read [`README.md`](../../README.md) and [`experiments/README.md`](../../experiments/README.md). Experiment code, protocols, manifests, and results stay together under that experiment. Raw corpora, weights, checkpoints, and private host details stay gitignored or in linked private storage.
+3. **Method names.** Zip-Mix is maximum similarity. ZIP-FIT (arXiv:2410.18194) is mean similarity. DoReMi (Domain Reweighting with Minimax Optimization) uses a reference model and excess loss. DoGE (Domain Reweighting with Generalization Estimation) aligns gradients with a development target. A compact adaptation is labeled as a compact adaptation. Final training tokens and end-to-end compute are reported as separate budgets.
+4. **Git hygiene.** Stage with explicit pathspecs (`git add -- <paths>`). Leave `.gitignore` unchanged unless Brando asks. Preserve unrelated staged and unstaged work. Credentials never enter Git.
+5. **Papers.** Drafts live in `paper_latex_and_notes/`. Load the shared research-writing guide before editing them. A finished screening run does not by itself change a paper claim.
+
+@AGENTS.md

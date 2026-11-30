@@ -1,0 +1,16 @@
+---
+description: Zip-Mix scientific bar — frozen manifests, separate splits, full denominators, and named methods
+alwaysApply: true
+---
+
+# ML research standards
+
+**Doc link:** <https://github.com/brando90/zip-mix/blob/main/.cursor/rules/ml-research-standards.mdc>
+
+**TLDR:** Freeze the protocol and the full method-by-seed manifest before measuring. Keep every missing and failed cell. Label Zip-Mix, ZIP-FIT, DoReMi, and DoGE by their definitions in [`AGENTS.md`](../../AGENTS.md).
+
+1. **Protocol before measurement.** Commit the locked question, hypotheses, primary and secondary metrics, splits, decision rule, and budget before measured training calls. Training, development, and evaluation records stay separate. Evaluation scores do not update a frozen mixture, budget, or stopping rule.
+2. **Full denominator.** Execute the declared method-by-seed manifest. Missing, interrupted, and failed cells stay visible. A clean subset is not the full evaluation.
+3. **Method identity.** Zip-Mix is maximum similarity over development examples. ZIP-FIT (arXiv:2410.18194) is mean similarity. DoReMi (Domain Reweighting with Minimax Optimization) uses a reference model and excess loss. DoGE (Domain Reweighting with Generalization Estimation) uses gradient alignment. Raw-loss reweighting is labeled as its own method. A compact adaptation is not labeled as a paper-scale reproduction.
+4. **Compute accounting.** Equal final training tokens are one budget. End-to-end compute, including reference and proxy training, scoring, and tuning, is reported separately.
+5. **Claims.** Read every setting and number from the protocol, config, or result file. A script in the repository must be able to regenerate a reported number. Broad superiority is a claim only after the independent evaluation the protocol named. A finished small screen does not by itself edit paper claims.

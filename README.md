@@ -88,7 +88,8 @@ DoReMi uses a trained reference and **excess loss**, not simply raw loss on diff
 ```text
 experiments/             # plans, experiment-specific code, manifests, reports
 paper_latex_and_notes/   # historical paper drafts and research notes
-AGENTS.md, CLAUDE.md     # synchronized project instructions
+AGENTS.md, CLAUDE.md     # byte-identical project instructions
+.cursor/rules/           # Cursor always-on rules; same policy as AGENTS.md
 ```
 
 Each active experiment owns its runnable commands, frozen configuration, data provenance, deterministic checks and live results. Large corpora, checkpoints and private host receipts stay outside Git. Follow the experiment runbook rather than launching an unconstrained corpus-scale run from this overview.

@@ -1,0 +1,14 @@
+---
+description: Land verified zip-mix work on origin/main; merge and delete any tool-created branch
+alwaysApply: true
+---
+
+# Merge to `main`
+
+**Doc link:** <https://github.com/brando90/zip-mix/blob/main/.cursor/rules/merge-to-main.mdc>
+
+- **Land on `origin/main`.** This research repository records experiments as folders on `main`. After `git fetch` and a fast-forward check, push verified work straight to `origin/main` ([Rule 81](https://github.com/brando90/agents-config/blob/main/rules/maintenance.md)).
+- If a tool or cloud sandbox creates another branch, inspect `git diff origin/main...<branch>` so unique work is kept, merge it into `main` without force-push, verify the tip is an ancestor of `origin/main`, and delete the merged branch.
+- When a branch's files are already on `main` in a later form, do not merge the older snapshot over that later work. Record the comparison, then delete the branch.
+- Before pushing, run the experiment tests named in that study's README when Python changed, confirm `cmp -s CLAUDE.md AGENTS.md`, and confirm `git diff --check` is empty.
+- Model-reviewer quality assurance (light, mid, or mega) runs only when Brando explicitly requests that tier ([Hard Rule 3](https://github.com/brando90/agents-config/blob/main/rules/safety-and-models.md)).
