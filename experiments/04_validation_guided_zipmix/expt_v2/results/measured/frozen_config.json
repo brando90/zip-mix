@@ -1,0 +1,80 @@
+{
+  "config": {
+    "arms": [
+      "token_proportional",
+      "zipmix_static",
+      "zipmix_domain_bin",
+      "domain_matched_zipmix",
+      "shuffled_domain_bin",
+      "within_domain_conditional",
+      "doremi",
+      "doge"
+    ],
+    "batch_size": 32,
+    "checkpoint_every": 256,
+    "compel_max_cr": 0.8,
+    "compel_min_cr": 0.65,
+    "d_ff": 1024,
+    "d_model": 256,
+    "dev_batch_size": 16,
+    "device": "mps",
+    "doge_mu": 0.01,
+    "doge_score_clip": 5.0,
+    "doge_smoothing": 0.0,
+    "doremi_eta": 1.0,
+    "dropout": 0.0,
+    "eval_batch_size": 64,
+    "final_steps": 2048,
+    "grad_clip": 1.0,
+    "learning_rate": 0.0005,
+    "log_every": 256,
+    "max_recoveries": 1,
+    "metadata": {
+      "baseline_scope": "compact adaptations, not paper-scale reproductions",
+      "condition": "joint_domain_bin_alignment_v2",
+      "execution_hardware": "Apple Silicon MPS fp32 (faster and higher numerical precision than MPS bf16; exact same frozen expt_v2 data SHA-256 hashes and paired 8x6 matrix; original cuda/bf16 config.json preserved untouched)",
+      "experiment": "04_validation_guided_zipmix",
+      "final_tokens_per_cell": 8388608,
+      "interpretation": "six-seed paired pretraining study; minimum exact two-sided sign-test p-value 0.03125"
+    },
+    "min_lr_ratio": 0.1,
+    "n_heads": 4,
+    "n_layers": 4,
+    "num_threads": 4,
+    "precision": "fp32",
+    "proxy_per_domain_batch": 2,
+    "proxy_steps": 512,
+    "reference_steps": 512,
+    "sampling_seed_offset": 10000,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "seq_len": 128,
+    "smoothing": 0.001,
+    "tau": 0.001,
+    "vocab_size": 8192,
+    "warmup_steps": 100,
+    "weight_decay": 0.1
+  },
+  "data_sha256": {
+    "dev.npz": "fa1c72ba24ffde01c3996699d2cb05d8059bdc58e661ee9f355ff6f3986bbd39",
+    "eval.npz": "5f335a2be09d0b7bfa6262f1c0cdac2ed7c80c7ab36b528bc96e449978103f96",
+    "eval_window2.npz": "4707158c3d7a465e25d372cc53f2ab8e25a5333092d57d5c0a313d6035ac57ee",
+    "train.npz": "df2e5044cc01e825c351c4432f44c89a27477e867f7c531923be776fd43e6ddd"
+  },
+  "fingerprint": "077b30cb7905cc3bdb42ab857d5a9ff5853ca9b9480c62b88ab8b62d6e2533ad",
+  "frozen_at": "2026-11-30T04:29:18.067925+00:00",
+  "runtime": {
+    "cuda": null,
+    "device": "mps",
+    "numpy": "2.2.6",
+    "python": "3.11.6",
+    "torch": "2.7.0"
+  },
+  "train_source_sha256": "bb123a229af2b9c6fcb149a8627a7cc9194d1b277a4f3463d3dbf6822519f2de"
+}

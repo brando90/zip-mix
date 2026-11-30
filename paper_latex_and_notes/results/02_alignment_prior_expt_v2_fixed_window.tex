@@ -1,14 +1,14 @@
-%% title: Experiment 02 expt_v2: Fixed 1,024-byte window control for Q2 and Q5
+%% title: Experiment 02 expt\_v2: Fixed 1,024-byte window control for Q2 and Q5
 %% result-date: 11-29-2026
 %% result-time: 20:26
 %% experiment: experiments/02_alignment_prior_analysis/expt_v2
-%% headline: Fixing prefixes to 1,024 bytes removes the length confound and flips Q2 to supported (9/9 ABC on cr_lz4_win), but scores drop monotonically with CR and excess weight stays 1.04-1.79 pp.
+%% headline: Fixing prefixes to 1,024 bytes removes the length confound and flips Q2 to supported (9/9 ABC on windowed LZ4 CR), but scores drop monotonically with CR and excess weight stays 1.04--1.79 pp.
 
 \section*{Experiment 02 expt\_v2: Fixed 1,024-Byte Window Control (11-29-2026)}
 
 \paragraph{Bottom line.}
 Slicing every document to an exact $1{,}024$-byte UTF-8 prefix eliminates the $-0.995$ to $-0.977$ byte-length confound from the variable-length Phase~3--4 pilot and flips the length-matched Q2 call on \texttt{cr\_lz4\_win} from \textbf{not\_supported} ($0/9$) to \textbf{supported} ($9/9$ corpus-by-reference settings pass A, B, and C, one-sided permutation $p=1.0\times 10^{-4}$ across all $27$ disjoint $5{,}000$-document draws) for both ZIP-FIT mean similarity and Zip-Mix maximum similarity. Across draws, $\text{B4}+\text{B5}$ exceeds $\text{B6}+\text{B7}$ by $+0.00572$ to $+0.00958$ ZIP-FIT mean similarity units and $+0.0104$ to $+0.0179$ sum-score excess weight ($1.04$ to $1.79$ percentage points above the document share). Two structural limits remain: similarity declines monotonically from B1--B3 to B7 (\texttt{Spearman(score, cr\_lz4\_win)} $= -0.780$ to $-0.438$), and excess weight stays $1$--$2$ percentage points (with \texttt{cr\_lz4\_full} remaining \textbf{not\_supported} for ZIP-FIT at $1/9$ ABC). Cross-reference Spearman drops from $>0.996$ to $0.836$--$0.975$ (ZIP-FIT) and $0.605$--$0.746$ (Zip-Mix max), partially restoring target differentiation (e.g., DM Mathematics rises from $0.0589$ under MMLU to $0.0744$ under GSM8K), though USPTO Backgrounds and PubMed Abstracts stay top-2 under all three suites.
-Source: \texttt{experiments/02\_alignment\_prior\_analysis/expt\_v2/results.md}.
+Source: \path{experiments/02_alignment_prior_analysis/expt_v2/results.md}.
 
 \paragraph{Results.}
 \FitWidth{%

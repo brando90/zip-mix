@@ -27,8 +27,9 @@ The consequential uncertainty is whether compression buckets preserve target-rel
 | Data preparation and provenance | In progress | `expt_v1/prepare.py`; ignored data directory |
 | Training implementation and deterministic tests | In progress | `expt_v1/` |
 | Requested Opus 5.5 maximum-effort review | Done; fixes applied | [Review report](qa/opus55_max_review.md) |
-| Full pretraining screen | Pending | [Live results](results.md) |
-| Benchmark-level supervised fine-tuning | Planned separately | Experiment 05 |
+| Full pretraining screen (`expt_v1`) | Done (`27/27`) | [v1 results](results.md) |
+| Joint `(domain, bin)` pretraining follow-up (`expt_v2`) | Done (`48/48`) | [v2 protocol](expt_v2/PROTOCOL.md) · [v2 results](expt_v2/results.md) |
+| Benchmark-level supervised fine-tuning | Done (`21/21`) | [Experiment 05](../05_validation_guided_sft/README.md) |
 
 ## Structure
 

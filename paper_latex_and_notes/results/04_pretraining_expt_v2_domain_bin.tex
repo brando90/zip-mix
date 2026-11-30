@@ -1,0 +1,35 @@
+%% title: Experiment 04 expt\_v2: Joint (domain, compression-bin) and within-stratum pretraining comparison
+%% result-date: 11-29-2026
+%% result-time: 23:56
+%% experiment: experiments/04_validation_guided_zipmix/expt_v2
+%% headline: Joint (domain, bin) Zip-Mix (4.81711 fresh target NLL) matches compact DoGE (4.81753) across 48/48 clean cells (+0.276 broad regression), while fixed-exposure within-stratum Zip-Mix wins 6/6 seeds (-0.03075 fresh nats, p=0.03125).
+
+\section*{Experiment 04 expt\_v2: Joint Domain $\times$ Compression-Bin Pretraining (11-29-2026)}
+
+\paragraph{Bottom line.}
+Across all $48/48$ clean pretraining cells ($8$ arms $\times$ $6$ paired seeds, $5.29\text{M}$-parameter models, $8{,}388{,}608$ final training tokens each), joint $(\text{domain}, \text{compression\_bin})$ Boltzmann weighting (\texttt{zipmix\_domain\_bin}, $38.77\%$ PubMed mass, $1.00\times$ final training FLOPs) closes the $\sim 0.40$-nat held-out target gap to compact \texttt{DoGE} ($4.81711$ vs.\ $4.81753$ nats/token on fresh non-overlapping \texttt{eval\_window2.npz}; paired difference $-0.00042\,[-0.01807, +0.01722]$, raw two-sided exact sign-test $p=1.0$) and beats \texttt{token\_proportional} ($-0.38600$), \texttt{zipmix\_static} ($-0.37552$), \texttt{shuffled\_domain\_bin} ($-0.44217$), \texttt{within\_domain\_conditional} ($-0.35525$), and compact \texttt{DoReMi} ($-0.46005$) in all $6/6$ paired seeds (raw $p=0.03125$, Holm $p=0.21875$). However, \texttt{zipmix\_domain\_bin} matches exact domain-marginal weighting (\texttt{domain\_matched\_zipmix}: diff $-0.00130\,[-0.00825, +0.00566]$, $p=0.6875$) and regresses $+0.27588\,[+0.26263, +0.28913]$ nats on fresh broad retention relative to \texttt{DoGE} ($5.16108$ vs.\ $4.88520$) because it keeps $26.04\%$ Pile-CC while starving DM Mathematics ($0.29\%$ vs.\ $5.50\%$). Separately, the fixed-exposure within-stratum arm (\texttt{within\_domain\_conditional} minus \texttt{token\_proportional}, identical $14.83\%$ PubMed and $(\text{domain}, \text{bin})$ cell marginals) reduces target NLL in $6/6$ seeds without broad regression: $-0.03075\,[-0.04192, -0.01958]$ ($p=0.03125$) on fresh W2 and $-0.03858\,[-0.04647, -0.03069]$ ($p=0.03125$) on continuity W1.
+Source: \path{experiments/04_validation_guided_zipmix/expt_v2/results.md} and \path{results/measured/analysis.json}.
+
+\paragraph{Results.}
+\FitWidth{%
+\begin{tabular}{@{}l r l r l l r@{}}
+\toprule
+Arm & PubMed & Fresh Target W2 [95\% CI] & PPL & Fresh Broad W2 [95\% CI] & Continuity Target W1 [95\% CI] & Wall (6 seeds) \\
+\midrule
+\texttt{zipmix\_domain\_bin} & 38.77\% & $4.81711\,[4.80919, 4.82502]$ & 123.61 & $5.16108\,[5.14993, 5.17222]$ & $4.76833\,[4.75591, 4.78075]$ & 1293.3s \\
+\texttt{doge} (compact) & 39.13\% & $4.81753\,[4.80195, 4.83311]$ & 123.66 & $4.88520\,[4.87853, 4.89187]$ & $4.76224\,[4.74789, 4.77658]$ & 2351.6s \\
+\texttt{domain\_matched\_zipmix} & 38.77\% & $4.81840\,[4.80743, 4.82938]$ & 123.77 & $5.15434\,[5.14251, 5.16617]$ & $4.76343\,[4.75351, 4.77335]$ & 1303.6s \\
+\texttt{within\_domain\_conditional} & 14.83\% & $5.17236\,[5.16163, 5.18308]$ & 176.33 & $4.92053\,[4.91096, 4.93010]$ & $5.13994\,[5.12945, 5.15043]$ & 1349.5s \\
+\texttt{zipmix\_static} & 15.20\% & $5.19263\,[5.18809, 5.19718]$ & 179.94 & $4.92141\,[4.91146, 4.93135]$ & $5.16301\,[5.15536, 5.17065]$ & 1412.5s \\
+\texttt{token\_proportional} & 14.83\% & $5.20310\,[5.19044, 5.21577]$ & 181.84 & $4.91922\,[4.91366, 4.92478]$ & $5.17852\,[5.16779, 5.18925]$ & 1341.8s \\
+\texttt{shuffled\_domain\_bin} & 13.63\% & $5.25928\,[5.10327, 5.41529]$ & 192.34 & $4.93781\,[4.89538, 4.98024]$ & $5.22546\,[5.06222, 5.38870]$ & 1349.3s \\
+\texttt{doremi} (compact) & 15.56\% & $5.27716\,[5.23471, 5.31960]$ & 195.81 & $4.90173\,[4.89084, 4.91261]$ & $5.26131\,[5.21754, 5.30507]$ & 2009.1s \\
+\bottomrule
+\end{tabular}%
+}
+
+\paragraph{Caveats.}
+This is a compact $5.29\text{M}$-parameter, $128$-token-context mechanism screen conditional on the frozen inherited Pile pilot split ($14{,}341$ training docs / $103{,}123$ blocks). Equal final training tokens ($2.662\times 10^{14}$ FLOPs proxy/cell) exclude DoReMi ($3.882\times 10^{14}$) and DoGE ($3.411\times 10^{14}$) reference/proxy compute. Across six seeds, minimum exact two-sided sign-test $p=0.03125$; Holm step-down across $m=7$ comparators yields $p_{\text{Holm}}=0.21875$.
+
+\paragraph{Appendix: method.}
+Executed on Apple Silicon Metal Performance Shaders (\texttt{mps}, \texttt{fp32}) via \texttt{config\_mps\_fp32.json} on the SHA-256-verified frozen \texttt{expt\_v2/data/} splits ($12{,}410.76\text{ s}$ invocation wall / $206.85\text{ min}$ total, $0$ failures, $0$ recoveries, $17/17$ unit/MPS tests passing in \texttt{test\_train.py}). Audited receipts regenerated from committed files via \texttt{analyze.py}.
