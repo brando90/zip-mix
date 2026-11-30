@@ -1,0 +1,16 @@
+---
+description: Every Zip-Mix number states split, metric, difference order, uncertainty, and seed
+alwaysApply: true
+---
+
+# Result clarity
+
+**Doc link:** <https://github.com/brando90/zip-mix/blob/main/.cursor/rules/result-clarity.mdc>
+
+**TLDR:** A reader can tell which split a number came from, which metric it is, what was subtracted, its uncertainty, and which method and training seeds produced it, without opening the training code.
+
+1. **Data and split.** State `train`, development/validation, or held-out `test`, the count, and whether the examples were used to fit the mixture.
+2. **Metric.** Give the name, a one-line definition, the units, and which direction is better. Held-out negative log-likelihood is in nats per token (lower is better); perplexity is its exponential. Accuracy differences are in percentage points. Spell the metric out on first use.
+3. **Differences.** Subtract the same metric on the same data, and write the subtraction order and the meaning of the sign in words.
+4. **Uncertainty.** State the interval type recorded in the protocol, the pairing unit (usually the independent training seed), and the named test with its p-value. Do not swap in a different headline test.
+5. **Plots and live records.** Call `ax.grid(True)` on every Matplotlib data subplot, and put the metric, split, and difference order on the axis labels. Leave frozen result files unchanged. Keep `results.md` live from launch, and keep `CKPT_<task>.md` for a dispatched run.

@@ -1,0 +1,16 @@
+---
+description: Prefer numbered experiment folders on main over branches; keep each study's code and results together
+alwaysApply: true
+---
+
+# Experiment folders on `main`
+
+**Doc link:** <https://github.com/brando90/zip-mix/blob/main/.cursor/rules/experiment-folders-on-main.mdc>
+
+**TLDR:** Prefer numbered experiment folders on `main` over branches, pull requests, or GitHub issues. See [`merge-to-main.mdc`](merge-to-main.mdc) and [`AGENTS.md`](../../AGENTS.md).
+
+- Put new work on `origin/main` inside its experiment folder ([Rule 39](https://github.com/brando90/agents-config/blob/main/rules/research.md)).
+- Keep the existing homes, including both Experiment 07 directories: `experiments/07_training_calibration` and `experiments/07_calibrated_conditional_sft_zipmix`. A continuation stays in that home and uses the next `expt_vN/` when the setup changes.
+- Name a newly authorized distinct experiment `experiments/NN_<setup>_start_<DDMonYYYY>/` (next free number, America/Los_Angeles date, [Rule 88](https://github.com/brando90/agents-config/blob/main/rules/research.md)). Add `_end_<DDMonYYYY>` only when archiving. Never reuse or overwrite an existing folder.
+- Colocate `README.md`, `PROTOCOL.md`, prompts, scripts, manifests, configs, logs, and live `results.md` in that folder. Update [`experiments/README.md`](../../experiments/README.md) in the same commit.
+- Stage with explicit pathspecs. Leave `.gitignore` unchanged unless Brando asks.
