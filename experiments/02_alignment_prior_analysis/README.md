@@ -236,6 +236,10 @@ This experiment directly fills the following paper sections:
 
 Q2 is not supported. ZIP-FIT mean similarity is higher in B6–B7 than in B4–B5 on all 27 draws. Ledger: [`results.md`](results.md). Report: [`results/phase3_4_pilot_report.md`](results/phase3_4_pilot_report.md).
 
+## Fixed `1,024`-byte window control (`expt_v2`, scored 11-29-2026)
+
+Flips length-matched `cr_lz4_win` Q2 to `supported` (`9/9` pass A, B, and C across `45,000` disjoint docs), showing Phase 3–4's reversal was a `-0.995` document-length artifact, though similarity decreases monotonically with CR and excess weight stays `+1.04` to `+1.79` percentage points. Ledger: [`expt_v2/results.md`](expt_v2/results.md). Protocol: [`expt_v2/PROTOCOL.md`](expt_v2/PROTOCOL.md).
+
 ## Phase 3–4 procedure
 
 Procedure: [`PROTOCOL.md`](PROTOCOL.md). Live ledger: [`results.md`](results.md).
