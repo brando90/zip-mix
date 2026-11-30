@@ -2,7 +2,7 @@
 
 **Status:** PILOT COMPLETE (scoring finished 11-29-2026; the 50,000-document grid and any model training are not part of this pilot)
 
-**Last updated:** 11-29-2026 19:40 PT
+**Last updated:** 11-29-2026 20:55 PT. The Phase 3–4 pilot section below is unchanged. A separate length-controlled follow-up is running; it has no corpus scores yet.
 
 **Bottom line.** Q2 is not supported on this pilot. ZIP-FIT mean similarity is higher in high-CR buckets B6–B7 than in mid-CR buckets B4–B5 on all 27 draws (3 corpora × 3 alignment references × 3 seeds). The gap, B4+B5 mean minus B6+B7 mean, is −0.0459 to −0.0306 similarity units (1 − gzip normalized compression distance), and every document-resample 95 percent interval is negative. Zip-Mix maximum similarity gives the same call. Full tables: [`results/phase3_4_pilot_report.md`](results/phase3_4_pilot_report.md). Google Doc: <https://docs.google.com/document/d/1ISOrfAoetuwN9L9fbaf43OG1mxJuztO0MS9qA_XxfX0/edit>. `pdflatex` is not installed here, so `paper_latex_and_notes/results/02_alignment_prior_phase3_4.tex` has no PDF yet.
 
@@ -36,3 +36,17 @@ Byte length almost determines the score (Spearman of length with ZIP-FIT MMLU si
 Permutation p-values near 1 on the negative gaps are the one-sided test for a positive gap. They are not an inconclusive result. Intervals, seeds, and the subtraction order are in the report.
 
 **TLDR-end:** [zip-mix: exp02 phase3-4 pilot] Q2 is not supported: B6–B7 beats B4–B5 on ZIP-FIT mean similarity on all 27 draws (gap −0.0459 to −0.0306).
+
+## Length-controlled follow-up (condition L1 and condition L2)
+
+**Status:** RUNNING (started 11-29-2026 20:55 PT). No corpus document has been scored. Predictions are in [`phase3_4_length_controlled/PROTOCOL.md`](phase3_4_length_controlled/PROTOCOL.md). The predicted ZIP-FIT call on the 2,048-byte window, for both conditions, is `still_refuted`.
+
+| Piece | State |
+|---|---|
+| Procedure, predictions, and unit tests | DONE before scoring. 11 new tests plus the locked 14. |
+| Score 5,000 × 3 corpora × seeds 42, 123, 456, conditions L1 and L2 | Not started |
+| Permutation tests, bootstrap intervals, report | Not started |
+
+The locked pilot's decision rule is not the rule for this follow-up. `expt_v2` remains the 1,024-byte short-question window and is not this run.
+
+**TLDR-end:** [zip-mix: exp02 length-controlled] Condition L1 and L2 are locked and not yet scored. The predicted ZIP-FIT call is still_refuted on both.

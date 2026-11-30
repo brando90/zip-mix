@@ -240,6 +240,15 @@ Q2 is not supported. ZIP-FIT mean similarity is higher in B6–B7 than in B4–B
 
 Flips length-matched `cr_lz4_win` Q2 to `supported` (`9/9` pass A, B, and C across `45,000` disjoint docs), showing Phase 3–4's reversal was a `-0.995` document-length artifact, though similarity decreases monotonically with CR and excess weight stays `+1.04` to `+1.79` percentage points. Ledger: [`expt_v2/results.md`](expt_v2/results.md). Protocol: [`expt_v2/PROTOCOL.md`](expt_v2/PROTOCOL.md).
 
+## Length-controlled follow-up (condition L1 and condition L2, locked 11-29-2026)
+
+Same three corpora and the same corpus seeds as the Phase 3–4 pilot, with a different eligibility rule: documents of at least 2,048 bytes, scored on that prefix. Condition L1 uses 32 equal-length blocks from the short-question sources. Condition L2 uses 32 equal-length blocks from MMLU STEM and biology questions, GSM8K worked solutions, and HumanEval plus MBPP code. The predicted ZIP-FIT call, recorded before scoring, is `still_refuted` for both. Procedure: [`phase3_4_length_controlled/PROTOCOL.md`](phase3_4_length_controlled/PROTOCOL.md).
+
+```bash
+python3 -m pytest -q experiments/02_alignment_prior_analysis/phase3_4_length_controlled/test_length_controlled.py
+python3 experiments/02_alignment_prior_analysis/phase3_4_length_controlled/run_length_controlled.py --workers 4
+```
+
 ## Phase 3–4 procedure
 
 Procedure: [`PROTOCOL.md`](PROTOCOL.md). Live ledger: [`results.md`](results.md).
