@@ -23,12 +23,13 @@ The consequential uncertainty is whether compression buckets preserve target-rel
 | Step | Status | Evidence |
 |---|---|---|
 | Existing project/configuration inspection | Done | Preserved pre-existing uncommitted work; current global rules read |
-| Literature and baseline corrections | In progress | [Research design](research_design.md) |
-| Data preparation and provenance | In progress | `expt_v1/prepare.py`; ignored data directory |
-| Training implementation and deterministic tests | In progress | `expt_v1/` |
+| Literature and baseline corrections | Done | [Research design](research_design.md) |
+| Data preparation and provenance | Done | `expt_v1/prepare.py`; ignored data directory |
+| Training implementation and deterministic tests | Done | `expt_v1/` |
 | Requested Opus 5.5 maximum-effort review | Done; fixes applied | [Review report](qa/opus55_max_review.md) |
 | Full pretraining screen (`expt_v1`) | Done (`27/27`) | [v1 results](results.md) |
 | Joint `(domain, bin)` pretraining follow-up (`expt_v2`) | Done (`48/48`) | [v2 protocol](expt_v2/PROTOCOL.md) · [v2 results](expt_v2/results.md) |
+| 12-seed confirmatory within-stratum replication (`expt_v3`) | Complete (`48/48`, fresh seeds `6..17`, `skampere1` GPU 5 `bf16`, 12-01-2026): frozen gate `SUPPORTED`, `-0.03718` nats/token fresh target, `12/12` seeds | [v3 protocol](expt_v3/PROTOCOL.md) · [v3 predictions](expt_v3/PREDICTIONS.md) · [v3 results](expt_v3/results.md) · [checkpoint](expt_v3/CKPT_expt_v3.md) |
 | Benchmark-level supervised fine-tuning | Done (`21/21`) | [Experiment 05](../05_validation_guided_sft/README.md) |
 
 ## Structure
@@ -42,6 +43,9 @@ The consequential uncertainty is whether compression buckets preserve target-rel
     prepare.py, train.py, analyze.py, test_train.py
     data/       # ignored raw/tokenized data and tokenizer
     runs/       # ignored checkpoints; small report receipts published separately
+  expt_v2/      # joint (domain, bin) follow-up: PROTOCOL.md, results.md, train.py, analyze.py, tests
+  expt_v3/      # 12-seed confirmatory replication: PROTOCOL.md, PREDICTIONS.md, results.md, CKPT_expt_v3.md
+    results/measured/   # committed receipts (no .pt); runs/ is ignored and stays on skampere1
 ```
 
 ## Dependencies and scope

@@ -1,0 +1,450 @@
+{
+  "cells": [
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-02T00:04:34.237438+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/token_proportional_seed6/metrics.json",
+      "recoveries": 0,
+      "seed": 6,
+      "started_at": "2026-12-02T00:03:51.613024+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-02T00:05:21.693489+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/within_domain_conditional_seed6/metrics.json",
+      "recoveries": 0,
+      "seed": 6,
+      "started_at": "2026-12-02T00:04:34.240422+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-02T00:06:13.531231+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/domain_matched_zipmix_seed6/metrics.json",
+      "recoveries": 0,
+      "seed": 6,
+      "started_at": "2026-12-02T00:05:21.695926+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-02T00:07:01.773582+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/zipmix_domain_bin_seed6/metrics.json",
+      "recoveries": 0,
+      "seed": 6,
+      "started_at": "2026-12-02T00:06:13.534973+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-02T00:07:47.519251+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/token_proportional_seed7/metrics.json",
+      "recoveries": 0,
+      "seed": 7,
+      "started_at": "2026-12-02T00:07:01.776694+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-02T00:08:37.625602+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/within_domain_conditional_seed7/metrics.json",
+      "recoveries": 0,
+      "seed": 7,
+      "started_at": "2026-12-02T00:07:47.522906+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-02T00:09:25.449795+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/domain_matched_zipmix_seed7/metrics.json",
+      "recoveries": 0,
+      "seed": 7,
+      "started_at": "2026-12-02T00:08:37.631008+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-02T00:10:12.205453+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/zipmix_domain_bin_seed7/metrics.json",
+      "recoveries": 0,
+      "seed": 7,
+      "started_at": "2026-12-02T00:09:25.459616+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-02T00:10:56.366735+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/token_proportional_seed8/metrics.json",
+      "recoveries": 0,
+      "seed": 8,
+      "started_at": "2026-12-02T00:10:12.215271+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-02T00:11:48.302764+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/within_domain_conditional_seed8/metrics.json",
+      "recoveries": 0,
+      "seed": 8,
+      "started_at": "2026-12-02T00:10:56.369655+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-02T00:12:34.865933+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/domain_matched_zipmix_seed8/metrics.json",
+      "recoveries": 0,
+      "seed": 8,
+      "started_at": "2026-12-02T00:11:48.307916+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-02T00:13:22.307309+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/zipmix_domain_bin_seed8/metrics.json",
+      "recoveries": 0,
+      "seed": 8,
+      "started_at": "2026-12-02T00:12:34.871327+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-02T00:14:09.936171+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/token_proportional_seed9/metrics.json",
+      "recoveries": 0,
+      "seed": 9,
+      "started_at": "2026-12-02T00:13:22.315184+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-02T00:15:00.898410+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/within_domain_conditional_seed9/metrics.json",
+      "recoveries": 0,
+      "seed": 9,
+      "started_at": "2026-12-02T00:14:09.941212+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-02T00:15:46.911290+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/domain_matched_zipmix_seed9/metrics.json",
+      "recoveries": 0,
+      "seed": 9,
+      "started_at": "2026-12-02T00:15:00.901432+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-02T00:16:30.474318+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/zipmix_domain_bin_seed9/metrics.json",
+      "recoveries": 0,
+      "seed": 9,
+      "started_at": "2026-12-02T00:15:46.922200+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-02T00:17:21.743091+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/token_proportional_seed10/metrics.json",
+      "recoveries": 0,
+      "seed": 10,
+      "started_at": "2026-12-02T00:16:30.491542+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-02T00:18:10.504760+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/within_domain_conditional_seed10/metrics.json",
+      "recoveries": 0,
+      "seed": 10,
+      "started_at": "2026-12-02T00:17:21.748625+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-02T00:18:58.034124+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/domain_matched_zipmix_seed10/metrics.json",
+      "recoveries": 0,
+      "seed": 10,
+      "started_at": "2026-12-02T00:18:10.510622+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-02T00:19:41.216611+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/zipmix_domain_bin_seed10/metrics.json",
+      "recoveries": 0,
+      "seed": 10,
+      "started_at": "2026-12-02T00:18:58.036712+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-02T00:20:31.502366+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/token_proportional_seed11/metrics.json",
+      "recoveries": 0,
+      "seed": 11,
+      "started_at": "2026-12-02T00:19:41.222442+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-02T00:21:22.131304+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/within_domain_conditional_seed11/metrics.json",
+      "recoveries": 0,
+      "seed": 11,
+      "started_at": "2026-12-02T00:20:31.509952+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-02T00:22:09.269203+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/domain_matched_zipmix_seed11/metrics.json",
+      "recoveries": 0,
+      "seed": 11,
+      "started_at": "2026-12-02T00:21:22.135980+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-02T00:22:57.049179+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/zipmix_domain_bin_seed11/metrics.json",
+      "recoveries": 0,
+      "seed": 11,
+      "started_at": "2026-12-02T00:22:09.272309+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-02T00:23:43.103241+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/token_proportional_seed12/metrics.json",
+      "recoveries": 0,
+      "seed": 12,
+      "started_at": "2026-12-02T00:22:57.063365+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-02T00:24:36.122176+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/within_domain_conditional_seed12/metrics.json",
+      "recoveries": 0,
+      "seed": 12,
+      "started_at": "2026-12-02T00:23:43.241279+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-02T00:25:23.912128+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/domain_matched_zipmix_seed12/metrics.json",
+      "recoveries": 0,
+      "seed": 12,
+      "started_at": "2026-12-02T00:24:36.125987+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-02T00:26:10.658300+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/zipmix_domain_bin_seed12/metrics.json",
+      "recoveries": 0,
+      "seed": 12,
+      "started_at": "2026-12-02T00:25:23.935601+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-02T00:26:56.701251+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/token_proportional_seed13/metrics.json",
+      "recoveries": 0,
+      "seed": 13,
+      "started_at": "2026-12-02T00:26:10.667217+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-02T00:27:49.711501+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/within_domain_conditional_seed13/metrics.json",
+      "recoveries": 0,
+      "seed": 13,
+      "started_at": "2026-12-02T00:26:56.705190+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-02T00:28:40.102787+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/domain_matched_zipmix_seed13/metrics.json",
+      "recoveries": 0,
+      "seed": 13,
+      "started_at": "2026-12-02T00:27:49.715067+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-02T00:29:26.108380+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/zipmix_domain_bin_seed13/metrics.json",
+      "recoveries": 0,
+      "seed": 13,
+      "started_at": "2026-12-02T00:28:40.106633+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-02T00:30:16.970906+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/token_proportional_seed14/metrics.json",
+      "recoveries": 0,
+      "seed": 14,
+      "started_at": "2026-12-02T00:29:26.111137+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-02T00:31:05.781481+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/within_domain_conditional_seed14/metrics.json",
+      "recoveries": 0,
+      "seed": 14,
+      "started_at": "2026-12-02T00:30:16.977369+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-02T00:31:53.680683+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/domain_matched_zipmix_seed14/metrics.json",
+      "recoveries": 0,
+      "seed": 14,
+      "started_at": "2026-12-02T00:31:05.786189+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-02T00:32:39.164031+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/zipmix_domain_bin_seed14/metrics.json",
+      "recoveries": 0,
+      "seed": 14,
+      "started_at": "2026-12-02T00:31:53.688184+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-02T00:33:29.733719+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/token_proportional_seed15/metrics.json",
+      "recoveries": 0,
+      "seed": 15,
+      "started_at": "2026-12-02T00:32:39.168550+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-02T00:34:15.867147+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/within_domain_conditional_seed15/metrics.json",
+      "recoveries": 0,
+      "seed": 15,
+      "started_at": "2026-12-02T00:33:29.741920+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-02T00:35:02.386743+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/domain_matched_zipmix_seed15/metrics.json",
+      "recoveries": 0,
+      "seed": 15,
+      "started_at": "2026-12-02T00:34:15.873160+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-02T00:35:44.333525+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/zipmix_domain_bin_seed15/metrics.json",
+      "recoveries": 0,
+      "seed": 15,
+      "started_at": "2026-12-02T00:35:02.389910+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-02T00:36:38.284865+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/token_proportional_seed16/metrics.json",
+      "recoveries": 0,
+      "seed": 16,
+      "started_at": "2026-12-02T00:35:44.337334+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-02T00:37:25.608316+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/within_domain_conditional_seed16/metrics.json",
+      "recoveries": 0,
+      "seed": 16,
+      "started_at": "2026-12-02T00:36:38.318574+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-02T00:38:11.925441+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/domain_matched_zipmix_seed16/metrics.json",
+      "recoveries": 0,
+      "seed": 16,
+      "started_at": "2026-12-02T00:37:25.667769+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-02T00:38:53.583132+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/zipmix_domain_bin_seed16/metrics.json",
+      "recoveries": 0,
+      "seed": 16,
+      "started_at": "2026-12-02T00:38:11.937284+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-02T00:39:44.113116+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/token_proportional_seed17/metrics.json",
+      "recoveries": 0,
+      "seed": 17,
+      "started_at": "2026-12-02T00:38:53.591551+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-02T00:40:30.032985+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/within_domain_conditional_seed17/metrics.json",
+      "recoveries": 0,
+      "seed": 17,
+      "started_at": "2026-12-02T00:39:44.119314+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-02T00:41:16.666802+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/domain_matched_zipmix_seed17/metrics.json",
+      "recoveries": 0,
+      "seed": 17,
+      "started_at": "2026-12-02T00:40:30.040267+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-02T00:41:59.064897+00:00",
+      "metrics_file": "experiments/04_validation_guided_zipmix/expt_v3/runs/skampere1_bf16_20261201/zipmix_domain_bin_seed17/metrics.json",
+      "recoveries": 0,
+      "seed": 17,
+      "started_at": "2026-12-02T00:41:16.673308+00:00",
+      "status": "complete"
+    }
+  ],
+  "cells_with_recovery": 0,
+  "counts": {
+    "complete": 48,
+    "failed": 0,
+    "interrupted": 0,
+    "pending": 0,
+    "running": 0
+  },
+  "expected_cells": 48,
+  "fingerprint": "5652c68ff6f453f73d1d3b1e93bdf191c2a3ae5cda77c9c51d11ec1423d066be",
+  "full_clean_matrix": true,
+  "full_matrix_complete": true,
+  "run_id": "exp04_v3_skampere1_gpu5_bf16_20261201",
+  "updated_at": "2026-12-02T00:41:59.065029+00:00"
+}
