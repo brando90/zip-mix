@@ -51,4 +51,10 @@ Permutation p-values near 1 on the negative gaps are the one-sided test for a po
 
 `expt_v2` remains the 1,024-byte short-question window. The locked Phase 3–4 decision rule was not edited.
 
+## Compressed-length control (conditions L3, L4, and L4b)
+
+**Status:** PRE-REGISTERED (12-02-2026). Corpus documents have not been scored.
+
+Predicted ZIP-FIT call on the window LZ4 compression ratio: `still_refuted` for L3 on both source families, `literal_pass_not_goldilocks` for L4 on both, `literal_pass_not_goldilocks` for L4b on the L1 sources, and `still_refuted` for L4b on the L2 sources. Procedure: [`phase3_4_compressed_length_l3/PREREG.md`](phase3_4_compressed_length_l3/PREREG.md). Ledger: [`phase3_4_compressed_length_l3/results.md`](phase3_4_compressed_length_l3/results.md).
+
 **TLDR-end:** [zip-mix: exp02 length-controlled] Matched 2,048-byte windows remove the length confound. B4–B5 beats B6–B7 on 53/54 ZIP-FIT draws; the call is literal_pass_not_goldilocks, and the full-document CR call stays still_refuted.

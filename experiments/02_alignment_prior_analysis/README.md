@@ -240,6 +240,10 @@ Q2 is not supported. ZIP-FIT mean similarity is higher in B6–B7 than in B4–B
 
 Flips length-matched `cr_lz4_win` Q2 to `supported` (`9/9` pass A, B, and C across `45,000` disjoint docs), showing Phase 3–4's reversal was a `-0.995` document-length artifact, though similarity decreases monotonically with CR and excess weight stays `+1.04` to `+1.79` percentage points. Ledger: [`expt_v2/results.md`](expt_v2/results.md). Protocol: [`expt_v2/PROTOCOL.md`](expt_v2/PROTOCOL.md).
 
+## Compressed-length control (conditions L3, L4, and L4b, pre-registered 12-02-2026)
+
+Not scored yet. Condition L3 matches each reference block's gzip length to the window's gzip length. Condition L4 scores sum-normalized similarity on the original 2,048-byte blocks. Condition L4b scores min-normalized similarity on those blocks. Predicted ZIP-FIT calls are in [`phase3_4_compressed_length_l3/PREREG.md`](phase3_4_compressed_length_l3/PREREG.md). Ledger: [`phase3_4_compressed_length_l3/results.md`](phase3_4_compressed_length_l3/results.md).
+
 ## Length-controlled follow-up (condition L1 and condition L2, scored 11-29-2026)
 
 Same three corpora and the same corpus seeds as the Phase 3–4 pilot, with documents of at least 2,048 bytes scored on that prefix. Condition L1 uses 32 equal-length blocks from the short-question sources. Condition L2 uses 32 equal-length blocks from MMLU STEM and biology questions, GSM8K worked solutions, and HumanEval plus MBPP code. ZIP-FIT call on the window compression ratio: `literal_pass_not_goldilocks` (predicted `still_refuted`). Full-document compression ratio: `still_refuted`. Length correlation −0.109 to +0.035. Report: [`results/phase3_4_length_controlled_report.md`](results/phase3_4_length_controlled_report.md). Procedure: [`phase3_4_length_controlled/PROTOCOL.md`](phase3_4_length_controlled/PROTOCOL.md).
