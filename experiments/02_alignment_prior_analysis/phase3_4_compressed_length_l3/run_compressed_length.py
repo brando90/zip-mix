@@ -788,7 +788,7 @@ def make_figures(bucket_rows_in: list[dict]) -> None:
         ax.set_title(corpus)
         ax.set_xlabel("P7 bucket of window LZ4 compression ratio")
         ax.grid(True)
-    axes[0].set_ylabel("ZIP-FIT mean similarity, L2 code")
+    axes[0].set_ylabel("ZIP-FIT mean similarity\n(L3: 1 − NCD; L4: sum-normalized; L4b: min-normalized)")
     axes[-1].legend(fontsize=8)
     fig.tight_layout()
     fig.savefig(fig_dir / "l2_code_zipfit_by_condition.png", dpi=120)

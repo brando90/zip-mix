@@ -240,9 +240,9 @@ Q2 is not supported. ZIP-FIT mean similarity is higher in B6–B7 than in B4–B
 
 Flips length-matched `cr_lz4_win` Q2 to `supported` (`9/9` pass A, B, and C across `45,000` disjoint docs), showing Phase 3–4's reversal was a `-0.995` document-length artifact, though similarity decreases monotonically with CR and excess weight stays `+1.04` to `+1.79` percentage points. Ledger: [`expt_v2/results.md`](expt_v2/results.md). Protocol: [`expt_v2/PROTOCOL.md`](expt_v2/PROTOCOL.md).
 
-## Compressed-length control (conditions L3, L4, and L4b, pre-registered 12-02-2026)
+## Compressed-length control (conditions L3, L4, and L4b, scored 12-02-2026)
 
-Not scored yet. Condition L3 matches each reference block's gzip length to the window's gzip length. Condition L4 scores sum-normalized similarity on the original 2,048-byte blocks. Condition L4b scores min-normalized similarity on those blocks. Predicted ZIP-FIT calls are in [`phase3_4_compressed_length_l3/PREREG.md`](phase3_4_compressed_length_l3/PREREG.md). Ledger: [`phase3_4_compressed_length_l3/results.md`](phase3_4_compressed_length_l3/results.md).
+Same 45,000 windows as the length-controlled run. Condition L3 matches each block's gzip length to the window (median miss 0 bytes). ZIP-FIT call on the window compression ratio: `literal_pass_not_goldilocks` (predicted `still_refuted`). Mean gap, B4+B5 minus B6+B7, +0.00073 to +0.01260 similarity units of `1 − NCD`, 53 of 54 draws positive. Min-normalized similarity on the original blocks still declines with window compression ratio, so the slope is in the shared compressed length. Full-document compression ratio stays `still_refuted`. Report: [`phase3_4_compressed_length_l3/results.md`](phase3_4_compressed_length_l3/results.md). Pre-registration: [`phase3_4_compressed_length_l3/PREREG.md`](phase3_4_compressed_length_l3/PREREG.md) (`b23db9a`, before scoring).
 
 ## Length-controlled follow-up (condition L1 and condition L2, scored 11-29-2026)
 

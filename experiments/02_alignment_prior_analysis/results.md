@@ -53,8 +53,10 @@ Permutation p-values near 1 on the negative gaps are the one-sided test for a po
 
 ## Compressed-length control (conditions L3, L4, and L4b)
 
-**Status:** PRE-REGISTERED (12-02-2026). Corpus documents have not been scored.
+**Status:** SCORED (12-02-2026). 9/9 draws. Replication of the length-controlled `1 − NCD` scores: maximum absolute difference 0.
 
-Predicted ZIP-FIT call on the window LZ4 compression ratio: `still_refuted` for L3 on both source families, `literal_pass_not_goldilocks` for L4 on both, `literal_pass_not_goldilocks` for L4b on the L1 sources, and `still_refuted` for L4b on the L2 sources. Procedure: [`phase3_4_compressed_length_l3/PREREG.md`](phase3_4_compressed_length_l3/PREREG.md). Ledger: [`phase3_4_compressed_length_l3/results.md`](phase3_4_compressed_length_l3/results.md).
+**Bottom line.** Matched gzip lengths leave the B4–B5 advantage in place. ZIP-FIT mean gap, B4+B5 minus B6+B7, is +0.00073 to +0.01260 similarity units of `1 − NCD` (53 of 54 draws positive). The call is `literal_pass_not_goldilocks`. The predicted call was `still_refuted`. Median absolute gzip miss is 0 bytes. Min-normalized similarity still falls as the window compression ratio rises, so the slope is in the shared compressed length. Full-document compression ratio stays `still_refuted`. Report: [`phase3_4_compressed_length_l3/results.md`](phase3_4_compressed_length_l3/results.md).
+
+**TLDR-end:** [zip-mix: exp02 L3 compressed length] Matched gzip lengths (median miss 0) leave B4–B5 ahead of B6–B7; the ZIP-FIT call is literal_pass_not_goldilocks, predicted still_refuted.
 
 **TLDR-end:** [zip-mix: exp02 length-controlled] Matched 2,048-byte windows remove the length confound. B4–B5 beats B6–B7 on 53/54 ZIP-FIT draws; the call is literal_pass_not_goldilocks, and the full-document CR call stays still_refuted.

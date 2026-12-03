@@ -1,0 +1,346 @@
+{
+  "s_mean_l3_l1_mmlu": {
+    "highest": [
+      {
+        "cr_lz4_win": 0.65185546875,
+        "doc_id": "fineweb_edu_seed42_004784",
+        "gzip_clen": 884,
+        "match_abs_mean_l2_code": 0.53125,
+        "s_mean_l3_l1_mmlu": 0.10335443988547177,
+        "text_prefix": "Nearly three quarters (72%) of adults are quite attached to following local news and information, and local newspapers are by far the source they rely on for much of the local information they need. In fact, local news enthusiasts are subst"
+      },
+      {
+        "cr_lz4_win": 0.7099609375,
+        "doc_id": "fineweb_edu_seed42_003909",
+        "gzip_clen": 939,
+        "match_abs_mean_l2_code": 0.40625,
+        "s_mean_l3_l1_mmlu": 0.10352528153535903,
+        "text_prefix": "PPE is equipment that will protect the user against health or safety risks at work This section explains your obligations for providing personal protective equipment (PPE) to employees and different types of PPE available. Personal Protecti"
+      },
+      {
+        "cr_lz4_win": 0.6708984375,
+        "doc_id": "fineweb_edu_seed42_001505",
+        "gzip_clen": 904,
+        "match_abs_mean_l2_code": 0.6875,
+        "s_mean_l3_l1_mmlu": 0.10387542475431477,
+        "text_prefix": "Multilateral Trade Negotiations: Tips and Techniques (2013) Duration of event: Event focal point email: Other events details: Prior to the Uruguay Round of multilateral trade negotiations, which were concluded in December 1993, multilateral"
+      },
+      {
+        "cr_lz4_win": 0.71044921875,
+        "doc_id": "fineweb_edu_seed42_000664",
+        "gzip_clen": 957,
+        "match_abs_mean_l2_code": 0.46875,
+        "s_mean_l3_l1_mmlu": 0.10418534564564369,
+        "text_prefix": "What is IPF, and when was it created? Why the Federation is considered the most prestigious in powerlifting? How to learn to bar press for laws and regulations, and the IPF? The answers to these questions, read this article. IPF is one of t"
+      },
+      {
+        "cr_lz4_win": 0.638671875,
+        "doc_id": "fineweb_edu_seed42_001820",
+        "gzip_clen": 855,
+        "match_abs_mean_l2_code": 0.5,
+        "s_mean_l3_l1_mmlu": 0.10687936733659714,
+        "text_prefix": "- Why is attribution so important? - What is attribution problem? - What means attribution? - What is the most common attribution model? - What are the factors that influence attribution? - What are the two types of attribution? - What is a"
+      }
+    ],
+    "lowest": [
+      {
+        "cr_lz4_win": 0.8564453125,
+        "doc_id": "fineweb_edu_seed42_001145",
+        "gzip_clen": 1260,
+        "match_abs_mean_l2_code": 0.46875,
+        "s_mean_l3_l1_mmlu": 0.01929508421132133,
+        "text_prefix": "223. The preposition \u1f10\u03be (or \u1f10\u03ba) usually expresses motion out from an object. It is not used purely adverbially, but there are many examples of tmesis. \u1f10\u03be \u1f14\u03c1\u03bf\u03bd \u1f15\u03bd\u03c4\u03bf, \u1f10\u03ba \u03b4\u03ad \u03bf\u1f31 \u1f21\u03bd\u03af\u03bf\u03c7\u03bf\u03c2 \u03c0\u03bb\u03ae\u03b3\u03b7 \u03c6\u03c1\u03ad\u03bd\u03b1\u03c2 his chari\u03bfteer lost (lit. was stuck out of) h"
+      },
+      {
+        "cr_lz4_win": 0.66845703125,
+        "doc_id": "fineweb_edu_seed42_002212",
+        "gzip_clen": 1034,
+        "match_abs_mean_l2_code": 0.5625,
+        "s_mean_l3_l1_mmlu": 0.03365742882105046,
+        "text_prefix": "EUdict :: English-Chinese dictionary Results for: [Zhen1 zhu1 gang3] Pearl Harbor (Hawaii) Translations: 1 \u2013 30 / 74 English Chinese (jade), Yao, mother-of-pearl \u7464 [yao2] (jade), Yao, mother-of-pearl \u7476 [yao2] (pearl) \u74b8 [bin1] a pearl, a jew"
+      },
+      {
+        "cr_lz4_win": 0.828125,
+        "doc_id": "fineweb_edu_seed42_004363",
+        "gzip_clen": 1223,
+        "match_abs_mean_l2_code": 0.53125,
+        "s_mean_l3_l1_mmlu": 0.04703626519086784,
+        "text_prefix": "GPG or GNU Privacy Guard is an \"encryption\" thing by Free Software Foundation which is a free implementation from OpenPGP standard. In internet, you cannot trust anyone especially in using services you don't know how it works under the hood"
+      },
+      {
+        "cr_lz4_win": 0.837890625,
+        "doc_id": "fineweb_edu_seed42_004568",
+        "gzip_clen": 1134,
+        "match_abs_mean_l2_code": 0.375,
+        "s_mean_l3_l1_mmlu": 0.04902129027496136,
+        "text_prefix": "Harivamsha MahA PurANam - ViShNu Parva harivamsha in the mahAbharata - viShNuparva Lesson 9 - Moving to Vrindavana evaM vR^ikAMshcha tAndR^iShTvA vardhamAnAndurAsadAn | sastrIpumAnsa ghoSho vai samasto.amantrayattadA ||2-9-1 (O janamejaya) "
+      },
+      {
+        "cr_lz4_win": 0.83251953125,
+        "doc_id": "fineweb_edu_seed42_003299",
+        "gzip_clen": 1207,
+        "match_abs_mean_l2_code": 0.34375,
+        "s_mean_l3_l1_mmlu": 0.049184348229123764,
+        "text_prefix": "There's the Old English dumb, but for DUMB the dictionary offers the Indo-European root dheu (to rise in a cloud. . .related to defective perception or wits). TeeMaiR (a dental-shift from DM)means to rise in a cloud see THYME. DIM is traced"
+      }
+    ]
+  },
+  "s_mean_l3_l2_code": {
+    "highest": [
+      {
+        "cr_lz4_win": 0.7001953125,
+        "doc_id": "fineweb_edu_seed42_004855",
+        "gzip_clen": 961,
+        "match_abs_mean_l2_code": 0.59375,
+        "s_mean_l3_l2_code": 0.08046935337843245,
+        "text_prefix": "In this article, you will learn how to use the SUM formula in Excel. In Microsoft Excel, the SUM function adds together a range of cells. The SUM formula in Excel is beneficial in various situations when you need to sum up a range of values"
+      },
+      {
+        "cr_lz4_win": 0.62158203125,
+        "doc_id": "fineweb_edu_seed42_002500",
+        "gzip_clen": 874,
+        "match_abs_mean_l2_code": 0.59375,
+        "s_mean_l3_l2_code": 0.08064363354037266,
+        "text_prefix": "Store text in string variables to build reusable code or functions in Python. Assign strings to variables and use them to print output at certain stages of the program. For example: >>> >>> s1 = 'String in single quotes' >>> s1 'String in s"
+      },
+      {
+        "cr_lz4_win": 0.64306640625,
+        "doc_id": "fineweb_edu_seed42_001865",
+        "gzip_clen": 880,
+        "match_abs_mean_l2_code": 0.34375,
+        "s_mean_l3_l2_code": 0.08322380301310493,
+        "text_prefix": "What is Expected Value? Expected value (also known as EV, expectation, average, or mean value) is a long-run average value of random variables. It also indicates the probability-weighted average of all possible values. Expected value is a c"
+      },
+      {
+        "cr_lz4_win": 0.6591796875,
+        "doc_id": "fineweb_edu_seed42_000864",
+        "gzip_clen": 897,
+        "match_abs_mean_l2_code": 0.625,
+        "s_mean_l3_l2_code": 0.08718809201917802,
+        "text_prefix": "Before I start with control flow tools, here are a few definitions: - Value: Basic units of data. Eg- - Variable: A name that refers to a value. Eg- varis the variable. - Statement: A section of code that represents a command or action. - O"
+      },
+      {
+        "cr_lz4_win": 0.630859375,
+        "doc_id": "fineweb_edu_seed42_003189",
+        "gzip_clen": 855,
+        "match_abs_mean_l2_code": 0.5,
+        "s_mean_l3_l2_code": 0.10649090356342569,
+        "text_prefix": "In this post, we will learn how to print an array in reverse order in Python. For example, if the array is [1, 2, 3, 4, 5], it will print it in reverse order i.e. from the last element to the first element: 5 4 3 2 1 We will use a loop to d"
+      }
+    ],
+    "lowest": [
+      {
+        "cr_lz4_win": 0.8564453125,
+        "doc_id": "fineweb_edu_seed42_001145",
+        "gzip_clen": 1260,
+        "match_abs_mean_l2_code": 0.46875,
+        "s_mean_l3_l2_code": 0.007935622867968204,
+        "text_prefix": "223. The preposition \u1f10\u03be (or \u1f10\u03ba) usually expresses motion out from an object. It is not used purely adverbially, but there are many examples of tmesis. \u1f10\u03be \u1f14\u03c1\u03bf\u03bd \u1f15\u03bd\u03c4\u03bf, \u1f10\u03ba \u03b4\u03ad \u03bf\u1f31 \u1f21\u03bd\u03af\u03bf\u03c7\u03bf\u03c2 \u03c0\u03bb\u03ae\u03b3\u03b7 \u03c6\u03c1\u03ad\u03bd\u03b1\u03c2 his chari\u03bfteer lost (lit. was stuck out of) h"
+      },
+      {
+        "cr_lz4_win": 0.8369140625,
+        "doc_id": "fineweb_edu_seed42_000550",
+        "gzip_clen": 1083,
+        "match_abs_mean_l2_code": 0.375,
+        "s_mean_l3_l2_code": 0.013098827101498168,
+        "text_prefix": "Study skills tips for third graders LHeterodyne weakest of his deration Roscoe and predicts inventorially! Sturgis helpless and babbling rocket and its sensors hyphenizing Mumms aristocratically. Janos furcate marinate his study instruments"
+      },
+      {
+        "cr_lz4_win": 0.84423828125,
+        "doc_id": "fineweb_edu_seed42_002120",
+        "gzip_clen": 1143,
+        "match_abs_mean_l2_code": 0.46875,
+        "s_mean_l3_l2_code": 0.022879867152751015,
+        "text_prefix": "RASPBERRY Pi - LEARNING HOW TO MAKE YOUR ROBOT WORK ANTICS - ARDUINO - ARMOUR - ARTWORK - BIOLOGY - BLACK BOX - COMPUTERS - ELECTRONICS - ENERGY - FRAME - HEAD - JAWS - JIMMY WATSON - KITS - LEGS - MECHANICS - MOTORS - MOVIE - PHOTOGRAPHY -"
+      },
+      {
+        "cr_lz4_win": 0.837890625,
+        "doc_id": "fineweb_edu_seed42_004568",
+        "gzip_clen": 1134,
+        "match_abs_mean_l2_code": 0.375,
+        "s_mean_l3_l2_code": 0.02350445093194728,
+        "text_prefix": "Harivamsha MahA PurANam - ViShNu Parva harivamsha in the mahAbharata - viShNuparva Lesson 9 - Moving to Vrindavana evaM vR^ikAMshcha tAndR^iShTvA vardhamAnAndurAsadAn | sastrIpumAnsa ghoSho vai samasto.amantrayattadA ||2-9-1 (O janamejaya) "
+      },
+      {
+        "cr_lz4_win": 0.826171875,
+        "doc_id": "fineweb_edu_seed42_000169",
+        "gzip_clen": 1213,
+        "match_abs_mean_l2_code": 0.65625,
+        "s_mean_l3_l2_code": 0.024163128097450595,
+        "text_prefix": "\u6587\u732e\u30bf\u30a4\u30c8\u30eb\uff1aPRIMARY HEALTH CARE -theory and practice-(BMJ books). \u96d1\u8a8c\u540d\u30fb\u66f8\u7c4d\u540d\uff1aBlackwell Publishing. P23-56 Two medical disciplines are very important to effective practice 1 Biomedical science (anatomy, physiology, pathology, cardiology, pharmacolog"
+      }
+    ]
+  },
+  "s_mean_l4_l2_code": {
+    "highest": [
+      {
+        "cr_lz4_win": 0.6884765625,
+        "doc_id": "fineweb_edu_seed42_004118",
+        "gzip_clen": 911,
+        "match_abs_mean_l2_code": 0.625,
+        "s_mean_l4_l2_code": 0.04189164521658596,
+        "text_prefix": "In machine learning, our main motive is to create a model that can predict the output from new data. We can do this by training the model. So this recipe is a short example of how to make predictions using keras model? import pandas as pd i"
+      },
+      {
+        "cr_lz4_win": 0.64306640625,
+        "doc_id": "fineweb_edu_seed42_001865",
+        "gzip_clen": 880,
+        "match_abs_mean_l2_code": 0.34375,
+        "s_mean_l4_l2_code": 0.043873540749563025,
+        "text_prefix": "What is Expected Value? Expected value (also known as EV, expectation, average, or mean value) is a long-run average value of random variables. It also indicates the probability-weighted average of all possible values. Expected value is a c"
+      },
+      {
+        "cr_lz4_win": 0.7001953125,
+        "doc_id": "fineweb_edu_seed42_004855",
+        "gzip_clen": 961,
+        "match_abs_mean_l2_code": 0.59375,
+        "s_mean_l4_l2_code": 0.04399350593850859,
+        "text_prefix": "In this article, you will learn how to use the SUM formula in Excel. In Microsoft Excel, the SUM function adds together a range of cells. The SUM formula in Excel is beneficial in various situations when you need to sum up a range of values"
+      },
+      {
+        "cr_lz4_win": 0.6591796875,
+        "doc_id": "fineweb_edu_seed42_000864",
+        "gzip_clen": 897,
+        "match_abs_mean_l2_code": 0.625,
+        "s_mean_l4_l2_code": 0.046925551797200586,
+        "text_prefix": "Before I start with control flow tools, here are a few definitions: - Value: Basic units of data. Eg- - Variable: A name that refers to a value. Eg- varis the variable. - Statement: A section of code that represents a command or action. - O"
+      },
+      {
+        "cr_lz4_win": 0.630859375,
+        "doc_id": "fineweb_edu_seed42_003189",
+        "gzip_clen": 855,
+        "match_abs_mean_l2_code": 0.5,
+        "s_mean_l4_l2_code": 0.055787602600892834,
+        "text_prefix": "In this post, we will learn how to print an array in reverse order in Python. For example, if the array is [1, 2, 3, 4, 5], it will print it in reverse order i.e. from the last element to the first element: 5 4 3 2 1 We will use a loop to d"
+      }
+    ],
+    "lowest": [
+      {
+        "cr_lz4_win": 0.8564453125,
+        "doc_id": "fineweb_edu_seed42_001145",
+        "gzip_clen": 1260,
+        "match_abs_mean_l2_code": 0.46875,
+        "s_mean_l4_l2_code": 0.008379688572007177,
+        "text_prefix": "223. The preposition \u1f10\u03be (or \u1f10\u03ba) usually expresses motion out from an object. It is not used purely adverbially, but there are many examples of tmesis. \u1f10\u03be \u1f14\u03c1\u03bf\u03bd \u1f15\u03bd\u03c4\u03bf, \u1f10\u03ba \u03b4\u03ad \u03bf\u1f31 \u1f21\u03bd\u03af\u03bf\u03c7\u03bf\u03c2 \u03c0\u03bb\u03ae\u03b3\u03b7 \u03c6\u03c1\u03ad\u03bd\u03b1\u03c2 his chari\u03bfteer lost (lit. was stuck out of) h"
+      },
+      {
+        "cr_lz4_win": 0.8369140625,
+        "doc_id": "fineweb_edu_seed42_000550",
+        "gzip_clen": 1083,
+        "match_abs_mean_l2_code": 0.375,
+        "s_mean_l4_l2_code": 0.010341710791972918,
+        "text_prefix": "Study skills tips for third graders LHeterodyne weakest of his deration Roscoe and predicts inventorially! Sturgis helpless and babbling rocket and its sensors hyphenizing Mumms aristocratically. Janos furcate marinate his study instruments"
+      },
+      {
+        "cr_lz4_win": 0.66845703125,
+        "doc_id": "fineweb_edu_seed42_002212",
+        "gzip_clen": 1034,
+        "match_abs_mean_l2_code": 0.5625,
+        "s_mean_l4_l2_code": 0.015152622906929189,
+        "text_prefix": "EUdict :: English-Chinese dictionary Results for: [Zhen1 zhu1 gang3] Pearl Harbor (Hawaii) Translations: 1 \u2013 30 / 74 English Chinese (jade), Yao, mother-of-pearl \u7464 [yao2] (jade), Yao, mother-of-pearl \u7476 [yao2] (pearl) \u74b8 [bin1] a pearl, a jew"
+      },
+      {
+        "cr_lz4_win": 0.837890625,
+        "doc_id": "fineweb_edu_seed42_004568",
+        "gzip_clen": 1134,
+        "match_abs_mean_l2_code": 0.375,
+        "s_mean_l4_l2_code": 0.015740589143504534,
+        "text_prefix": "Harivamsha MahA PurANam - ViShNu Parva harivamsha in the mahAbharata - viShNuparva Lesson 9 - Moving to Vrindavana evaM vR^ikAMshcha tAndR^iShTvA vardhamAnAndurAsadAn | sastrIpumAnsa ghoSho vai samasto.amantrayattadA ||2-9-1 (O janamejaya) "
+      },
+      {
+        "cr_lz4_win": 0.84423828125,
+        "doc_id": "fineweb_edu_seed42_002120",
+        "gzip_clen": 1143,
+        "match_abs_mean_l2_code": 0.46875,
+        "s_mean_l4_l2_code": 0.01612329998274498,
+        "text_prefix": "RASPBERRY Pi - LEARNING HOW TO MAKE YOUR ROBOT WORK ANTICS - ARDUINO - ARMOUR - ARTWORK - BIOLOGY - BLACK BOX - COMPUTERS - ELECTRONICS - ENERGY - FRAME - HEAD - JAWS - JIMMY WATSON - KITS - LEGS - MECHANICS - MOTORS - MOVIE - PHOTOGRAPHY -"
+      }
+    ]
+  },
+  "s_mean_l4b_l2_code": {
+    "highest": [
+      {
+        "cr_lz4_win": 0.6943359375,
+        "doc_id": "fineweb_edu_seed42_004535",
+        "gzip_clen": 978,
+        "match_abs_mean_l2_code": 0.5,
+        "s_mean_l4b_l2_code": 0.086851467083122,
+        "text_prefix": "What is basic mathematics? Basic Mathematics is define as the \u201cthe science of Quantity\u201d it gives you the basic concepts of mathematics. Every student must know these concepts and practice them in daily life through word problems. Basic math"
+      },
+      {
+        "cr_lz4_win": 0.64306640625,
+        "doc_id": "fineweb_edu_seed42_001865",
+        "gzip_clen": 880,
+        "match_abs_mean_l2_code": 0.34375,
+        "s_mean_l4b_l2_code": 0.08934368648454791,
+        "text_prefix": "What is Expected Value? Expected value (also known as EV, expectation, average, or mean value) is a long-run average value of random variables. It also indicates the probability-weighted average of all possible values. Expected value is a c"
+      },
+      {
+        "cr_lz4_win": 0.7001953125,
+        "doc_id": "fineweb_edu_seed42_004855",
+        "gzip_clen": 961,
+        "match_abs_mean_l2_code": 0.59375,
+        "s_mean_l4b_l2_code": 0.09163128156869207,
+        "text_prefix": "In this article, you will learn how to use the SUM formula in Excel. In Microsoft Excel, the SUM function adds together a range of cells. The SUM formula in Excel is beneficial in various situations when you need to sum up a range of values"
+      },
+      {
+        "cr_lz4_win": 0.6591796875,
+        "doc_id": "fineweb_edu_seed42_000864",
+        "gzip_clen": 897,
+        "match_abs_mean_l2_code": 0.625,
+        "s_mean_l4b_l2_code": 0.09544400987384313,
+        "text_prefix": "Before I start with control flow tools, here are a few definitions: - Value: Basic units of data. Eg- - Variable: A name that refers to a value. Eg- varis the variable. - Statement: A section of code that represents a command or action. - O"
+      },
+      {
+        "cr_lz4_win": 0.630859375,
+        "doc_id": "fineweb_edu_seed42_003189",
+        "gzip_clen": 855,
+        "match_abs_mean_l2_code": 0.5,
+        "s_mean_l4b_l2_code": 0.11447319792258655,
+        "text_prefix": "In this post, we will learn how to print an array in reverse order in Python. For example, if the array is [1, 2, 3, 4, 5], it will print it in reverse order i.e. from the last element to the first element: 5 4 3 2 1 We will use a loop to d"
+      }
+    ],
+    "lowest": [
+      {
+        "cr_lz4_win": 0.8564453125,
+        "doc_id": "fineweb_edu_seed42_001145",
+        "gzip_clen": 1260,
+        "match_abs_mean_l2_code": 0.46875,
+        "s_mean_l4b_l2_code": 0.020239915556644783,
+        "text_prefix": "223. The preposition \u1f10\u03be (or \u1f10\u03ba) usually expresses motion out from an object. It is not used purely adverbially, but there are many examples of tmesis. \u1f10\u03be \u1f14\u03c1\u03bf\u03bd \u1f15\u03bd\u03c4\u03bf, \u1f10\u03ba \u03b4\u03ad \u03bf\u1f31 \u1f21\u03bd\u03af\u03bf\u03c7\u03bf\u03c2 \u03c0\u03bb\u03ae\u03b3\u03b7 \u03c6\u03c1\u03ad\u03bd\u03b1\u03c2 his chari\u03bfteer lost (lit. was stuck out of) h"
+      },
+      {
+        "cr_lz4_win": 0.8369140625,
+        "doc_id": "fineweb_edu_seed42_000550",
+        "gzip_clen": 1083,
+        "match_abs_mean_l2_code": 0.375,
+        "s_mean_l4b_l2_code": 0.022908392765196968,
+        "text_prefix": "Study skills tips for third graders LHeterodyne weakest of his deration Roscoe and predicts inventorially! Sturgis helpless and babbling rocket and its sensors hyphenizing Mumms aristocratically. Janos furcate marinate his study instruments"
+      },
+      {
+        "cr_lz4_win": 0.66845703125,
+        "doc_id": "fineweb_edu_seed42_002212",
+        "gzip_clen": 1034,
+        "match_abs_mean_l2_code": 0.5625,
+        "s_mean_l4b_l2_code": 0.03278804790183291,
+        "text_prefix": "EUdict :: English-Chinese dictionary Results for: [Zhen1 zhu1 gang3] Pearl Harbor (Hawaii) Translations: 1 \u2013 30 / 74 English Chinese (jade), Yao, mother-of-pearl \u7464 [yao2] (jade), Yao, mother-of-pearl \u7476 [yao2] (pearl) \u74b8 [bin1] a pearl, a jew"
+      },
+      {
+        "cr_lz4_win": 0.837890625,
+        "doc_id": "fineweb_edu_seed42_004568",
+        "gzip_clen": 1134,
+        "match_abs_mean_l2_code": 0.375,
+        "s_mean_l4b_l2_code": 0.03576665866033648,
+        "text_prefix": "Harivamsha MahA PurANam - ViShNu Parva harivamsha in the mahAbharata - viShNuparva Lesson 9 - Moving to Vrindavana evaM vR^ikAMshcha tAndR^iShTvA vardhamAnAndurAsadAn | sastrIpumAnsa ghoSho vai samasto.amantrayattadA ||2-9-1 (O janamejaya) "
+      },
+      {
+        "cr_lz4_win": 0.84423828125,
+        "doc_id": "fineweb_edu_seed42_002120",
+        "gzip_clen": 1143,
+        "match_abs_mean_l2_code": 0.46875,
+        "s_mean_l4b_l2_code": 0.03677670522320595,
+        "text_prefix": "RASPBERRY Pi - LEARNING HOW TO MAKE YOUR ROBOT WORK ANTICS - ARDUINO - ARMOUR - ARTWORK - BIOLOGY - BLACK BOX - COMPUTERS - ELECTRONICS - ENERGY - FRAME - HEAD - JAWS - JIMMY WATSON - KITS - LEGS - MECHANICS - MOTORS - MOVIE - PHOTOGRAPHY -"
+      }
+    ]
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "calls": {
+    "L3": {
+      "L1": {
+        "zipfit_mean__cr_lz4_full": "still_refuted",
+        "zipfit_mean__cr_lz4_win": "literal_pass_not_goldilocks",
+        "zipmix_max__cr_lz4_full": "still_refuted",
+        "zipmix_max__cr_lz4_win": "literal_pass_not_goldilocks"
+      },
+      "L2": {
+        "zipfit_mean__cr_lz4_full": "still_refuted",
+        "zipfit_mean__cr_lz4_win": "literal_pass_not_goldilocks",
+        "zipmix_max__cr_lz4_full": "still_refuted",
+        "zipmix_max__cr_lz4_win": "literal_pass_not_goldilocks"
+      }
+    },
+    "L4": {
+      "L1": {
+        "zipfit_mean__cr_lz4_full": "still_refuted",
+        "zipfit_mean__cr_lz4_win": "literal_pass_not_goldilocks",
+        "zipmix_max__cr_lz4_full": "still_refuted",
+        "zipmix_max__cr_lz4_win": "literal_pass_not_goldilocks"
+      },
+      "L2": {
+        "zipfit_mean__cr_lz4_full": "still_refuted",
+        "zipfit_mean__cr_lz4_win": "literal_pass_not_goldilocks",
+        "zipmix_max__cr_lz4_full": "still_refuted",
+        "zipmix_max__cr_lz4_win": "literal_pass_not_goldilocks"
+      }
+    },
+    "L4b": {
+      "L1": {
+        "zipfit_mean__cr_lz4_full": "still_refuted",
+        "zipfit_mean__cr_lz4_win": "partial",
+        "zipmix_max__cr_lz4_full": "still_refuted",
+        "zipmix_max__cr_lz4_win": "partial"
+      },
+      "L2": {
+        "zipfit_mean__cr_lz4_full": "still_refuted",
+        "zipfit_mean__cr_lz4_win": "literal_pass_not_goldilocks",
+        "zipmix_max__cr_lz4_full": "still_refuted",
+        "zipmix_max__cr_lz4_win": "literal_pass_not_goldilocks"
+      }
+    }
+  },
+  "checked_rows": 648,
+  "headlines_zipfit_window": {
+    "L3_L1": {
+      "call_zipfit_window": "literal_pass_not_goldilocks",
+      "call_zipmix_window": "literal_pass_not_goldilocks",
+      "excess_max": 0.045709333163123644,
+      "excess_min": 0.007339774429823587,
+      "mean_gap_max": 0.008345693834013304,
+      "mean_gap_min": 0.0007256398377378515,
+      "n": 27,
+      "n_pass_A": 27,
+      "n_pass_B": 26,
+      "spearman_max": 0.16120973858788648,
+      "spearman_min": -0.5132959396909479
+    },
+    "L3_L2": {
+      "call_zipfit_window": "literal_pass_not_goldilocks",
+      "call_zipmix_window": "literal_pass_not_goldilocks",
+      "excess_max": 0.044152165341787675,
+      "excess_min": -0.009188229841085582,
+      "mean_gap_max": 0.012602644994062183,
+      "mean_gap_min": 0.005664387178016858,
+      "n": 27,
+      "n_pass_A": 24,
+      "n_pass_B": 27,
+      "spearman_max": -0.02335597475656401,
+      "spearman_min": -0.7277478812811103
+    },
+    "L4_L1": {
+      "call_zipfit_window": "literal_pass_not_goldilocks",
+      "call_zipmix_window": "literal_pass_not_goldilocks",
+      "excess_max": 0.060322183395534745,
+      "excess_min": 0.006427179383730386,
+      "mean_gap_max": 0.0034029983551833454,
+      "mean_gap_min": -0.0006068836301658179,
+      "n": 27,
+      "n_pass_A": 27,
+      "n_pass_B": 23,
+      "spearman_max": 0.34703624292528507,
+      "spearman_min": -0.4436819309442238
+    },
+    "L4_L2": {
+      "call_zipfit_window": "literal_pass_not_goldilocks",
+      "call_zipmix_window": "literal_pass_not_goldilocks",
+      "excess_max": 0.04622268106764249,
+      "excess_min": 0.007346872100236768,
+      "mean_gap_max": 0.00523564020366938,
+      "mean_gap_min": 0.002163734241989748,
+      "n": 27,
+      "n_pass_A": 27,
+      "n_pass_B": 27,
+      "spearman_max": 0.16963458857503474,
+      "spearman_min": -0.641830529030156
+    },
+    "L4b_L1": {
+      "call_zipfit_window": "partial",
+      "call_zipmix_window": "partial",
+      "excess_max": 0.04620009800971392,
+      "excess_min": 0.0007755489074002808,
+      "mean_gap_max": 0.004894406851972774,
+      "mean_gap_min": -0.0038807093066099974,
+      "n": 27,
+      "n_pass_A": 26,
+      "n_pass_B": 19,
+      "spearman_max": 0.31960854660708055,
+      "spearman_min": -0.39543784371957386
+    },
+    "L4b_L2": {
+      "call_zipfit_window": "literal_pass_not_goldilocks",
+      "call_zipmix_window": "literal_pass_not_goldilocks",
+      "excess_max": 0.028523375193082012,
+      "excess_min": 0.0037328785588959246,
+      "mean_gap_max": 0.008602997523292168,
+      "mean_gap_min": 0.002462281295876362,
+      "n": 27,
+      "n_pass_A": 27,
+      "n_pass_B": 27,
+      "spearman_max": 0.04933509978106277,
+      "spearman_min": -0.5000244465516809
+    }
+  },
+  "match": "match_ok",
+  "match_frac_within_16": 0.9966050925925926,
+  "match_median_abs_miss": 0.0,
+  "mismatches": 0
+}

@@ -1,0 +1,84 @@
+{
+  "corpus": "fineweb_edu",
+  "match": {
+    "l1_arc": {
+      "frac_within_16": 0.98740625,
+      "frac_within_8": 0.98378125,
+      "label": "match_ok",
+      "median_abs_miss": 0.0,
+      "n_pairs": 160000
+    },
+    "l1_gsm8k": {
+      "frac_within_16": 1.0,
+      "frac_within_8": 1.0,
+      "label": "match_ok",
+      "median_abs_miss": 0.0,
+      "n_pairs": 160000
+    },
+    "l1_mmlu": {
+      "frac_within_16": 1.0,
+      "frac_within_8": 1.0,
+      "label": "match_ok",
+      "median_abs_miss": 1.0,
+      "n_pairs": 160000
+    },
+    "l2_code": {
+      "frac_within_16": 1.0,
+      "frac_within_8": 1.0,
+      "label": "match_ok",
+      "median_abs_miss": 0.0,
+      "n_pairs": 160000
+    },
+    "l2_gsm8k_solutions": {
+      "frac_within_16": 1.0,
+      "frac_within_8": 1.0,
+      "label": "match_ok",
+      "median_abs_miss": 0.0,
+      "n_pairs": 160000
+    },
+    "l2_mmlu_stem_bio": {
+      "frac_within_16": 0.9999875,
+      "frac_within_8": 0.99998125,
+      "label": "match_ok",
+      "median_abs_miss": 1.0,
+      "n_pairs": 160000
+    }
+  },
+  "n_kept": 5000,
+  "published_draw": {
+    "n_kept": 5000,
+    "n_seen": 7508,
+    "n_short_dropped": 2508
+  },
+  "replication": {
+    "corpus": "fineweb_edu",
+    "max_abs": {
+      "cr_lz4_win": 0.0,
+      "gzip_clen": 0,
+      "s_max_l1_arc": 0.0,
+      "s_max_l1_gsm8k": 0.0,
+      "s_max_l1_mmlu": 0.0,
+      "s_max_l2_code": 0.0,
+      "s_max_l2_gsm8k_solutions": 0.0,
+      "s_max_l2_mmlu_stem_bio": 0.0,
+      "s_mean_l1_arc": 0.0,
+      "s_mean_l1_gsm8k": 0.0,
+      "s_mean_l1_mmlu": 0.0,
+      "s_mean_l2_code": 0.0,
+      "s_mean_l2_gsm8k_solutions": 0.0,
+      "s_mean_l2_mmlu_stem_bio": 0.0
+    },
+    "max_abs_similarity": 0.0,
+    "seed": 123
+  },
+  "score_seconds": 46.321606513000006,
+  "seed": 123,
+  "shuffled_control_all_real_higher": null,
+  "stream": {
+    "lz4_full_seconds": 1.971963422005615,
+    "n_seen": 7508,
+    "n_short_dropped": 2508
+  },
+  "wall_seconds": 62.085230112075806,
+  "workers": 4
+}
