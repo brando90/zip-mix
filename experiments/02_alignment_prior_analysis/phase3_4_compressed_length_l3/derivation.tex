@@ -1,0 +1,67 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Compressed-length normalizers for Experiment 02 condition L3}
+\author{}
+\date{12-02-2026}
+\begin{document}
+\maketitle
+
+\section*{Quantities}
+Let $C(\cdot)$ be gzip length at level 9 with \texttt{mtime} fixed at 0, in bytes.
+Let $x$ be a document window of 2{,}048 bytes and $y$ a reference block.
+$C(xy)$ is the gzip length of $x$ followed by $y$.
+The shared compressed length, in bytes, is
+\[
+S(x,y)=C(x)+C(y)-C(xy).
+\]
+Higher $S$ means the joint member is shorter than the two members placed side by side.
+Gzip overhead can make $S$ negative.
+Compression ratio is compressed bytes divided by raw bytes. Higher compression ratio is less compressible.
+The bucket axis is the LZ4 compression ratio of the window. It is not $C(x)/2048$.
+
+\section*{Three similarities}
+Normalized compression distance and the similarity used by condition L3 are
+\begin{align*}
+\mathrm{NCD}(x,y)&=\frac{C(xy)-\min\bigl(C(x),C(y)\bigr)}{\max\bigl(C(x),C(y)\bigr)},\\
+1-\mathrm{NCD}(x,y)&=\frac{S(x,y)}{\max\bigl(C(x),C(y)\bigr)}.
+\end{align*}
+The denominator is the longer compressed string.
+When $C(y)<C(x)$, this similarity is $S(x,y)/C(x)$.
+If $S$ stays fixed while $C(x)$ grows, the similarity falls as the window's gzip length grows.
+
+Sum-normalized similarity, condition L4, puts both compressed lengths in the denominator:
+\[
+\mathrm{sim}_{\mathrm{sum}}(x,y)=\frac{S(x,y)}{C(x)+C(y)}.
+\]
+When $C(x)=C(y)$, $\mathrm{sim}_{\mathrm{sum}}=(1-\mathrm{NCD})/2$.
+
+Min-normalized similarity, condition L4b, is
+\[
+\mathrm{sim}_{\mathrm{min}}(x,y)=\frac{S(x,y)}{\min\bigl(C(x),C(y)\bigr)}.
+\]
+When $C(x)=C(y)$, $\mathrm{sim}_{\mathrm{min}}=1-\mathrm{NCD}$.
+When $C(y)<C(x)$, $\mathrm{sim}_{\mathrm{min}}=S(x,y)/C(y)$.
+The window's gzip length is not the denominator.
+A decline of $\mathrm{sim}_{\mathrm{min}}$ as the window compression ratio rises is then a decline of $S$, the shared compressed length, because $C(y)$ is a property of the block.
+
+\section*{What condition L3 changes}
+Condition L3 keeps $1-\mathrm{NCD}$ and changes $y$.
+Each block is a non-overlapping prefix whose gzip length is the closest available match to $C(x)$.
+A tie keeps the shorter prefix.
+After a perfect match, $C(x)=C(y)$, so
+\[
+1-\mathrm{NCD}(x,y)=\mathrm{sim}_{\mathrm{min}}(x,y)=2\,\mathrm{sim}_{\mathrm{sum}}(x,y)=\frac{S(x,y)}{C(x)}.
+\]
+If $S$ scaled in proportion to $C(x)$, this ratio would not fall as the window compression ratio rises.
+The measured L3 similarities still fall along that axis for the code blocks, so $S(x,y)/C(x)$ falls.
+The same code blocks, scored with $\mathrm{sim}_{\mathrm{min}}$ at their original gzip lengths, also fall, which is $S$ falling while $C(y)$ stays put.
+
+\section*{Limits}
+These similarities are properties of gzip on the scored strings.
+They are not held-out negative log-likelihood and they are not benchmark accuracy.
+No model is trained.
+$S$ is not a probability, and $1-\mathrm{NCD}$ can be negative when $\mathrm{NCD}>1$.
+The mean gap used in the decision is the unweighted mean of document similarities in B4+B5 minus the unweighted mean in B6+B7.
+Positive means B4--B5 is higher.
+\end{document}

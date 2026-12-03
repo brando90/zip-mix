@@ -1,0 +1,74 @@
+{
+  "L3": {
+    "l2_code": {
+      "mean_real": 0.047764614315972176,
+      "mean_real_minus_shuffled": 0.05768818034508289,
+      "mean_shuffled": -0.009923566029110714,
+      "n": 200,
+      "n_perm": 2000,
+      "note": "ZIP-FIT mean of 1 - NCD on compressed-length-matched blocks",
+      "paired_signflip_p": 0.0004997501249375312,
+      "perm_seed": 42,
+      "real_higher": true
+    },
+    "l2_gsm8k_solutions": {
+      "mean_real": 0.05932650384068006,
+      "mean_real_minus_shuffled": 0.07288511718695452,
+      "mean_shuffled": -0.013558613346274461,
+      "n": 200,
+      "n_perm": 2000,
+      "note": "ZIP-FIT mean of 1 - NCD on compressed-length-matched blocks",
+      "paired_signflip_p": 0.0004997501249375312,
+      "perm_seed": 42,
+      "real_higher": true
+    },
+    "l2_mmlu_stem_bio": {
+      "mean_real": 0.08165849120795018,
+      "mean_real_minus_shuffled": 0.08461038341664297,
+      "mean_shuffled": -0.0029518922086927903,
+      "n": 200,
+      "n_perm": 2000,
+      "note": "ZIP-FIT mean of 1 - NCD on compressed-length-matched blocks",
+      "paired_signflip_p": 0.0004997501249375312,
+      "perm_seed": 42,
+      "real_higher": true
+    }
+  },
+  "L4": {
+    "l2_code": {
+      "mean_real": 0.027303480918174427,
+      "mean_real_minus_shuffled": 0.032302226159704434,
+      "mean_shuffled": -0.004998745241530008,
+      "n": 200,
+      "n_perm": 2000,
+      "note": "ZIP-FIT mean of sum-normalized similarity on the original blocks",
+      "paired_signflip_p": 0.0004997501249375312,
+      "perm_seed": 42,
+      "real_higher": true
+    },
+    "l2_gsm8k_solutions": {
+      "mean_real": 0.030474509875109863,
+      "mean_real_minus_shuffled": 0.03811250974781881,
+      "mean_shuffled": -0.0076379998727089445,
+      "n": 200,
+      "n_perm": 2000,
+      "note": "ZIP-FIT mean of sum-normalized similarity on the original blocks",
+      "paired_signflip_p": 0.0004997501249375312,
+      "perm_seed": 42,
+      "real_higher": true
+    },
+    "l2_mmlu_stem_bio": {
+      "mean_real": 0.040766349314447135,
+      "mean_real_minus_shuffled": 0.04253267219448752,
+      "mean_shuffled": -0.0017663228800403835,
+      "n": 200,
+      "n_perm": 2000,
+      "note": "ZIP-FIT mean of sum-normalized similarity on the original blocks",
+      "paired_signflip_p": 0.0004997501249375312,
+      "perm_seed": 42,
+      "real_higher": true
+    }
+  },
+  "all_real_higher": true,
+  "n_windows": 200
+}

@@ -1,0 +1,43 @@
+%% title: Experiment 02 condition L3: compressed-length control of the B4--B5 edge
+%% result-date: 12-02-2026
+%% result-time: 21:50
+%% experiment: experiments/02_alignment_prior_analysis/phase3_4_compressed_length_l3
+%% headline: Matched gzip lengths leave the B4--B5 advantage in place. The ZIP-FIT call is \texttt{literal\_pass\_not\_goldilocks} (predicted \texttt{still\_refuted}).
+
+\section*{Experiment 02 condition L3: compressed-length control (12-02-2026)}
+
+\paragraph{Bottom line.}
+Matching each reference block's gzip length to the 2{,}048-byte window's gzip length does not remove the B4--B5 advantage.
+ZIP-FIT mean similarity in B4+B5 exceeds B6+B7 on 53 of 54 draws.
+The mean gap, B4+B5 minus B6+B7, is $+0.00073$ to $+0.01260$ similarity units of $1-\mathrm{NCD}$.
+The call is \texttt{literal\_pass\_not\_goldilocks} for condition L3, both source families, ZIP-FIT and Zip-Mix.
+The predicted call was \texttt{still\_refuted}.
+The median absolute gzip miss is 0 bytes (8{,}610{,}668 of 8{,}640{,}000 pairs within 16 bytes).
+No model was trained. Source: \texttt{experiments/02\_alignment\_prior\_analysis/phase3\_4\_compressed\_length\_l3/results.md}.
+
+\paragraph{Results.}
+Sum-normalized similarity (L4) keeps \texttt{literal\_pass\_not\_goldilocks}, as predicted.
+Min-normalized similarity (L4b) on the original blocks also keeps a B4--B5 advantage on the L2 sources (observed \texttt{literal\_pass\_not\_goldilocks}, predicted \texttt{still\_refuted}).
+L2 code Spearman correlation of L3 similarity with window LZ4 compression ratio is $-0.728$ to $-0.716$ on FineWeb-EDU and DCLM, and $-0.642$ to $-0.624$ on the Pile.
+The length-controlled code gap was $+0.00845$ to $+0.01172$. The L3 code gap is $+0.00864$ to $+0.01260$.
+Full-document LZ4 compression ratio stays \texttt{still\_refuted} for every condition.
+Spearman correlation of full-document byte length with L3 ZIP-FIT similarity is $-0.121$ to $+0.013$.
+
+\paragraph{Caveats.}
+The one part-B failure is Pile, L1 GSM8K questions, seed 42: gap $+0.000726$, document-resample 95 percent interval $[-0.000135,+0.001528]$, permutation $p=0.158$.
+The other two seeds pass, so that alignment reference still passes the 2-of-3 rule.
+Pile L2 code fails excess weight ($-0.00919$ to $-0.00532$) and passes the mean gap.
+FineWeb-EDU and DCLM have higher mean similarity in B1--B3 than in B4--B5, so the call is not a mid-band peak.
+The predicted Spearman band of $-0.25$ to $+0.15$ was too narrow. The observed L3 range is $-0.728$ to $+0.161$.
+
+\paragraph{Appendix: method.}
+$C$ is gzip length at level 9 with \texttt{mtime=0}. Shared compressed length is $C(x)+C(y)-C(xy)$.
+\[
+1-\mathrm{NCD}(x,y)=\frac{C(x)+C(y)-C(xy)}{\max(C(x),C(y))}.
+\]
+Condition L3 chooses $y$ so $C(y)$ is as close as possible to $C(x)$.
+Sum-normalized similarity divides the same numerator by $C(x)+C(y)$.
+Min-normalized similarity divides it by $\min(C(x),C(y))$.
+ZIP-FIT is the mean over 32 blocks. Zip-Mix is the maximum.
+Seeds 42, 123, and 456. 45{,}000 windows. The pre-registration commit is \texttt{b23db9a}.
+Google Doc: \url{https://docs.google.com/document/d/1c5ZuYddW5snbPOR59bWi8uxdFDY-wtTRq0WIVKdIa9k/edit}.

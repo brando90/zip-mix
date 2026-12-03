@@ -1,0 +1,22 @@
+{
+  "fixed_block_control": {
+    "copy_beats_noise": true,
+    "max_beats_mean": true,
+    "neg_max": -0.10333172380492517,
+    "ok": true,
+    "pos_max": 0.9724680432645034,
+    "pos_mean": 0.2156944333293236,
+    "real_beats_shuffled": true,
+    "self_similarity_l1": 0.9724680432645034,
+    "self_similarity_l2_code": 0.9681603773584906,
+    "shuffled_similarity": 0.004542013626040897
+  },
+  "l3_probe_match_abs_max": 2.0,
+  "l3_probe_similarity_mean": 0.1946020359690646,
+  "noise_similarity_ncd": -0.08401738290680827,
+  "ok": true,
+  "self_similarity_min": 0.9681603773584906,
+  "self_similarity_ncd": 0.9681603773584906,
+  "self_similarity_sum": 0.4840801886792453,
+  "shuffled_similarity_ncd": 0.01196709050112188
+}

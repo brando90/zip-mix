@@ -6,6 +6,7 @@
 2 & 11-29-2026 & 2 & Fixing prefixes to 1,024 bytes removes the length confound and flips Q2 to supported (9/9 ABC on windowed LZ4 CR), but scores drop monotonically with CR and excess weight stays 1.04--1.79 pp. \\
 3 & 11-29-2026 & 2 & Matched 2048-byte windows remove the length confound. B4--B5 beats B6--B7, and the call is \texttt{literal\_pass\_not\_goldilocks}, not a mid-band peak. \\
 4 & 11-29-2026 & 4 & Joint (domain, bin) Zip-Mix (4.81711 fresh target NLL) matches compact DoGE (4.81753) across 48/48 clean cells (+0.276 broad regression), while fixed-exposure within-stratum Zip-Mix wins 6/6 seeds (-0.03075 fresh nats, p=0.03125). \\
+5 & 12-02-2026 & 2 & Matched gzip lengths leave the B4--B5 advantage in place. The ZIP-FIT call is \texttt{literal\_pass\_not\_goldilocks} (predicted \texttt{still\_refuted}). \\
 \bottomrule
 \end{longtable}
 
@@ -28,3 +29,8 @@
 \section{Experiment 04 expt\_v2: Joint (domain, compression-bin) and within-stratum pretraining comparison}
 \ResultMeta{4}{4}{11-29-2026 23:56}{experiments/04_validation_guided_zipmix/expt_v2}
 \input{results/04_pretraining_expt_v2_domain_bin}
+
+\clearpage
+\section{Experiment 02 condition L3: compressed-length control of the B4--B5 edge}
+\ResultMeta{5}{2}{12-02-2026 21:50}{experiments/02_alignment_prior_analysis/phase3_4_compressed_length_l3}
+\input{results/02_alignment_prior_compressed_length_l3}
