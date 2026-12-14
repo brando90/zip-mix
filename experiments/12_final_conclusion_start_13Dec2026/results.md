@@ -1,6 +1,6 @@
-# Experiment 12: final synthesis (interim, 12-13-2026 ~7:05 PM PST)
+# Experiment 12: final synthesis (12-13-2026, updated ~7:40 PM PST with Exp11)
 
-Status: **interim**. Exp11 (second targets, 216 runs) was running on skampere1 when this was written. This file must be updated when Exp11 lands. The decision rule is frozen in [PREREG.md](PREREG.md).
+Status: **final for this round**. Exp11 (two new targets, 216/216 runs) is included. The decision rule is frozen in [PREREG.md](PREREG.md). The interim version was af5e1a6.
 
 ## Main hypothesis (precise)
 A small target validation set (64 dev blocks) can choose a pretraining mixture before expensive training, by gzip-NCD compression alignment (Zip-Mix = max over dev blocks of 1 − NCD). The claim is that this mixture beats token-proportional sampling, DoReMi and DoGE on held-out target NLL at competitive cost, and that compression alignment and compression-ratio (CR) bins are what carry the signal. Q2 ("Goldilocks"): mid-CR bins B4–B5 ([0.67, 0.80)) are better aligned and more useful than B6–B7 (≥ 0.80).
@@ -10,10 +10,10 @@ A small target validation set (64 dev blocks) can choose a pretraining mixture b
 
 Under the frozen rule:
 - (a) holds.
-- (b) fails narrowly on the broad guard.
-- (c) fails clearly.
+- (b) holds on the 2 new targets but fails narrowly on PubMed's broad guard.
+- (c) fails clearly on all 3 targets.
 
-Setting for all numbers: compact 5.29M-parameter CausalLM, 8.39M tokens per run, Pile with 10 domains, PubMed target. NLL is in nats/token (lower is better) on fresh eval_window2 (122 target blocks, 508 broad blocks). Intervals are 20k-draw paired seed-bootstrap 95% CIs, with exact sign tests.
+Setting for all numbers: compact 5.29M-parameter CausalLM, 8.39M tokens per run, Pile with 10 domains. The target is PubMed unless marked legal (FreeLaw + USPTO) or code (Github + StackExchange) from Exp11. NLL is in nats/token (lower is better) on fresh eval_window2 (122 target blocks, 508 broad blocks). Intervals are 20k-draw paired seed-bootstrap 95% CIs, with exact sign tests.
 
 | Part | Contrast (source) | Result | Status |
 |---|---|---|---|
@@ -21,9 +21,12 @@ Setting for all numbers: compact 5.29M-parameter CausalLM, 8.39M tokens per run,
 | (a) | ranked tilt vs shuffled ranks (Exp08 primary; Exp09 P2 on DoGE) | −0.03879 [−0.04205, −0.03524] 8/8; −0.01652 [−0.01989, −0.01279] 15/16, Holm p = 0.00104 | Ranking matters, robust |
 | (b) | DoGE + 4× Zip-Mix tilt − DoGE, target (Exp09 P1) | −0.01847 [−0.02286, −0.01382], 16/16, Holm p = 9.2e-5 | Target gain over DoGE |
 | (b) | same, broad guard (Exp09) | +0.00893 [+0.00589, +0.01190]; CI upper > +0.010 guard | **Fails guard** (narrowly): verdict PARTIAL_target_gain_with_broad_cost |
+| (b) | DoGE + 4× Zip-Mix tilt − DoGE on new targets (Exp11 G1, seeds 42..53) | legal −0.03042 [−0.03713, −0.02358] 12/12; code −0.03437 [−0.04080, −0.02807] 12/12; Holm p 0.0029 each; broad +0.00268 [−0.00056, +0.00590] and −0.00568: **guard passes** | Generalizes to 3 targets |
+| (a) | ranked vs shuffled tilt on DoGE, new targets (Exp11 G2) | legal −0.03624, code −0.03358, 12/12 each | Ranking matters on 3 targets |
 | (b) | CR-bin Zip-Mix (zipmix_domain_bin) − DoGE (Exp09; Exp04 v2) | target −0.00728 (sign p = 0.21, 11/5); broad +0.27978 [+0.27439, +0.28514] 16/16 (v2: +0.27588) | Does not beat DoGE; large broad cost |
 | (c) | Zip-Mix tilt − TF-IDF tilt, same 64 dev blocks (Exp09 P3) | +0.00211 [−0.00194, +0.00588] | **Tie**: compression not special |
-| (c) | zipmix_domain_bin − domain_matched_zipmix (Exp09; v2; v3) | +0.00017 [−0.00286, +0.00357]; −0.00130 (p = 0.69); −0.00036 (p = 0.77) | **CR bins add nothing** beyond domain matching (3 replications) |
+| (c) | Zip-Mix-on-DoGE − TF-IDF-on-DoGE (Exp11 G3) | legal **+0.02351** [+0.01625, +0.03017] 1/11, Holm p 0.0127 (TF-IDF better); code −0.00269 [−0.00632, +0.00097] (tie) | **Compression is not special**; TF-IDF is equal or better |
+| (c) | zipmix_domain_bin − domain_matched_zipmix (Exp09; v2; v3) | +0.00017 [−0.00286, +0.00357]; −0.00130 (p = 0.69); −0.00036 (p = 0.77) | **CR bins add nothing** beyond domain matching (3 replications on PubMed; Exp11 legal +0.00194, code +0.01002) |
 | (c) | Zip-Mix max − ZIP-FIT mean (Exp09, secondary, unadjusted) | −0.00731 [−0.01181, −0.00298]; t p = 0.007, sign p = 0.077 | Weak, not Holm-tested |
 | Q2 | B4–B5 − B6–B7 alignment, length-controlled L3 (Exp02) | +0.00073..+0.01260 1−NCD (53/54 draws) but monotone decline from B1–B3 (Spearman −0.728..−0.624); no mid peak; full-document CR still_refuted | **Refuted** (literal_pass_not_goldilocks) |
 | Q2 | non-topical references (Exp10) | same-corpus web text reproduces median 52% of the B4–B5 > B6–B7 gap (FineWeb-EDU 96%, DCLM ~42%, Pile ~41%); fiction reverses it; under Zip-Max aggregation pooled ratio 1.07 | The remaining edge is mostly generic web-likeness |
@@ -38,19 +41,19 @@ Earlier, separate evidence points the same way:
 Robust:
 - Reweighting *within* domains by alignment to a small target dev set improves target NLL by about 0.034–0.037 nats/token over token-proportional sampling. This replicated on 36 fresh seeds.
 - The rank ordering matters: shuffled ranks lose.
-- On top of DoGE it adds about 0.018 nats/token on the target.
+- On top of DoGE it adds 0.018 (PubMed), 0.030 (legal) and 0.034 (code) nats/token on the target, 40/40 seeds. The broad cost is within the +0.010 guard on the two new targets.
+- The within-domain gain over token-proportional also holds on the new targets: −0.032 (legal) and −0.030 (code), 12/12 each.
 
 Not robust, or not supported:
-- That compression is the special ingredient. TF-IDF ties it.
+- That compression is the special ingredient. TF-IDF ties it on PubMed and code, and beats it on legal (Exp11).
 - That CR bins carry signal. They do not beyond domain identity.
-- That any variant beats DoGE without broad cost. The tilt costs +0.009 broad, with a CI that crosses the guard.
+- That the tilt beats DoGE without broad cost everywhere. It passes on legal and code, but on PubMed it costs +0.009 broad, with a CI that crosses the guard.
 - Q2.
-- Generality beyond one PubMed target (pending Exp11).
 - Scale: 5.3M parameters, 8.4M tokens, data repeated about 0.6 epochs over a 13.2M-token pool.
 - The seed CIs hold the 122 eval blocks fixed. Block-clustered CIs have not been computed.
 
 ## Cost
-Each Exp09 run took about 27 s (static) or about 66 s (DoGE-based) on one A100. The Exp09 total was about 1.25 GPU-hours. Zip-Mix scoring is CPU-only and takes minutes. So cost is competitive. Cost was never the problem.
+Exp11 took about 30 minutes wall clock on 2 shared A100s (216 runs). Each Exp09 run took about 27 s (static) or about 66 s (DoGE-based) on one A100. The Exp09 total was about 1.25 GPU-hours. Zip-Mix scoring is CPU-only and takes minutes. So cost is competitive. Cost was never the problem.
 
 ## QA
 - Design QA: Cursor (cursor-agent) and Gemini (agy) reviewed Exp09/10/11 before results.
@@ -60,14 +63,14 @@ Each Exp09 run took about 27 s (static) or about 66 s (DoGE-based) on one A100. 
   - The Exp08 comparator label.
   - "max beats mean" softened.
   - The Exp10 Zip-Max ratio qualified for DCLM.
-- Independent recompute: Exp09 qa_recompute.py matches analysis.json, and analyze.py reproduces analysis.json byte-exactly. Exp10 qa_recompute max abs difference = 0. Exp02/04/08 numbers are quoted from their audited results.md.
+- Independent recompute: Exp11 qa_recompute.py max abs difference vs analysis.json = 0.0 (means, sign p, Holm p). Exp09 qa_recompute.py matches analysis.json, and analyze.py reproduces analysis.json byte-exactly. Exp10 qa_recompute max abs difference = 0. Exp02/04/08 numbers are quoted from their audited results.md.
 
 ## Publishability
 Reviewer consensus (Cursor and Gemini agree):
 - **arXiv: yes, as a negative/clarifying preprint.** It must lead with both refutations and the generic within-domain alignment result. Endorsement: cs.LG requires endorsement only for first-time submitters in the category. Brando already has cs.LG preprints (e.g., ZIP-FIT), so he should be auto-endorsed. Confirm in the arXiv account before submitting.
 - **Stanford SDR (sdr.stanford.edu, indexed in SearchWorks with a PURL/DOI): yes.** Self-deposit as a technical report once a corrected PDF exists. There is no peer-review bar.
 - **Negative-results workshop (e.g., ICBINB "I Can't Believe It's Not Better"): yes.** It fits the format well.
-- **TMLR: not yet.** It needs at least one more target (Exp11) or ideally 3, a non-repeating scale-up (≥ 100M parameters, ≥ 1B tokens), block-clustered CIs, and a TF-IDF-on-DoGE comparison (in Exp11).
+- **TMLR: not yet, but closer.** Exp11 supplies 3 targets and the symmetric TF-IDF-on-DoGE arm. It still needs a non-repeating scale-up (≥ 100M parameters, ≥ 1B tokens) and block-clustered CIs.
 
 ## Paper-draft check (paper_latex_and_notes/)
 - DMLR_2026_CompelZipMix and ICLR_2025_CompelZipMix are **not usable as is**. The abstract still has placeholders ("X-parameter proxy", "Y pp", "X× faster"). It claims ZipMix-Static beats uniform and transfers to 10×/100× models, which no receipt supports. It frames CR buckets as the mechanism, which the evidence refutes.
@@ -75,12 +78,9 @@ Reviewer consensus (Cursor and Gemini agree):
 - The repo README closing section still headlines the v1 result. It needs rewriting to the verdict above.
 
 ## Remaining steps (ordered)
-1. Finish Exp11 and fold it in here, including the doge_tfidf_tilt4x arm.
-   - Analyze with analyze.py (refuses a verdict without all 108 cells per target).
-   - Run an independent recompute.
-   - Commit results.md.
+1. Done: Exp11 (ace50de). Optional: Cursor/Gemini results review of Exp11 (only the recompute ran on it).
 2. Add block-clustered (seed × block) bootstrap CIs to the Exp09/Exp11 headline contrasts.
-3. Rewrite the paper as a negative/clarifying report. Proposed title direction: "Compression alignment is not special: within-domain validation alignment helps, CR bins do not".
+3. Rewrite the paper as a negative/clarifying report. Proposed title direction: "Compression alignment is not special: within-domain validation alignment helps across three targets, CR bins do not".
    - Replace the abstract.
    - Drop the dark-matter scaling section.
    - Use the Exp09/10/11 tables.
@@ -88,6 +88,5 @@ Reviewer consensus (Cursor and Gemini agree):
 4. Update the repo README to the final verdict.
 5. Build the PDF, deposit it in SDR, and post it to arXiv (cs.LG, maybe cs.CL).
 6. Optional for TMLR:
-   - A third target.
    - A topic-filtered L3 non-topical reference.
    - A non-repeating scale-up at ≥ 100M parameters / ≥ 1B tokens comparing DoGE, DoGE+TF-IDF and DoGE+Zip-Mix, on SNAP.
