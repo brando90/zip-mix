@@ -107,3 +107,8 @@ Reviewer consensus (Cursor and Gemini agree):
 - Frozen call **claims_survive_capacity**: C1 within-domain tilt − token-proportional −0.03665 (12/12); C2 Zip tilt on DoGE − DoGE −0.00876 [−0.01502, −0.00318] (9/3, Holm sign p 0.146, two-way CI includes 0: weak); C3 Zip-on-DoGE − TF-IDF-on-DoGE +0.01687 (0/12, TF-IDF better).
 - N1 (compression not special) is stronger at 30M; TF-IDF-on-DoGE gains −0.0256 target with broad −0.0005. The Zip-Mix tilt on DoGE costs +0.0118 broad.
 - Verdict unchanged: REFUTED as compression-specific; PARTIAL generic within-domain alignment (the lexical tilt is the better instance); Q2 REFUTED.
+
+## 12-14-2026 addendum 4: Exp16 (29.5M capacity check on legal and code; PREREG ee5241e)
+- Frozen calls: claims_survive_capacity on both targets. Within-domain tilt vs token-proportional: legal −0.0459, code −0.0346 (8/8 each). Zip tilt on DoGE: legal −0.0233, code −0.0396 (8/8; two-way CIs exclude 0). Zip-on-DoGE − TF-IDF-on-DoGE: legal +0.0343 (0/8, TF-IDF better), code +0.0057 (3/5, tie; two-way CI includes 0).
+- Reading across Exp15/16: the within-domain gain survives a 5.6x larger model on all three targets; compression stays non-special (TF-IDF better or tied); the DoGE-stacked Zip-Mix gain is target-dependent at 29.5M (PubMed −0.009, legal −0.023, code −0.040), with no interaction test.
+- Verdict unchanged: REFUTED as compression-specific; PARTIAL generic within-domain alignment; Q2 REFUTED (Cursor AGREE).

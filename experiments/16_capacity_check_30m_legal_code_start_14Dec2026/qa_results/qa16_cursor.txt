@@ -1,0 +1,13 @@
+1. Yes. C1 and C2 hold if the seed 95% confidence interval (CI) upper bound is < 0; N1_holds_30m if the C3 lower bound is > −0.010; both plus that call give claims_survive_capacity (analyze.py 51–56; PREREG.md 12). results.md:5 matches; Holm is not the label. All six primary means (results.md:9–14) match the analysis files to five decimals. No per-run metrics in this packet, so means were not recomputed. Checks: 8/0 sign p = 2/256 = 0.0078125, Holm 3× = 0.0234 (results.md:9–13); code C3 3/5 gives 186/256 = 0.727 (results.md:14). Code’s seed lower bound −0.00343 clears −0.010; the seed×block lower bound −0.01282 does not (clustered_ci.md:10). Overclaims: results.md:24 “P survives on all three targets” cites only the token-proportional contrast; on DoGE, PubMed’s seed×block CI includes 0 (exp15_results.md:11). results.md:27, term frequency–inverse document frequency (TF-IDF) “dominates” broad negative log-likelihood on all three, contradicts PubMed TF-IDF−DoGE broad −0.0005, CI through 0 (exp15_results.md:20).
+
+2. No. Legal also shrank (−0.03042 to −0.02328; exp12_results.md:24), like PubMed (−0.0185 or −0.0133 to −0.0088); code strengthened (−0.03437 to −0.03964). Eight seeds, no interaction test. Use: “At 29.5M the DoGE-stacked Zip-Mix tilt stays negative on legal (−0.023, 8/8) and code (−0.040, 8/8); both CIs exclude 0. PubMed is −0.009 and its seed×block CI includes 0. No target-by-capacity test was run.”
+
+3. The label is fair; “TF-IDF matches or beats” is not. PREREG.md:15 maps a code tie with a CI through 0 to N1_holds. Code is +0.00573, 3/5, sign p = 0.727, seed [−0.00343, +0.01535], seed×block [−0.01282, +0.02348]. Both include 0, and seed×block misses −0.010, so that rule is unresolved there. Say N1 is not withdrawn on the seed CI.
+
+4. Errata: use (2) at results.md:25; state code N1 as in (3) and drop “every point estimate favors TF-IDF” (results.md:26; 3/5); narrow results.md:27; mark results.md:19 “improves broad” as seed-CI only; do not extend the +0.010 broad-guard pass to legal (seed upper +0.01095, results.md:17); reconcile PREREG “about 12:55 AM” with launch “12:40 AM” before claiming ee5241e preceded the run (git not checked). Cite analyze.py, not clustered_ci’s seed-only column. **AGREE:** Experiment 12 stands (refuted as compression-specific; partial generic within-domain alignment; Q2 refuted).
+
+[p 8/10] Put (2)–(3) and the broad-guard caveat into the paper sentence before it is drafted.
+[p 6/10] Check commit ee5241e against the first run timestamp.
+[p 5/10] Recompute the six means when metrics.json is available.
+
+**TLDR-end:** [zip-mix: Exp16 29.5M legal and code capacity review]

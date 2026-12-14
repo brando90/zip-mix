@@ -16,6 +16,7 @@
 | [13](experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/results.md) PubMed TF-IDF-on-DoGE (128 runs) | Last gap in "compression is not special" | TF-IDF better by +0.0126 [+0.0096, +0.0155], 29/32 seeds; call N1_holds_pubmed_stacked |
 | [14](experiments/14_seed_block_clustered_cis_start_14Dec2026/README.md) seed x block CIs | Do headlines survive eval-set resampling? | Yes for all target headlines; PubMed broad cost widens to [+0.002, +0.016] |
 | [15](experiments/15_capacity_check_30m_pubmed_start_14Dec2026/results.md) ~29.5M-param capacity check (72 runs) | Do the claims flip with a 5.6x larger model? | No: within-domain gain −0.037 (12/12); TF-IDF beats Zip-Mix +0.017 (12/12); Zip tilt on DoGE weakens to −0.009 (not clearly ≠ 0) |
+| [16](experiments/16_capacity_check_30m_legal_code_start_14Dec2026/results.md) ~29.5M-param capacity check on legal + code (96 runs) | Does the Exp15 picture hold on the other targets? | Within-domain gain −0.046 / −0.035 (8/8); Zip tilt on DoGE −0.023 / −0.040 (8/8, unlike PubMed's −0.009); TF-IDF better on legal (+0.034), tie on code |
 
 The sections below describe the original project framing and the earlier screens (Exp02–08). They are kept for history; where they conflict with the table above, the table wins.
 

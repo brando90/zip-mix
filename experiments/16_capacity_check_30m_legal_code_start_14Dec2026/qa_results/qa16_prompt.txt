@@ -1,0 +1,9 @@
+I'm Brando. Tough, skeptical read-only RESULTS review of zip-mix Experiment 16 (do not edit files). Files here (github.com/brando90/zip-mix main 4835267): PREREG.md (committed before any run, ee5241e), analyze.py (same frozen C1-C3 rule as Exp15), results.md, analysis_legal.md, analysis_code.md, clustered_ci.md (seed x block two-way CIs), exp15_results.md (PubMed 30M counterpart, already reviewed), exp12_results.md (overall verdict).
+
+Context: Exp16 repeats the 29.5M-param capacity check (fixed 8.39M tokens) on legal_patent and code_qa, 8 fresh seeds each. Claims: P (within-domain alignment tilt helps target NLL, alone and on DoGE), N1 (compression not special; TF-IDF matches or beats Zip-Mix).
+
+Answer under 350 words, numbered:
+1. Is claims_survive_capacity for both targets applied correctly from analyze.py/PREREG? Any overclaim, mislabel or numeric error in results.md (cite lines)? Spot-check 3 numbers; recompute from per-run metrics if you can.
+2. Is "the PubMed weakening in Exp15 is target-specific, not a general capacity effect" justified with 8 seeds and no interaction test? Suggest wording.
+3. Is "N1 holds at 29.5M on both targets" fair given code C3 = +0.0057 with a two-way CI including 0?
+4. Errata before this goes in the paper. One line: does the Exp12 verdict stand (AGREE/DISAGREE)?

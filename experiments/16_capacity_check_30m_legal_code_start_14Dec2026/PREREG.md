@@ -1,6 +1,6 @@
 # Experiment 16 PREREG: ~29.5M-parameter capacity check on the legal and code targets
 
-Committed 12-14-2026 about 12:55 AM PST **before any Exp16 run**. Seeds 98..105 are fresh.
+Committed 12-14-2026 at 12:40 AM PST (commit ee5241e, 12:40:40; the first run launched at 12:40:43) **before any Exp16 run**. Seeds 98..105 are fresh.
 
 ## Why
 Exp15 (PubMed, 29.5M params) kept the within-domain gain and widened TF-IDF's lead, but the Zip-Mix tilt on DoGE weakened to −0.009. This repeats Exp15 on the Exp11 targets (legal_patent = FreeLaw + USPTO; code_qa = Github + StackExchange) so the capacity conclusion does not rest on one target. Same overnight idle GPUs; decision rule copied from Exp15 so nothing is tuned after seeing Exp15.
