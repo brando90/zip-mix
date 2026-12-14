@@ -47,6 +47,14 @@ EXP13 = [
     ("doge_tilt2x", "doge", "fresh_broad"),
 ]
 
+EXP15 = [
+    ("within_domain_conditional", "token_proportional", "fresh_target"),
+    ("doge_tilt4x", "doge", "fresh_target"),
+    ("doge_tilt4x", "doge_tfidf_tilt4x", "fresh_target"),
+    ("doge_tilt4x", "doge", "fresh_broad"),
+    ("within_domain_conditional", "within_tfidf_tilt4x", "fresh_target"),
+]
+
 
 def load(root: Path):
     cells = {}
@@ -101,7 +109,7 @@ def main():
                     help="e.g. --set pubmed_exp09 EXP09 path/to/runs")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
-    fam = {"EXP09": EXP09, "EXP11": EXP11, "EXP13": EXP13}
+    fam = {"EXP09": EXP09, "EXP11": EXP11, "EXP13": EXP13, "EXP15": EXP15}
     rows = []
     for label, family, root in args.set:
         cells = load(Path(root))
