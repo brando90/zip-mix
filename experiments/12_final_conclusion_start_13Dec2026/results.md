@@ -109,6 +109,6 @@ Reviewer consensus (Cursor and Gemini agree):
 - Verdict unchanged: REFUTED as compression-specific; PARTIAL generic within-domain alignment (the lexical tilt is the better instance); Q2 REFUTED.
 
 ## 12-14-2026 addendum 4: Exp16 (29.5M capacity check on legal and code; PREREG ee5241e)
-- Frozen calls: claims_survive_capacity on both targets. Within-domain tilt vs token-proportional: legal −0.0459, code −0.0346 (8/8 each). Zip tilt on DoGE: legal −0.0233, code −0.0396 (8/8; two-way CIs exclude 0). Zip-on-DoGE − TF-IDF-on-DoGE: legal +0.0343 (0/8, TF-IDF better), code +0.0057 (3/5, tie; two-way CI includes 0).
-- Reading across Exp15/16: the within-domain gain survives a 5.6x larger model on all three targets; compression stays non-special (TF-IDF better or tied); the DoGE-stacked Zip-Mix gain is target-dependent at 29.5M (PubMed −0.009, legal −0.023, code −0.040), with no interaction test.
+- Frozen calls: claims_survive_capacity on both targets. Within-domain tilt vs token-proportional: legal −0.0459, code −0.0346 (8/8 each). Zip tilt on DoGE: legal −0.0233, code −0.0396 (8/8; two-way CIs exclude 0). Zip-on-DoGE − TF-IDF-on-DoGE: legal +0.0343 (0/8, TF-IDF better), code +0.0057 (3/5; inconclusive: two-way CI crosses 0 and −0.010). Legal's advantage is again FreeLaw-only (+0.099 vs USPTO −0.029).
+- Reading across Exp15/16: the within-domain gain survives a 5.6x larger model on all three targets; compression stays non-special (TF-IDF better in aggregate on PubMed and legal, inconclusive on code); the DoGE-stacked Zip-Mix gain is target-dependent at 29.5M (PubMed −0.009, legal −0.023, code −0.040), with no interaction test.
 - Verdict unchanged: REFUTED as compression-specific; PARTIAL generic within-domain alignment; Q2 REFUTED (Cursor AGREE).
