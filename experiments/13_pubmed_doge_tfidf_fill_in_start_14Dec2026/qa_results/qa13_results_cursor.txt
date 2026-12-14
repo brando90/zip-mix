@@ -1,0 +1,17 @@
+**Task:** Exp13 read-only results QA · Fitbit ~4 min
+
+Frozen rule (PREREG): \(D=\) NLL(doge_tilt4x)−NLL(doge_tfidf_tilt4x) on fresh_target; **N1_holds_pubmed_stacked** iff seed 95% confidence interval (CI) lower bound \(> -0.010\).
+
+1. **Yes — call correct; mostly faithful.** `analyze.py` implements the rule; call = N1_holds_pubmed_stacked; two-way CI same → “robust” OK. Spot-checks: primary mean **+0.01264** and seed CI **[+0.00964, +0.01551]** match `analysis.md`/`analysis.json`; two-way **[+0.00568, +0.01966]** matches `clustered_ci.md`; tilt4x−doge target **−0.01326** matches both. Overclaim: L21 “**N1 is strengthened**” is editorial (frozen outcomes are only holds/withdrawn/unresolved). Soft mislabel: L21 “Zip-Mix **never** beats TF-IDF” vs code G3 point estimate **−0.00269** (Zip-Mix slightly better; statistical tie). Clock tension: results L3 launch **10:58 PM** vs PREREG “~11:00 PM … before any run” — verify git order, not a numeric error.
+
+2. **AGREE — Exp12 verdict stands** (REFUTED as compression-specific; PARTIAL generic within-domain alignment; Q2 REFUTED); Exp13 strengthens (c), does not reopen it. Paper sentence **fair for DoGE-stacked arms** if it means TF-IDF ≥ Zip-Mix in aggregate (PubMed/legal TF-IDF wins; code matches). Not fair as “TF-IDF beats all three.”
+
+3. **Mildly.** L24 “2x … **inside the guard**” borrows Exp09’s +0.010 gate for an exploratory, ungated arm — descriptive only if labeled as such. L23 4x broad cost / frozen PARTIAL / not re-decided / no pooling: **not misleading**.
+
+4. **Errata:** (a) Drop “strengthened”; keep frozen call wording. (b) Soften “never beats” → “does not beat; code ties.” (c) Qualify TF-IDF broad cost: seed CI upper +0.0107, but two-way **includes 0**. (d) Reconcile PREREG-vs-launch timestamps. (e) Update Exp12 (c) PubMed stacked text (old Exp09 population-mass tie is not the stacked fill-in).
+
+[p 9/10] Fix errata (a–e) in `results.md` / Exp12 (c) before paper paste  
+[p 7/10] One-line paper claim: DoGE-stacked TF-IDF matches or beats Zip-Mix on 3 targets  
+[p 4/10] Leave doge_tilt2x out of any gated/paper claim  
+
+**TLDR-end:** [zip-mix Exp13: N1_holds OK; Exp12 stands; soft overclaims]

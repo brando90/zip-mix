@@ -43,6 +43,8 @@ EXP13 = [
     ("doge_tilt4x", "doge", "fresh_broad"),
     ("doge_tfidf_tilt4x", "doge", "fresh_target"),
     ("doge_tfidf_tilt4x", "doge", "fresh_broad"),
+    ("doge_tilt2x", "doge", "fresh_target"),
+    ("doge_tilt2x", "doge", "fresh_broad"),
 ]
 
 

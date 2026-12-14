@@ -1,0 +1,9 @@
+I'm Brando. Tough, skeptical read-only RESULTS review of zip-mix Experiment 13 (do not edit files). Files are in this folder (copied from github.com/brando90/zip-mix main, commit 528b2f4): PREREG.md (committed before any run), results.md, analyze.py, analysis.md/analysis.json (seed bootstrap), train.py (Exp11 trainer + doge_tilt2x), config.json, clustered_ci.md (seed x block two-way bootstrap from Exp14), exp12_results.md (current overall verdict), exp11_results.md.
+
+Context: main hypothesis = Zip-Mix (max over 64 dev blocks of 1 - gzip NCD) chooses a better pretraining mixture and compression is what carries the signal. Exp12 verdict: REFUTED as compression-specific; PARTIAL generic within-domain alignment; Q2 REFUTED. Exp13 fills the missing PubMed TF-IDF-on-DoGE arm, 32 fresh seeds.
+
+Answer in under 350 words, numbered:
+1. Does results.md report faithfully and apply the frozen PREREG rule correctly (call N1_holds_pubmed_stacked)? Any overclaim, mislabel or numeric error (cite line)? Spot-check 3 numbers against analysis.md / clustered_ci.md.
+2. Does Exp13 change the Exp12 verdict? One line AGREE/DISAGREE that the verdict stands, and whether "TF-IDF matches or beats Zip-Mix on all 3 targets" is now a fair paper sentence.
+3. Is anything in the doge_tilt2x exploratory reporting or the broad-guard sentence misleading (Exp09 guard is frozen; no pooling)?
+4. Errata to fix before this goes in the paper.
