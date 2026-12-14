@@ -1,0 +1,306 @@
+{
+  "cells": [
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T06:59:17.617603+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_seed54/metrics.json",
+      "recoveries": 0,
+      "seed": 54,
+      "started_at": "2026-12-14T06:58:07.057598+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T06:59:43.794424+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt4x_seed54/metrics.json",
+      "recoveries": 0,
+      "seed": 54,
+      "started_at": "2026-12-14T06:59:17.618821+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T07:00:13.512272+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tfidf_tilt4x_seed54/metrics.json",
+      "recoveries": 0,
+      "seed": 54,
+      "started_at": "2026-12-14T06:59:43.795493+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt2x",
+      "completed_at": "2026-12-14T07:00:40.172071+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt2x_seed54/metrics.json",
+      "recoveries": 0,
+      "seed": 54,
+      "started_at": "2026-12-14T07:00:13.514443+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T07:01:48.348591+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_seed55/metrics.json",
+      "recoveries": 0,
+      "seed": 55,
+      "started_at": "2026-12-14T07:00:40.173713+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T07:02:15.072621+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt4x_seed55/metrics.json",
+      "recoveries": 0,
+      "seed": 55,
+      "started_at": "2026-12-14T07:01:48.350876+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T07:02:42.068283+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tfidf_tilt4x_seed55/metrics.json",
+      "recoveries": 0,
+      "seed": 55,
+      "started_at": "2026-12-14T07:02:15.074687+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt2x",
+      "completed_at": "2026-12-14T07:03:09.051480+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt2x_seed55/metrics.json",
+      "recoveries": 0,
+      "seed": 55,
+      "started_at": "2026-12-14T07:02:42.069963+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T07:04:19.648544+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_seed56/metrics.json",
+      "recoveries": 0,
+      "seed": 56,
+      "started_at": "2026-12-14T07:03:09.052997+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T07:04:47.337116+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt4x_seed56/metrics.json",
+      "recoveries": 0,
+      "seed": 56,
+      "started_at": "2026-12-14T07:04:19.650060+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T07:05:14.349687+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tfidf_tilt4x_seed56/metrics.json",
+      "recoveries": 0,
+      "seed": 56,
+      "started_at": "2026-12-14T07:04:47.338606+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt2x",
+      "completed_at": "2026-12-14T07:05:41.294862+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt2x_seed56/metrics.json",
+      "recoveries": 0,
+      "seed": 56,
+      "started_at": "2026-12-14T07:05:14.352426+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T07:06:49.904128+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_seed57/metrics.json",
+      "recoveries": 0,
+      "seed": 57,
+      "started_at": "2026-12-14T07:05:41.297513+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T07:07:17.450303+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt4x_seed57/metrics.json",
+      "recoveries": 0,
+      "seed": 57,
+      "started_at": "2026-12-14T07:06:49.905449+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T07:07:45.017903+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tfidf_tilt4x_seed57/metrics.json",
+      "recoveries": 0,
+      "seed": 57,
+      "started_at": "2026-12-14T07:07:17.451624+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt2x",
+      "completed_at": "2026-12-14T07:08:12.946972+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt2x_seed57/metrics.json",
+      "recoveries": 0,
+      "seed": 57,
+      "started_at": "2026-12-14T07:07:45.019935+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T07:09:24.597532+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_seed58/metrics.json",
+      "recoveries": 0,
+      "seed": 58,
+      "started_at": "2026-12-14T07:08:12.948144+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T07:09:59.405161+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt4x_seed58/metrics.json",
+      "recoveries": 0,
+      "seed": 58,
+      "started_at": "2026-12-14T07:09:24.599459+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T07:10:29.320126+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tfidf_tilt4x_seed58/metrics.json",
+      "recoveries": 0,
+      "seed": 58,
+      "started_at": "2026-12-14T07:09:59.408764+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt2x",
+      "completed_at": "2026-12-14T07:10:56.406242+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt2x_seed58/metrics.json",
+      "recoveries": 0,
+      "seed": 58,
+      "started_at": "2026-12-14T07:10:29.322363+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T07:12:08.141244+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_seed59/metrics.json",
+      "recoveries": 0,
+      "seed": 59,
+      "started_at": "2026-12-14T07:10:56.407574+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T07:12:34.894213+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt4x_seed59/metrics.json",
+      "recoveries": 0,
+      "seed": 59,
+      "started_at": "2026-12-14T07:12:08.142675+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T07:13:02.463662+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tfidf_tilt4x_seed59/metrics.json",
+      "recoveries": 0,
+      "seed": 59,
+      "started_at": "2026-12-14T07:12:34.895568+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt2x",
+      "completed_at": "2026-12-14T07:13:30.605554+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt2x_seed59/metrics.json",
+      "recoveries": 0,
+      "seed": 59,
+      "started_at": "2026-12-14T07:13:02.465296+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T07:14:42.628916+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_seed60/metrics.json",
+      "recoveries": 0,
+      "seed": 60,
+      "started_at": "2026-12-14T07:13:30.606996+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T07:15:09.873466+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt4x_seed60/metrics.json",
+      "recoveries": 0,
+      "seed": 60,
+      "started_at": "2026-12-14T07:14:42.630367+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T07:15:36.948262+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tfidf_tilt4x_seed60/metrics.json",
+      "recoveries": 0,
+      "seed": 60,
+      "started_at": "2026-12-14T07:15:09.875043+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt2x",
+      "completed_at": "2026-12-14T07:16:04.382567+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt2x_seed60/metrics.json",
+      "recoveries": 0,
+      "seed": 60,
+      "started_at": "2026-12-14T07:15:36.950809+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T07:17:14.591006+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_seed61/metrics.json",
+      "recoveries": 0,
+      "seed": 61,
+      "started_at": "2026-12-14T07:16:04.384167+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T07:17:41.972984+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt4x_seed61/metrics.json",
+      "recoveries": 0,
+      "seed": 61,
+      "started_at": "2026-12-14T07:17:14.592671+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T07:18:08.733311+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tfidf_tilt4x_seed61/metrics.json",
+      "recoveries": 0,
+      "seed": 61,
+      "started_at": "2026-12-14T07:17:41.974557+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt2x",
+      "completed_at": "2026-12-14T07:18:35.694745+00:00",
+      "metrics_file": "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/runs/shard0/doge_tilt2x_seed61/metrics.json",
+      "recoveries": 0,
+      "seed": 61,
+      "started_at": "2026-12-14T07:18:08.735222+00:00",
+      "status": "complete"
+    }
+  ],
+  "cells_with_recovery": 0,
+  "counts": {
+    "complete": 32,
+    "failed": 0,
+    "interrupted": 0,
+    "pending": 0,
+    "running": 0
+  },
+  "expected_cells": 32,
+  "fingerprint": "0a604f0f5a5909598e4afb86a4cd31d7c56b72dbe266ca2f79ebf98f4512f019",
+  "full_clean_matrix": true,
+  "full_matrix_complete": true,
+  "run_id": "exp13-shard0",
+  "updated_at": "2026-12-14T07:18:35.694793+00:00"
+}
