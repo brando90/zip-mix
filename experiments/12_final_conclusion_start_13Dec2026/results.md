@@ -102,3 +102,8 @@ Reviewer consensus (Cursor and Gemini agree):
 - Replication: DoGE + 4x Zip-Mix tilt − DoGE on PubMed target −0.01326 (31/32); broad +0.00978 [+0.00727, +0.01231] again over the guard. (b) stays failed on PubMed; no pooling.
 - Exploratory 2x tilt: target −0.0082, broad +0.0016 [−0.0011, +0.0043]: a dose trade-off, not a gate.
 - Verdict unchanged: **REFUTED as stated (compression-specific); PARTIAL generic within-domain alignment; Q2 REFUTED.** Cursor and Gemini both AGREE (experiments/13_.../qa_results/).
+
+## 12-14-2026 addendum 3: Exp15 (~29.4M-parameter capacity check, PubMed, fixed tokens; PREREG 16dd36e)
+- Frozen call **claims_survive_capacity**: C1 within-domain tilt − token-proportional −0.03665 (12/12); C2 Zip tilt on DoGE − DoGE −0.00876 [−0.01502, −0.00318] (9/3, Holm sign p 0.146, two-way CI includes 0: weak); C3 Zip-on-DoGE − TF-IDF-on-DoGE +0.01687 (0/12, TF-IDF better).
+- N1 (compression not special) is stronger at 30M; TF-IDF-on-DoGE gains −0.0256 target with broad −0.0005. The Zip-Mix tilt on DoGE costs +0.0118 broad.
+- Verdict unchanged: REFUTED as compression-specific; PARTIAL generic within-domain alignment (the lexical tilt is the better instance); Q2 REFUTED.
