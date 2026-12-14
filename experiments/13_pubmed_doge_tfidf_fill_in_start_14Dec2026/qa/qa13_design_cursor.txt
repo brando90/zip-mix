@@ -1,0 +1,11 @@
+Pick: neither A, B, nor C. Fill the missing PubMed cell only: `doge`, `doge_tilt4x`, and `doge_tfidf_tilt4x` on the same 5.29M model.
+
+N1 can still force a rewrite. TF-IDF-on-DoGE exists for legal (TF-IDF better by +0.0235) and code (a tie), not for PubMed. P is already 40/40 on target negative log-likelihood; N2 is replicated near zero; N3 is not a training question. A’s guard rerun chases a cutoff. The broad cost is +0.00893, 95% CI [+0.00589, +0.01190], already excluding zero. Half-width is 0.0030 at 16 seeds and about 0.0021 at 32, so a stable mean still ends near +0.011. The label flips only if the new mean drops; pooling with Experiment 09 would launder a frozen failure. Experiment 08 already measured 2× off DoGE: −0.0199 versus −0.0368 at 4× (~54% of the gain). B cannot clear the scale caveat: 8.39M tokens at ~30M parameters is ~0.28 tokens per parameter, the 13.2M pool still repeats, and the DoGE proxy stays small.
+
+Pre-register 16 fresh seeds (54–69). Primary: `doge_tilt4x` minus `doge_tfidf_tilt4x` on fresh-target negative log-likelihood (`eval_window2`, 122 PubMed blocks, nats/token; negative means Zip-Mix is better). 20,000-draw paired-seed bootstrap, NumPy seed 0. Keep N1’s stacked-PubMed sentence if the 95% CI lower bound is above −0.010. Withdraw it if the upper bound is below −0.010. If the interval covers −0.010, write “unresolved” and do not substitute the static tie (+0.002). Report `doge_tilt4x` minus `doge` as a replication, not a second gate. Do not pool a new broad guard with Experiment 09.
+
+A loss tie does not mean the rankers match. Within PubMed, Spearman(Zip-Mix, TF-IDF) was 0.175. Both tilts share DoGE’s domain weights, and 8.39M tokens can hide that gap. N2, N3, block-level intervals, and scale stay open.
+
+[p 9/10] Pre-register that 16-seed contrast and run it. [p 2/10] Do not rerun the PubMed guard to flip +0.010.
+
+**TLDR-end:** [zip-mix: PubMed DoGE TF-IDF fill-in]

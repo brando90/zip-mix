@@ -1,0 +1,14 @@
+I'm Brando. My defense is done and I want ONE more overnight experiment on zip-mix that most de-risks the claims of the negative/clarifying preprint I'm about to write. Be a tough reviewer and pick. Read-only; don't edit files.
+
+Read experiments/12_final_conclusion_start_13Dec2026/results.md (current verdict), experiments/09_doge_stacked_alignment_controls_start_13Dec2026/{PREREG.md,results.md,train.py,config.json}, experiments/11_second_targets_replication_start_13Dec2026/{results.md,train.py}.
+
+Constraints: compute is 2 shared A100s on SNAP with ~7 GB free VRAM each and idle compute, ~8 hours. The data pool is fixed (Pile subset, ~13.2M train tokens per target; we can't fetch more Pile tonight), so a non-repeating 1B-token scale-up is impossible. Current runs: 5.29M-param CausalLM (d256, 4 layers), 2048 steps x 32 x 128 = 8.39M tokens, ~27 s static / ~66 s DoGE-based per run.
+
+The paper's claims: (P) within-domain validation-alignment tilt helps target NLL vs token-proportional and on top of DoGE on 3 targets; (N1) compression is not special: TF-IDF ties or beats Zip-Mix; (N2) CR bins add nothing beyond domain matching; (N3) no mid-CR Goldilocks.
+
+Candidates:
+A) PubMed broad-guard resolution: 32 fresh seeds (54..85) on PubMed of {doge, doge_tilt4x, doge_tfidf_tilt4x, doge_tilt2x (new: 2x instead of 4x)}. Pre-register: broad guard passes if the 95% CI upper of doge_tilt4x - doge broad <= +0.010; pooled with Exp09's 16 seeds as secondary. Also tests if a milder 2x tilt keeps most of the target gain with less broad cost, and gives a PubMed TF-IDF-on-DoGE arm (missing so far, only legal/code had it).
+B) Model-size check: ~6x params (d512, 8 layers, ~30M params incl. 8192-vocab embeddings), same 8.39M tokens, PubMed, 12 fresh seeds of {token_proportional, within_domain_conditional, within_tfidf_tilt4x, doge, doge_tilt4x, doge_tfidf_tilt4x} (DoGE proxy kept at the small size). Tests whether P and N1 (Zip-Mix ~ TF-IDF) survive a model-size change. Est. 3-4x slower per run, ~4-6 h on 2 GPUs.
+C) Both, A first (fast, ~1.5 h) then B.
+
+Answer under 300 words: (1) your pick (A/B/C or a better alternative that fits the constraints) and why it most de-risks the paper; (2) the primary contrasts, number of seeds and frozen decision rule (thresholds) you'd pre-register; (3) the single biggest way the pick could mislead us.
