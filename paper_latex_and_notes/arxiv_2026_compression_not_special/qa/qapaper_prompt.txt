@@ -1,0 +1,10 @@
+I'm Brando. My PhD defense is done and I want to post an honest negative/clarifying preprint on zip-mix to arXiv (cs.LG) and the Stanford Digital Repository. Please be a tough reviewer of the draft. Read-only: don't edit files.
+
+In this folder: main.tex (+ refs.bib, main.pdf) is the draft; exp12_results.md is the frozen overall verdict; results.md/analysis.md/clustered_ci.md are Exp13 (PubMed TF-IDF-on-DoGE, 32 seeds); exp11_results.md is Exp11 (legal/code targets) with errata; clustered_ci_exp09_11.md has seed x block CIs for Exp09/Exp11.
+
+Check, in under 450 words, numbered:
+1. Is every number in main.tex (abstract, Tables 1-3, text) traceable to these files? List each mismatch with the correct value.
+2. Overclaims or unsupported claims (e.g., "more than 800 runs", "71 of 72 seeds", "pre-registered", the Q2 numbers, the related-work characterizations of DoReMi/DoGE/DSIR/RegMix/ZIP-FIT, the bib entries). Flag anything a reviewer would call wrong.
+3. Is the framing right: leads with the two refutations (compression adds nothing beyond lexical alignment; no mid-CR Goldilocks) plus the positive generic within-domain alignment result? Is the aggregation/granularity caveat honest enough?
+4. Top 5 concrete fixes before arXiv, in priority order (give replacement wording where short).
+5. One line: ready for arXiv after fixes? yes/no.

@@ -1,0 +1,21 @@
+**Verdict:** Tables 1–3 and the Exp09/11/13 headlines mostly match the frozen files; a few abstract/setup claims are untraceable or overclaim, and the legal TF-IDF win needs the FreeLaw caveat before arXiv.
+
+1. **Traceability.** Almost all Table 1–3 means/CIs/signs match `exp12_results.md`, `results.md`/`analysis.md`/`clustered_ci.md`, `exp11_results.md`, and `clustered_ci_exp09_11.md` (rounding ≤0.0001). **Untraceable in these files:** “more than 800” runs; Exp02 “195{,}000” docs/windows; setup `14{,}341` / `103{,}123` / vocab `8192` / DoGE `512` steps; Exp08 dose “−0.020 to −0.060” / “−0.002 to +0.015”. **OK if rounded:** abstract `8.4M` vs files `8.39M`; `71/72` = Exp09 `16/16` + Exp13 `31/32` + Exp11 `12+12` (pools two PubMed replicates). **No table↔file numeric mismatch found.**
+
+2. **Overclaims / wrong-to-a-reviewer.** Abstract “CR bins add nothing… (they slightly hurt on code)”: seed CI excludes 0, but code two-way CI includes 0 (`[-0.0009,+0.0217]`)—say “seed-significant; two-way inconclusive.” Abstract legal `+0.0235` without FreeLaw/USPTO split (`+0.089` / `−0.041`, errata §6) overstates “lexical beats compression.” Title “Pre-Registered” is strong given Exp04/08 in Table 1 (abstract’s “decisive ones” hedge is better). Related-work characterizations are fair; **bib wrong:** DoGE is ICML 2024 (not arXiv-only); RegMix is ICLR 2025. ZIP-FIT/DoReMi/DSIR IDs look fine. Q2 numbers match Exp12 quotes; primary Exp02/10 receipts not in this folder.
+
+3. **Framing.** Yes: refutations (c + Q2) then generic within-domain tilt. Aggregation caveat in §Results is honest enough for the body; **not yet in the abstract**, which is where reviewers will quote.
+
+4. **Top 5 fixes.** (i) Abstract legal: “TF-IDF better by 0.0235 in aggregate (FreeLaw-driven; Zip-Mix wins USPTO).” (ii) Replace “>800 runs” with a sourced count or “hundreds of compact runs.” (iii) Code CR: “seed CI suggests mild harm; two-way includes 0.” (iv) Soften title to “A Negative Result…” or “Pre-registered tests of…”. (v) Fix `refs.bib`: DoGE→ICML 2024; RegMix→ICLR 2025; drop or cite Exp08 dose / 195k / corpus counts from receipts.
+
+5. **Ready after those fixes?** **yes** (as a negative/clarifying cs.LG preprint; not TMLR-scale).
+
+Checks not done: raw `metrics.json` recompute; Exp02/04/08/10 primary folders; `main.pdf`↔`main.tex` byte check; four-reviewer mega QA.
+
+[p 10/10] Patch abstract legal + CR wording and drop/source “800” before upload.  
+[p 9/10] Fix DoGE/RegMix bib venues.  
+[p 8/10] Soften title “Pre-Registered.”  
+[p 7/10] Cite or remove untraceable setup/Exp08/195k numbers from repo receipts.  
+[p 6/10] Optional: one opposite-family light QA pass on the revised PDF.
+
+**TLDR-end:** [zip-mix: tough preprint review] Tables match frozen CIs; block arXiv until abstract legal caveat, run-count, and DoGE/RegMix bib are fixed—then yes.
