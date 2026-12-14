@@ -1,0 +1,37 @@
+{
+  "chunks_sampled": 65536,
+  "flops_definition": "6*P*gradient_tokens + 2*P*forward_only_tokens; excludes attention quadratic, optimizer and preprocessing costs",
+  "flops_proxy": 1483773761814528,
+  "forward_only_tokens": 0,
+  "gradient_probe_tokens": 0,
+  "optimizer_tokens": 8388608,
+  "parameters": 29479936,
+  "peak_gpu_allocated_bytes": 1461131776,
+  "peak_gpu_reserved_bytes": 1604321280,
+  "peak_memory_scope": "this stage invocation, including resident reference model; earlier recovery invocations not reconstructed",
+  "seen_by_bucket": {
+    "0": 6754,
+    "1": 16936,
+    "2": 23631,
+    "3": 10863,
+    "4": 6017,
+    "5": 1309,
+    "6": 26
+  },
+  "seen_by_domain": {
+    "0": 5079,
+    "1": 5214,
+    "2": 11881,
+    "3": 4740,
+    "4": 6454,
+    "5": 6102,
+    "6": 6133,
+    "7": 4937,
+    "8": 8461,
+    "9": 6535
+  },
+  "stage": "final",
+  "steps": 2048,
+  "unique_chunks_seen": 41205,
+  "wall_seconds": 40.931662667077035
+}
