@@ -1,0 +1,114 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,graphicx}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newcommand{\q}[1]{\textquotedblleft #1\textquotedblright}
+\title{Compression Alignment Is Not Special:\\ A Pre-Registered Negative Result on Validation-Guided Pretraining Mixtures}
+\author{Brando Miranda \and Elyas Obbad \and Sanmi Koyejo\\[2pt]
+\small Department of Computer Science, Stanford University\\
+\small \texttt{brando9@stanford.edu}}
+\date{Draft of December 14, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We tested whether a small target validation set (64 blocks) can choose a language-model pretraining mixture through gzip compression alignment, and whether compression is what carries the signal. Zip-Mix scores each document by its maximum $1-\mathrm{NCD}$ to the validation blocks and reweights compression-ratio (CR) bins or ranks chunks within domains. Across a series of experiments (more than 800 compact pretraining runs on ten Pile domains and three targets; the decisive ones pre-registered), the compression-specific hypothesis is \emph{refuted}. (i)~A plain TF-IDF cosine to the same 64 blocks matches or beats Zip-Mix on all three targets: on top of DoGE, TF-IDF is better by $0.0126$ nats/token on PubMed (29/32 seeds) and $0.0235$ on legal text, and ties on code. (ii)~CR bins add nothing beyond domain matching on any target (they slightly hurt on code), and there is no mid-compressibility \q{Goldilocks} band: the alignment trend over CR is monotone, and non-topical web text reproduces about half of the apparent mid-band edge. What survives is a generic result: ranking chunks \emph{within} each domain by alignment to the target validation set lowers held-out target NLL by $0.030$--$0.037$ nats/token versus token-proportional sampling and by $0.013$--$0.034$ on top of DoGE, on every seed of every target in the token-proportional comparison and 71 of 72 seeds on DoGE, while shuffled ranks lose the gain. On PubMed this comes with a broad-NLL cost at our pre-registered $+0.010$ guard. All claims are at small scale (5.29M parameters, 8.4M tokens per run); we report seed and seed$\times$block bootstrap intervals throughout.
+\end{abstract}
+
+\section{Introduction}
+Choosing what to pretrain on is one of the most consequential and least principled steps in building a language model. Learned mixture methods such as DoReMi~\citep{xie2023doremi}, DoGE~\citep{fan2023doge}, and RegMix~\citep{liu2024regmix} fit domain weights with proxy models; selection methods such as DSIR~\citep{xie2023dsir} and ZIP-FIT~\citep{zipfit2024} score individual documents against a target. ZIP-FIT showed that gzip-based normalized compression distance (NCD)~\citep{cilibrasi2005clustering} is a cheap, embedding-free alignment signal for fine-tuning data selection. Zip-Mix asked whether the same signal, plus compression-ratio (CR) bins, could pick a \emph{pretraining} mixture before expensive training and beat token-proportional sampling, DoReMi, and DoGE at competitive cost.
+
+This paper reports that the answer is no, in a specific and useful way. We state the hypothesis in three parts and test each with frozen decision rules:
+\begin{enumerate}
+\item[(a)] alignment-guided reweighting beats token-proportional sampling on the target;
+\item[(b)] it beats or improves DoGE without breaching a $+0.010$ nats/token broad-NLL guard;
+\item[(c)] the gain is specific to compression: Zip-Mix beats a non-compression scorer (TF-IDF), and CR-bin reweighting beats plain domain matching;
+\end{enumerate}
+and a secondary claim (Q2): mid-CR bins (B4--B5, CR in $[0.67,0.80)$) are more aligned and more useful than high-CR bins (B6--B7).
+
+\paragraph{Findings.} (c) fails on all three targets, and Q2 fails. (a) holds robustly, and (b) holds on two of three targets with a borderline broad cost on PubMed. The contribution is a clarifying negative result: \textbf{compression adds nothing beyond lexical alignment, CR bins add nothing beyond domain identity, and there is no Goldilocks band}, while \textbf{generic within-domain validation alignment is a real, cheap, and replicable effect}. This matters because compression-based selection is attractive precisely for its claimed specialness; practitioners should prefer the simplest lexical scorer that works.
+
+\section{Related work}
+\paragraph{Learned domain mixtures.} DoReMi~\citep{xie2023doremi} trains a small proxy with Group DRO against a reference model to upweight domains with high excess loss. DoGE~\citep{fan2023doge} reweights domains by gradient alignment with a target objective; it is our strongest compact baseline. RegMix~\citep{liu2024regmix} and data mixing laws~\citep{ye2024mixinglaws} regress loss on mixture weights from many small runs. All operate at the domain level; our positive result is a \emph{within}-domain refinement that stacks on DoGE.
+\paragraph{Target-aware selection.} DSIR~\citep{xie2023dsir} importance-resamples raw text toward a target with hashed $n$-gram features, a lexical method close in spirit to our TF-IDF control. Perplexity-based pruning with small reference models~\citep{ankner2024perplexed} is a model-based alternative. ZIP-FIT~\citep{zipfit2024} uses gzip NCD to select fine-tuning data, and compression distances are competitive text classifiers~\citep{jiang2023gzip}. Our results fit the view that, for alignment-based selection, NCD behaves like a lexical-overlap statistic, and a TF-IDF centroid captures the same signal at least as well.
+\paragraph{Compression-ratio filtering.} Using compressibility as a quality signal (e.g., removing highly compressible boilerplate) motivated our CR bins and Q2. We find no evidence that CR bins carry target signal beyond domain identity in this setting.
+
+\section{Setup}
+\paragraph{Data.} A decontaminated subset of ten Pile~\citep{gao2020pile} domains (ArXiv, DM Mathematics, FreeLaw, Github, Pile-CC, PubMed Abstracts, PubMed Central, StackExchange, USPTO Backgrounds, Wikipedia): 14{,}341 training documents, 103{,}123 chunks of 128 BPE tokens (13.2M tokens, vocabulary 8{,}192). A target is a pair of domains: \emph{PubMed} (Abstracts + Central), \emph{legal} (FreeLaw + USPTO), or \emph{code} (Github + StackExchange). The target supplies 64 development blocks (the validation set) and disjoint fresh evaluation blocks (122/125/127 target blocks; 508/505/503 broad blocks over all domains).
+\paragraph{Model and training.} A 4-layer causal transformer (width 256, 4 heads, MLP 1024; 5.29M parameters), batch 32, 2{,}048 steps (8.39M tokens), AdamW with learning rate $5\times10^{-4}$, 100 warm-up steps, cosine decay to 10\%, weight decay 0.1, bf16. Each run samples chunks with replacement from a fixed probability vector over the pool. DoGE uses a same-size proxy for 512 steps; the stacked arms reuse the same seed's DoGE weights, so the proxy cost is shared.
+\paragraph{Scorers.} \emph{Zip-Mix}: $s(d)=\max_{v}\,[1-\mathrm{NCD}_{\text{gzip}}(d,v)]$ over the 64 development blocks, computed on each document's first 1{,}024 bytes and copied onto its chunks; \emph{ZIP-FIT}: the mean instead of the max. \emph{TF-IDF}: cosine between each chunk's TF-IDF vector (IDF over training chunks~\citep{sparckjones1972idf}) and the TF-IDF centroid of the 64 development blocks. All scorers are model-free and run in minutes on CPU.
+\paragraph{Mixtures.} Cells are (domain, CR bin) pairs over seven gzip CR bins B1--B7.
+\begin{itemize}
+\item \texttt{token\_proportional}: uniform over chunks.
+\item \texttt{zipmix\_domain\_bin} (CR-bin Zip-Mix): cell mass $\propto$ count $\times\exp(z)$, $z$ the standardized cell-mean Zip-Mix score. \texttt{domain\_matched\_zipmix} gives each domain the same total mass but is uniform within it, isolating the CR-bin component.
+\item \emph{Within-domain $r\times$ tilt}: keep cell masses fixed (population counts, or DoGE domain weight times the cell's share of its domain) and, inside each cell, weight chunks by $\exp(\log r\cdot z_i)$ with $z_i=(\text{rank}_i-0.5)/n-0.5$, so the most aligned chunk is about $r$ times as likely as the least. \texttt{within\_domain\_conditional} is the $4\times$ Zip-Mix tilt on population masses; the DoGE-stacked tilt uses DoGE masses; TF-IDF variants replace the score; \emph{shuffled} variants permute scores within each cell.
+\end{itemize}
+\paragraph{Statistics.} The primary unit is the training seed. Every contrast is paired by seed, with fresh seeds in each experiment. We report 20{,}000-draw paired seed-bootstrap 95\% CIs and exact sign tests (Holm-corrected within each experiment's primary family) and, because the evaluation blocks are also a sample, a two-way seed$\times$block (pigeonhole) bootstrap CI. The decision rules and predictions of Experiments 09--13 were committed to the public repository before any of their runs; earlier experiments are reported from their audited results files.
+
+\section{Results}
+\subsection{Within-domain alignment helps (part a)}
+\begin{table}[t]\centering\small
+\caption{Within-domain $4\times$ Zip-Mix tilt minus token-proportional, fresh target NLL (nats/token; negative = better). Seed CI: blocks fixed; two-way: seeds and blocks resampled.}\label{tab:a}
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrrr}\toprule
+Target & Source (seeds) & Mean & Seed 95\% CI & Two-way 95\% CI & neg/pos\\\midrule
+PubMed & Exp04 v3 (12) & $-0.0372$ & $[-0.0434,-0.0306]$ & -- & 12/0\\
+PubMed & Exp08 (8) & $-0.0368$ & -- & -- & 8/0\\
+PubMed & Exp09 (16) & $-0.0342$ & $[-0.0386,-0.0299]$ & $[-0.0430,-0.0244]$ & 16/0\\
+Legal & Exp11 (12) & $-0.0325$ & $[-0.0407,-0.0241]$ & $[-0.0440,-0.0211]$ & 12/0\\
+Code & Exp11 (12) & $-0.0301$ & $[-0.0376,-0.0232]$ & $[-0.0441,-0.0162]$ & 12/0\\\bottomrule
+\end{tabular}}\end{table}
+Reweighting chunks within each (domain, CR-bin) cell by alignment rank improves target NLL by $0.030$--$0.037$ nats/token over token-proportional sampling on every seed of three independent PubMed seed batches and both new targets (Table~\ref{tab:a}); the broad change is small (PubMed $+0.0022$, two-way CI $[-0.0064,+0.0111]$). The ordering matters: against the same mixture with shuffled ranks, the tilt wins by $0.039$ without DoGE (Exp08, 8/8) and by $0.017$, $0.036$, and $0.034$ on DoGE for PubMed, legal, and code (Exp09/11; all two-way CIs exclude zero). The effect grows with tilt strength, and so does the broad cost (Exp08: $-0.020$ to $-0.060$ target and $-0.002$ to $+0.015$ broad from $2\times$ to $16\times$).
+
+\subsection{Stacked on DoGE (part b)}
+\begin{table}[t]\centering\small
+\caption{DoGE-stacked contrasts. Target and broad are fresh NLL differences (nats/token). The guard requires the broad CI upper bound $\le+0.010$.}\label{tab:b}
+\resizebox{\linewidth}{!}{\begin{tabular}{lllrrr}\toprule
+Target (seeds) & Contrast & Split & Mean & Seed 95\% CI & Two-way 95\% CI\\\midrule
+PubMed, Exp09 (16) & Zip tilt $-$ DoGE & target & $-0.0185$ & $[-0.0229,-0.0138]$ & $[-0.0294,-0.0055]$\\
+ & & broad & $+0.0089$ & $[+0.0059,+0.0119]$ & $[+0.0020,+0.0158]$\\
+PubMed, Exp13 (32) & Zip tilt $-$ DoGE & target & $-0.0133$ & $[-0.0153,-0.0112]$ & $[-0.0222,-0.0028]$\\
+ & & broad & $+0.0098$ & $[+0.0073,+0.0123]$ & $[+0.0033,+0.0164]$\\
+Legal, Exp11 (12) & Zip tilt $-$ DoGE & target & $-0.0304$ & $[-0.0371,-0.0236]$ & $[-0.0418,-0.0194]$\\
+ & & broad & $+0.0027$ & $[-0.0006,+0.0059]$ & $[-0.0040,+0.0093]$\\
+Code, Exp11 (12) & Zip tilt $-$ DoGE & target & $-0.0344$ & $[-0.0408,-0.0281]$ & $[-0.0496,-0.0188]$\\
+ & & broad & $-0.0057$ & $[-0.0075,-0.0038]$ & $[-0.0106,-0.0007]$\\\midrule
+PubMed, Exp09 (16) & CR-bin Zip-Mix $-$ DoGE & broad & $+0.2798$ & $[+0.2744,+0.2851]$ & $[+0.2240,+0.3396]$\\\bottomrule
+\end{tabular}}\end{table}
+The $4\times$ tilt on top of DoGE's domain weights lowers target NLL on all three targets, 71 of 72 seeds (Table~\ref{tab:b}). On legal and code the broad cost is within the guard. On PubMed it is not: the broad CI upper bound exceeds $+0.010$ in both the pre-registered Exp09 and the 32-seed Exp13 replication, so (b) fails narrowly on PubMed; we do not pool seeds to overturn the frozen Exp09 verdict. An exploratory $2\times$ tilt on PubMed (Exp13) keeps 62\% of the target gain ($-0.0082$, $[-0.0115,-0.0049]$) with broad $+0.0016$ $[-0.0011,+0.0043]$, so tilt strength sets a target/broad trade-off. The TF-IDF tilt on DoGE has a similar broad cost (PubMed $+0.0080$, legal $+0.0072$, both with CI upper bounds just above $+0.010$), so the trade-off belongs to within-domain alignment in general. CR-bin Zip-Mix itself does not beat DoGE: its domain shift costs $+0.27$ to $+0.38$ broad on all targets.
+
+\subsection{Compression is not special (part c)}
+\begin{table}[t]\centering\small
+\caption{Compression-specificity tests, fresh target NLL. Positive Zip $-$ TF-IDF means TF-IDF is better; positive CR-bin $-$ domain-matched means CR bins hurt.}\label{tab:c}
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrrr}\toprule
+Target (seeds) & Contrast & Mean & Seed 95\% CI & Two-way 95\% CI & neg/pos\\\midrule
+PubMed, Exp13 (32) & Zip-on-DoGE $-$ TF-IDF-on-DoGE & $+0.0126$ & $[+0.0096,+0.0155]$ & $[+0.0057,+0.0197]$ & 3/29\\
+Legal, Exp11 (12) & Zip-on-DoGE $-$ TF-IDF-on-DoGE & $+0.0235$ & $[+0.0163,+0.0302]$ & $[+0.0048,+0.0421]$ & 1/11\\
+Code, Exp11 (12) & Zip-on-DoGE $-$ TF-IDF-on-DoGE & $-0.0027$ & $[-0.0063,+0.0010]$ & $[-0.0226,+0.0140]$ & 8/4\\
+PubMed, Exp09 (16) & Zip tilt $-$ TF-IDF tilt (population) & $+0.0021$ & $[-0.0019,+0.0059]$ & $[-0.0056,+0.0099]$ & --\\\midrule
+PubMed, Exp09 (16) & CR-bin $-$ domain-matched & $+0.0002$ & $[-0.0029,+0.0036]$ & $[-0.0047,+0.0052]$ & --\\
+Legal, Exp11 (12) & CR-bin $-$ domain-matched & $+0.0019$ & $[-0.0040,+0.0078]$ & $[-0.0068,+0.0102]$ & 6/6\\
+Code, Exp11 (12) & CR-bin $-$ domain-matched & $+0.0100$ & $[+0.0041,+0.0159]$ & $[-0.0009,+0.0217]$ & 2/10\\\bottomrule
+\end{tabular}}\end{table}
+Table~\ref{tab:c} carries the main negative result. Using the same 64 development blocks, a TF-IDF cosine is at least as good a ranker as gzip NCD: TF-IDF wins on PubMed and legal and ties on code when stacked on DoGE, and ties on PubMed with population masses. Two earlier PubMed replications (Exp04 v2/v3) also found CR bins indistinguishable from domain matching ($-0.0013$, sign $p=0.69$; $-0.0004$, $p=0.77$). The max aggregation (Zip-Mix) beats the mean (ZIP-FIT) on PubMed ($-0.0073$, two-way $[-0.0135,-0.0013]$; secondary, not Holm-tested), so how scores are aggregated matters more than which compressor is used.
+
+\paragraph{Caveat: aggregation and granularity.} The scorers differ in more than compression. Zip-Mix is a document-level max over development blocks; TF-IDF is a chunk-level cosine to a single centroid. On legal the TF-IDF advantage comes entirely from FreeLaw ($+0.089$ on FreeLaw blocks, 0/12 seeds favoring Zip-Mix), while Zip-Mix wins on USPTO ($-0.041$, 12/12); on code the split is smaller (Github $+0.006$, StackExchange $-0.011$). A single lexical centroid concentrates mass on the dominant sub-domain. The defensible claim is therefore not \q{lexical beats compression} but \q{compression is not special: a simple lexical scorer matches or beats it in aggregate}.
+
+\subsection{No Goldilocks band (Q2)}
+In score-only analyses over 195{,}000 scored documents and windows (Exp02), mid-CR bins B4--B5 are more aligned than B6--B7 by a small margin after a compressed-length control ($+0.0007$ to $+0.0126$ in $1-\mathrm{NCD}$, 53/54 draws), but alignment declines monotonically from B1--B3 onward (Spearman $-0.73$ to $-0.62$) with no interior peak. Replacing the target references with non-topical text (Exp10) reproduces a median 52\% of the B4--B5 versus B6--B7 gap (FineWeb-Edu 96\%, DCLM about 42\%, Pile about 41\%), while fiction reverses it. The residual edge is mostly generic web-likeness, not target alignment. Training-side evidence agrees: marginal CR-bin weighting trailed DoGE by $0.413$ nats/token (Exp04 v1), largely because it capped PubMed's share of the mixture.
+
+\section{Discussion and limitations}
+\paragraph{What to use.} With a small target validation set, a within-domain rank tilt toward it is a cheap, model-free improvement that stacks on a learned domain mixture. Score with the simplest lexical scorer that works; we found no advantage for gzip NCD and no reason to bin by compression ratio. Tune the tilt strength against a broad-retention guard: at $4\times$ the PubMed broad cost reaches our $+0.010$ guard, at $2\times$ it does not.
+\paragraph{Scale.} Every number here comes from a 5.29M-parameter model trained on 8.4M tokens drawn with replacement from a 13.2M-token pool. Tilted mixtures repeat their top chunks several times, which could interact with memorization at larger scale. A non-repeating run at $\ge$100M parameters and $\ge$1B tokens comparing DoGE, DoGE+TF-IDF, and DoGE+Zip-Mix is the main missing experiment.
+\paragraph{Other limits.} Three targets from one corpus; NLL only (no downstream tasks); DoReMi was compared only in the earlier PubMed experiments; the DoGE proxy is the same small size as the final model; Exp10's references are partly same-distribution web text. The two-way intervals show that the 122--127 evaluation blocks, not the seed count, are now the main source of uncertainty for small contrasts.
+\paragraph{Earlier selection experiments.} Alignment-guided supervised fine-tuning selection (Exp05--07) gave at most $+0.8$ to $+1.3$ percentage points, below our pre-set 2-point bar, and contrastive selection gave no benefit; we report them in the repository for completeness.
+
+\section{Reproducibility}
+All code, frozen configurations, per-run receipts (metrics and per-block held-out NLL), pre-registrations, analysis scripts, independent recompute scripts, and external-review transcripts are at \url{https://github.com/brando90/zip-mix} under \texttt{experiments/}. The final synthesis and the seed$\times$block intervals are in\\
+{\footnotesize\texttt{experiments/12\_final\_conclusion\_start\_13Dec2026}\\
+\texttt{experiments/14\_seed\_block\_clustered\_cis\_start\_14Dec2026}}.\\ Each experiment used roughly 0.3--1.3 GPU-hours on shared A100s.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}
