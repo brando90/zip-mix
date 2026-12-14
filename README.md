@@ -2,9 +2,21 @@
 
 **Doc link:** <https://github.com/brando90/zip-mix/blob/main/README.md>
 
-**TLDR:** All `339` completed training runs (`Experiments 04–08`) and `195,000` scored alignment documents/windows (`Experiment 02`) are audited on `main`. Marginal compression-bin `zipmix_static` (`expt_v1`, `27/27`) trails compact Domain Reweighting with Generalization Estimation (DoGE) by `+0.41265` nats/token due to a `23.5496%` PubMed capacity ceiling. Removing that ceiling via joint `(domain, compression_bin)` Boltzmann weighting (`expt_v2`, `48/48` complete 11-29-2026) matches DoGE on held-out target NLL (`4.81711` vs `4.81753`, `p=1.0`), though domain-matched weighting accounts for the target gain (`-0.00130` diff, `p=0.6875`) with `+0.27588` broad regression; meanwhile fixed-exposure `within_domain_conditional` wins all `6/6` seeds over `token_proportional` (`-0.03075` fresh / `-0.03858` continuity nats, `raw p=0.03125`) without broad loss regression. Fine-tuning calibration (`Exp 07`, `SciQ`) stops under a low-headroom `+2 pp` bar (`+0.76/+0.80 pp` at `lr 2e-6`). A fresh-seed replication (`expt_v3`, `48/48`) confirms the within-stratum gain (`-0.03718` fresh-target nats, `12/12` seeds), and `Exp 08` (`96/96`) shows that gain and the broad regression both grow with tilt strength (`-0.01987` to `-0.06022` fresh target, `-0.00216` to `+0.01491` broad from `2x` to `16x`).
+**TLDR (final verdict, 12-14-2026):** The main hypothesis, that gzip compression alignment (Zip-Mix = max over a 64-block target dev set of 1 − NCD) picks a better pretraining mixture *because of compression*, is **refuted**. A plain TF-IDF cosine to the same dev blocks matches or beats Zip-Mix on all three targets (on top of DoGE: PubMed +0.0126 nats/token in TF-IDF's favor, 29/32 seeds, Exp13; legal +0.0235, Exp11; code tie). Compression-ratio bins add nothing beyond domain matching, and there is **no mid-CR "Goldilocks" band** (monotone trend; non-topical web text reproduces a median 52% of the B4–B5 edge, Exp02/Exp10). What survives is a **generic** result: tilting sampling *within* each domain toward the chunks most aligned with the target dev set lowers held-out target NLL by 0.030–0.037 nats/token vs token-proportional and by 0.013–0.034 on top of DoGE across PubMed, legal and code (every seed vs token-proportional; 71/72 seeds on DoGE); shuffled ranks lose the gain, and on PubMed the 4x tilt costs broad NLL right at the +0.010 guard (2x stays inside it). All of this is at small scale (5.29M parameters, 8.4M tokens per run). Seed x block bootstrap CIs (Exp14) keep every target headline.
 
-Zip-Mix builds on [Compel](https://openreview.net/forum?id=KFafeqE5fe), which filters pretraining data using compression ratios, and [ZIP-FIT](https://arxiv.org/abs/2410.18194), which estimates target alignment using compression distance. The intended benefit is inexpensive, target-aware data selection before expensive model training.
+- **Preprint draft:** [paper_latex_and_notes/arxiv_2026_compression_not_special/main.pdf](paper_latex_and_notes/arxiv_2026_compression_not_special/main.pdf) ("Compression Alignment Is Not Special: A Pre-Registered Negative Result on Validation-Guided Pretraining Mixtures"). Not yet submitted to arXiv or SDR.
+- **Final synthesis:** [experiments/12_final_conclusion_start_13Dec2026/results.md](experiments/12_final_conclusion_start_13Dec2026/results.md).
+
+| Experiment (pre-registered) | Question | Result |
+|---|---|---|
+| [09](experiments/09_doge_stacked_alignment_controls_start_13Dec2026/results.md) DoGE-stacked tilt + alignment controls (PubMed, 144 runs) | Does the Zip-Mix tilt add to DoGE; is compression special? | Target −0.0185 (16/16) but broad +0.0089 [+0.0059, +0.0119] crosses the +0.010 guard; ties TF-IDF tilt (+0.0021); CR bins = domain matching |
+| [10](experiments/10_nontopical_reference_control_start_13Dec2026/results.md) non-topical reference control (CPU) | Is the B4–B5 > B6–B7 edge target alignment? | Mostly not: non-topical web text reproduces a median 52% |
+| [11](experiments/11_second_targets_replication_start_13Dec2026/results.md) legal + code targets (216 runs) | Does it generalize? | Within-domain gain generalizes (−0.030/−0.034 on DoGE, guard passes); TF-IDF beats Zip-Mix on legal (+0.0235), ties on code |
+| [12](experiments/12_final_conclusion_start_13Dec2026/results.md) final synthesis | Verdict under a frozen rule | REFUTED as compression-specific; PARTIAL generic within-domain alignment; Q2 REFUTED (Cursor + Gemini agree) |
+| [13](experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/results.md) PubMed TF-IDF-on-DoGE (128 runs) | Last gap in "compression is not special" | TF-IDF better by +0.0126 [+0.0096, +0.0155], 29/32 seeds; call N1_holds_pubmed_stacked |
+| [14](experiments/14_seed_block_clustered_cis_start_14Dec2026/README.md) seed x block CIs | Do headlines survive eval-set resampling? | Yes for all target headlines; PubMed broad cost widens to [+0.002, +0.016] |
+
+The sections below describe the original project framing and the earlier screens (Exp02–08). They are kept for history; where they conflict with the table above, the table wins.
 
 ## Research question
 
@@ -12,7 +24,7 @@ Can validation-aligned compression buckets improve generalization over token-pro
 
 A small validation set describes a chosen target distribution. Success on that distribution does not establish universal optimality or artificial general intelligence. We separate unseen examples of the same target, retention on other domains, and genuinely new task-family transfer.
 
-## Core idea
+## Core idea (original framing; the compression-specific part is refuted, see TLDR)
 
 Project framing ported from the May-2026 README (the hypothesis being tested, not a measured result; see the TLDR above for what the completed runs support).
 
@@ -38,7 +50,7 @@ Two project goals motivate this (see the [idea deck & research journal](https://
 
 📊 **Full idea, motivation, and running research journal:** <https://docs.google.com/presentation/d/1cI569bcyQpxB66MUnflvBBXJKxe26GDodLig1xQ1iEI/edit?slide=id.g372a0b56031_0_223#slide=id.g372a0b56031_0_223>
 
-## Current work
+## Earlier experiments (Exp02–08)
 
 | Experiment | Purpose | Latest status |
 |---|---|---|
@@ -52,7 +64,7 @@ Two project goals motivate this (see the [idea deck & research journal](https://
 
 [Experiment index](experiments/README.md) · [Research plan and current literature](experiments/04_validation_guided_zipmix/research_design.md) · [Pretraining v1](experiments/04_validation_guided_zipmix/results.md) · [Pretraining v2](experiments/04_validation_guided_zipmix/expt_v2/results.md) · [Fine-tuning results](experiments/05_validation_guided_sft/results.md) · [All fine-tuning comparisons](experiments/06_contrastive_validation_zipmix/cross_experiment/comparison.md)
 
-## What the completed screen supports
+## What the earlier screen supported (historical, before Exp09–14)
 
 The strongest positive signal is development-target choice in fine-tuning: Zip-Mix improves science accuracy by **1.87 [0.43, 3.30] percentage points** over shuffled alignment and **3.13 [1.70, 4.57]** over the wrong target. Both exact two-sided sign-test p-values are **0.25**, testing equal probability of either method winning among non-tied seeds. Intervals are descriptive 95% Student-t intervals over three paired training seeds, conditional on 500 fixed science questions; these exploratory results do not establish significance or general superiority. All 21 fine-tuned models remain below the unchanged base on science accuracy.
 
@@ -88,7 +100,7 @@ DoReMi uses a trained reference and **excess loss**, not simply raw loss on diff
 
 ```text
 experiments/             # plans, experiment-specific code, manifests, reports
-paper_latex_and_notes/   # historical paper drafts and research notes
+paper_latex_and_notes/   # current preprint (arxiv_2026_compression_not_special/) + superseded drafts
 AGENTS.md, CLAUDE.md     # byte-identical project instructions
 .cursor/rules/           # Cursor always-on rules; same policy as AGENTS.md
 ```
