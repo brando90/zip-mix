@@ -7,7 +7,7 @@
 ## Bottom line
 
 - **Pre-registered verdict: PARTIAL_target_gain_with_broad_cost.** The within-domain Zip-Mix rank tilt stacked on compact DoGE lowers held-out target NLL versus DoGE in 16/16 seeds, and the gain comes from the ranking (versus a shuffled-rank tilt with identical cell masses). It costs a small broad regression whose 95% CI upper bound (+0.01190) crosses the frozen +0.010 guard.
-- **Compression is not special.** A TF-IDF cosine tilt built from the same 64 development blocks is as good as the Zip-Mix tilt (Zip-Mix minus TF-IDF +0.00211, CI [−0.00194, +0.00588], 5/11 seeds). Zip-Mix max beats ZIP-FIT mean by −0.00731 (CI [−0.01181, −0.00298]; sign p = 0.077, paired t p = 0.007).
+- **Compression is not special.** A TF-IDF cosine tilt built from the same 64 development blocks is as good as the Zip-Mix tilt (Zip-Mix minus TF-IDF +0.00211, CI [−0.00194, +0.00588], 5/11 seeds). Zip-Mix max tends to beat ZIP-FIT mean: −0.00731 (CI [−0.01181, −0.00298]; paired t p = 0.007 but sign p = 0.077, unadjusted secondary contrast).
 - **Bin-level reweighting still adds nothing over domain matching.** zipmix_domain_bin minus domain_matched_zipmix on fresh target is +0.00017 (CI [−0.00286, +0.00357]). zipmix_domain_bin is slightly better than DoGE on target (−0.00728) but +0.27978 worse on broad (16/16 seeds).
 
 Units: held-out NLL in nats/token, lower is better. fresh_target = eval_window2.npz target, n = 122 PubMed blocks; fresh_broad = eval_window2.npz broad, n = 508 blocks. Differences are first arm minus second arm, paired over training seeds 26..41; CI = 20,000-draw paired seed bootstrap; sign test exact two-sided; Holm over the 3 primary contrasts.
@@ -35,7 +35,7 @@ Units: held-out NLL in nats/token, lower is better. fresh_target = eval_window2.
 | within_meanzip_tilt4x (ZIP-FIT mean tilt) | 5.18274 | 4.92709 |
 | within_tfidf_tilt4x | 5.17333 | 4.92694 |
 
-Third replication of the within-stratum gain: within_domain_conditional − token_proportional = −0.03418 [−0.03859, −0.02989], 16/16 (v3: −0.03718; Exp 08 vs shuffled: −0.03879). TF-IDF tilt − token_proportional = −0.03629, 16/16.
+Third replication of the within-stratum gain: within_domain_conditional − token_proportional = −0.03418 [−0.03859, −0.02989], 16/16 (expt_v3: −0.03718; Exp 08: −0.03680 vs token_proportional, −0.03879 vs the shuffled tilt). TF-IDF tilt − token_proportional = −0.03629, 16/16.
 
 ## Predictions versus outcome (PREREG.md)
 
@@ -59,4 +59,4 @@ Third replication of the within-stratum gain: within_domain_conditional − toke
 
 ## Cost
 
-Mean wall time per static run 27 s; DoGE-based arms 66 s, including the shared 512-step proxy. About 1.8 GPU-hours of summed stage time (128 static runs x 27 s + 48 DoGE-based runs x 66 s) on 2 shared A100s; wall clock about 20 minutes. DoGE proxy FLOPs are charged to all three DoGE-based arms.
+Mean wall time per static run 27 s; DoGE-based arms 66 s, including the shared 512-step proxy. About 1.25 GPU-hours of summed stage time: 96 static runs x 27 s, plus 48 DoGE-based runs x 66 s minus the 32 duplicate counts of the shared ~41 s proxy. Run on 2 shared A100s; wall clock about 20 minutes. (Erratum fixed after results QA: an earlier draft said 1.8 GPU-hours, from 128 static runs and a proxy counted three times.) DoGE proxy FLOPs are charged to all three DoGE-based arms.

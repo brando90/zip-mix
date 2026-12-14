@@ -20,6 +20,7 @@ import importlib.util
 import json
 from pathlib import Path
 import shutil
+import sys
 import time
 
 import numpy as np
@@ -29,6 +30,7 @@ from tokenizers import Tokenizer
 V1 = Path(__file__).resolve().parents[1] / "04_validation_guided_zipmix" / "expt_v1" / "prepare.py"
 spec = importlib.util.spec_from_file_location("_v1prep", V1)
 v1 = importlib.util.module_from_spec(spec)
+sys.modules["_v1prep"] = v1  # lets worker processes pickle v1.alignment
 spec.loader.exec_module(v1)
 PUBMED = ["PubMed Abstracts", "PubMed Central"]
 
@@ -75,8 +77,8 @@ def main():
     first = {}
     for k, d in enumerate(doc_ids.tolist()):
         first.setdefault(d, k)
-    max_diff = max(abs(float(base["score"][first[i]]) - np.float32(pm[i][0])) for i in check_ids)
-    max_diff_mean = max(abs(float(base["mean_score"][first[i]]) - np.float32(pm[i][1])) for i in check_ids)
+    max_diff = float(max(abs(float(base["score"][first[i]]) - np.float32(pm[i][0])) for i in check_ids))
+    max_diff_mean = float(max(abs(float(base["mean_score"][first[i]]) - np.float32(pm[i][1])) for i in check_ids))
     if max_diff > 0 or max_diff_mean > 0:
         raise RuntimeError(f"PubMed rescoring does not reproduce frozen scores: {max_diff} {max_diff_mean}")
 

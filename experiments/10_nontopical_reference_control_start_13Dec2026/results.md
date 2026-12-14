@@ -19,7 +19,7 @@
 | DCLM | +0.00602 to +0.00889 | +0.00291 to +0.00345 | −0.00166 to −0.00110 | +0.00311 to +0.00569 | 0.42 | 6 |
 | Pile | +0.00102 to +0.01172 | +0.00140 to +0.00288 | −0.00820 to −0.00616 | −0.00038 to +0.00934 | 0.41 | 5 |
 
-The nt_web gap is positive with permutation p < 0.05 on all 9 draws. For Zip-Mix max aggregation, the median nt_web / topical ratio is 1.07: the max-similarity slope is entirely matched by generic web text. Per-draw rows with permutation p-values and Spearman correlations are in results/tests.csv. The frozen call is in results/decision.json.
+The nt_web gap is positive with permutation p < 0.05 on all 9 draws. For Zip-Mix max aggregation, the pooled median nt_web / topical ratio is 1.07. Pooled over all corpora, generic web text matches the max-similarity slope. The DCLM ratios are lower (about 0.45 to 0.66, per the Gemini results review), so a DCLM residual remains under max aggregation too. Per-draw rows with permutation p-values and Spearman correlations are in results/tests.csv. The frozen call is in results/decision.json.
 
 ## Predictions versus outcome
 
