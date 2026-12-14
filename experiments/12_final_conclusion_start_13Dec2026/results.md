@@ -11,9 +11,9 @@ A small target validation set (64 dev blocks) can choose a pretraining mixture b
 Under the frozen rule:
 - (a) holds.
 - (b) holds on the 2 new targets but fails narrowly on PubMed's broad guard.
-- (c) fails clearly on all 3 targets.
+- (c) fails on all 3 targets: TF-IDF ties Zip-Mix on PubMed and code (CIs include 0) and beats it on legal; CR bins add nothing (slightly hurt on code).
 
-Setting for all numbers: compact 5.29M-parameter CausalLM, 8.39M tokens per run, Pile with 10 domains. The target is PubMed unless marked legal (FreeLaw + USPTO) or code (Github + StackExchange) from Exp11. NLL is in nats/token (lower is better) on fresh eval_window2 (122 target blocks, 508 broad blocks). Intervals are 20k-draw paired seed-bootstrap 95% CIs, with exact sign tests.
+Setting for all numbers: compact 5.29M-parameter CausalLM, 8.39M tokens per run, Pile with 10 domains. The target is PubMed unless marked legal (FreeLaw + USPTO) or code (Github + StackExchange) from Exp11. NLL is in nats/token (lower is better) on fresh eval_window2 (PubMed 122 target / 508 broad blocks; legal 125 / 505; code 127 / 503). Intervals are 20k-draw paired seed-bootstrap 95% CIs, with exact sign tests.
 
 | Part | Contrast (source) | Result | Status |
 |---|---|---|---|
@@ -50,7 +50,7 @@ Not robust, or not supported:
 - That the tilt beats DoGE without broad cost everywhere. It passes on legal and code, but on PubMed it costs +0.009 broad, with a CI that crosses the guard.
 - Q2.
 - Scale: 5.3M parameters, 8.4M tokens, data repeated about 0.6 epochs over a 13.2M-token pool.
-- The seed CIs hold the 122 eval blocks fixed. Block-clustered CIs have not been computed.
+- The seed CIs hold the eval blocks fixed. Seed x block two-way bootstrap CIs are now in experiments/14_seed_block_clustered_cis_start_14Dec2026 (12-14): every target headline still excludes 0; the PubMed broad cost widens to [+0.00200, +0.01577].
 
 ## Cost
 Exp11 took about 30 minutes wall clock on 2 shared A100s (216 runs). Each Exp09 run took about 27 s (static) or about 66 s (DoGE-based) on one A100. The Exp09 total was about 1.25 GPU-hours. Zip-Mix scoring is CPU-only and takes minutes. So cost is competitive. Cost was never the problem.
@@ -90,3 +90,9 @@ Reviewer consensus (Cursor and Gemini agree):
 6. Optional for TMLR:
    - A topic-filtered L3 non-topical reference.
    - A non-repeating scale-up at ≥ 100M parameters / ≥ 1B tokens comparing DoGE, DoGE+TF-IDF and DoGE+Zip-Mix, on SNAP.
+
+## 12-14-2026 addendum (outside QA of Exp11; errata)
+- Cursor and Gemini reviewed the Exp11 results read-only on 12-14 (experiments/11_.../qa_results_12-14/). Both **AGREE** with this verdict under the frozen rule (REFUTED as stated; PARTIAL generic within-domain alignment; Q2 REFUTED). Earlier text implying an outside review of Exp11 receipts before 12-14 was wrong; only the recompute had run.
+- Eval block counts above were PubMed's; they are now given per target.
+- Nuance for (c): on legal the TF-IDF advantage is entirely the FreeLaw sub-domain (+0.089 per-domain G3), while Zip-Mix wins on USPTO (−0.041, 12/12). See Exp11 results.md errata item 6. The claim stays "compression is not special", not "lexical beats compression".
+- The +0.010 guard pass on legal/code is for Zip-Mix-on-DoGE; TF-IDF-on-DoGE on legal has broad upper +0.01085.

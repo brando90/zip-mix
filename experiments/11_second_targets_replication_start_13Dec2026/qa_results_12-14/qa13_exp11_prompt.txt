@@ -1,0 +1,11 @@
+I'm Brando. My defense is done and I'm finishing zip-mix as an honest negative/clarifying preprint. Please do a tough, skeptical RESULTS review of Experiment 11 (read-only; do not edit any files). Nobody outside has reviewed Exp11's results yet, only its design.
+
+Context: main hypothesis = a small target validation set (64 dev blocks) can choose a pretraining mixture by gzip-NCD compression alignment (Zip-Mix = max over dev blocks of 1 - NCD) and beat token-proportional, DoReMi and DoGE; compression and CR bins are claimed to carry the signal. Exp09 (PubMed) found: within-domain 4x tilt on DoGE helps target -0.018 but broad +0.009 [+0.006,+0.012] borderline vs +0.010 guard; Zip-Mix ties TF-IDF. Exp11 retargets to legal_patent (FreeLaw+USPTO) and code_qa (Github+StackExchange), 12 fresh seeds each.
+
+Read: experiments/11_second_targets_replication_start_13Dec2026/{PREREG.md, results.md, analyze.py, qa_recompute.py, train.py, prepare_retarget.py, results/measured/analysis.json (or analysis.md)} and experiments/12_final_conclusion_start_13Dec2026/{PREREG.md,results.md}. Spot-check at least 4 numbers in results.md against results/measured (per-seed metrics.json under results/measured/<target>/shard*/<arm>_seed*/metrics.json if present).
+
+Answer in under 400 words, numbered:
+1. Does results.md report Exp11 faithfully and follow the PREREG decision rule (G1/G2/G3/broad gates, Holm over 6 primary tests)? List every overclaim, mislabel or numeric error you find, with file and line.
+2. Is there a bug or confound in prepare_retarget.py (the pickling fix via sys.modules["_v1prep"], the float casts, retargeting the dev/eval split, reuse of PubMed-era tokenizer) or in train.py's doge_tfidf_tilt4x arm that could flip G3 (TF-IDF beating Zip-Mix on legal by +0.0235)?
+3. Does Exp12's verdict "REFUTED as stated (compression-specific); PARTIAL for generic within-domain alignment; Q2 REFUTED" follow from Exp09-11 under the Exp12 PREREG rule? One line: AGREE / DISAGREE + why.
+4. Any errata I must fix before putting these numbers in a paper?

@@ -1,0 +1,20 @@
+The frozen call is faithful, and the legal +0.02351 gap is in the raw metrics. Two secondary sentences overclaim, and Experiment 12 pastes PubMed’s block counts onto Experiment 11.
+
+1. Yes. `results.md` lines 5–18 follow `PREREG.md` lines 19–33 and match `analysis.json`: G1 and G2 pass on both targets (12/12, Holm sign p = 0.0029, CI upper < 0), G3 fails (legal +0.02351 [+0.01625, +0.03017], 1/11, Holm p = 0.0127; code CI includes 0, p = 0.39), and the broad uppers +0.00590 and −0.00380 are both ≤ +0.010. The call is `alignment_gain_generalizes_not_compression_specific`. Recomputed from `metrics.json` with absolute error 0: legal G3 and G1 (seed 42), code G1 (seed 53), code domain-bin minus domain-matched (seed 48), plus the full legal G3, code broad, legal static, and code domain-bin means. 108/108 cells per target.
+
+Mislabels:
+- Line 31 says TF-IDF ties Zip-Mix on code. That is true for primary G3 (line 17). The static contrast (line 21) is +0.00731 [+0.00043, +0.01400]. Sign p = 0.146 and paired t p = 0.069, so the CI and the tests disagree.
+- Line 32 says compression-ratio (CR) bins add nothing on any target. On code, domain-bin minus domain-matched is +0.01002 [+0.00413, +0.01573], 2/10, unadjusted sign p = 0.039, t p = 0.008. Keep line 27 (“slightly hurt”). Legal is 6/6 and the CI includes 0.
+- The table omits the paired t-tests `PREREG.md:17` required. They are in `analysis.json` and agree with the sign tests on G1–G3.
+- Line 21’s “4th and 5th replication” counts three PubMed seed batches. These are the second and third targets.
+
+2. No. The `_v1prep` hook only makes `alignment` picklable; the PubMed rescore is max abs diff 0 on 300 docs. Float32 storage matches the frozen pipeline. Dev is 32+32 documents, disjoint from test; `dev.npz` is 64×129, so both scorers use the same 64 documents. The tokenizer is the Experiment 04 v2 byte-level BPE (byte-pair encoding) fit on the full decontaminated pool, shared by every arm. `doge_tfidf_tilt4x` reuses DoGE cell masses and the same 4× rank tilt, with a higher score upweighted. Cell order is `(domain, bucket)` only. Zip-Mix is a document-level score copied onto each chunk; TF-IDF (term frequency–inverse document frequency) is a chunk cosine. That same legal gap is in the static contrast (+0.02532, 1/11), so +0.02351 is the correct difference for the comparison that was implemented.
+
+3. AGREE. REFUTED follows because Zip-Mix never beats TF-IDF and PubMed’s broad CI upper (+0.01190) exceeds +0.010; PARTIAL follows because within-domain alignment beats token-proportional sampling. Q2 comes from Experiments 02 and 10, which the Experiment 12 rule includes. “Fails clearly on all 3” overstates the PubMed and code ties.
+
+4. Before the paper: print eval counts per target (PubMed 122/508, legal 125/505, code 127/503); report the code CR-bin harm with its unadjusted tests; limit the +0.010 guard pass to Zip-Mix-on-DoGE (legal TF-IDF-on-DoGE broad upper is +0.01085); name document-level Zip-Mix versus chunk-level TF-IDF; print the paired t-tests. Experiment 11 did not rerun DoReMi.
+
+[p 9/10] Patch those four sentences in the Experiment 11 and Experiment 12 results before the preprint.
+[p 6/10] Add block-clustered intervals later; the seed intervals hold the eval blocks fixed.
+
+**TLDR-end:** [zip-mix: Exp11 results review]
