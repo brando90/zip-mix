@@ -3406,3 +3406,50 @@ C1_holds=True C2_holds=True C3=N1_holds_30m OVERALL=claims_survive_capacity
 | sec | doge - token_proportional | fresh_target | 12 | -0.37429 | [-0.38306, -0.36592] | 12/0 | 0.000488 | |
 | sec | doge - token_proportional | fresh_broad | 12 | -0.04952 | [-0.05653, -0.04320] | 12/0 | 0.000488 | |
 
+codex
+1. **Yes, `claims_survive_capacity` is correct under the frozen rule.** I independently reproduced all 12 seed comparisons from the 72 GitHub run records and all five reported two-way intervals. Three spot-checks against `PREREG.md:14–19` and `analyze.py:48–56`:
+
+   | Contrast | Recomputed mean | Decisive seed-bootstrap bound |
+   |---|---:|---:|
+   | C1 | −0.036654 | Upper −0.03067 < 0 |
+   | C2 | −0.008761 | Upper −0.00318 < 0 |
+   | C3 | +0.016872 | Lower +0.01286 > −0.010 |
+
+   Holm-adjusted sign-test p-values reproduce exactly (0.001465, 0.145996, 0.001465). Neither these tests nor two-way intervals gate the frozen verdict.
+
+2. **“Holds” requires immediate qualification.** `results.md:5,26` is technically honest. An unqualified paper claim would overstate the evidence. Write “C2 met the preregistered seed-bootstrap criterion, but the gain was uncertain across evaluation blocks (9/12 seeds improved, Holm p = 0.146, two-way 95% confidence interval [−0.02028, +0.00403]).” The broad deterioration is better supported (+0.01181 [0.00503, 0.01863]).
+
+3. **Suggested paper text**
+
+   > On PubMed at 29.48M parameters and fixed 8.39M training tokens, within-domain alignment reduced target negative log-likelihood by 0.0367 nats/token over token-proportional sampling, although the incremental Zip-Mix gain over DoGE was inconclusive under two-way resampling. TF-IDF outperformed Zip-Mix across all 12 seeds under both weighting schemes and, added to DoGE, improved target loss by 0.0256 with no detectable broad penalty.
+
+4. **Errata before publication**
+   - **[p 9/10]** `results.md:25–27` Replace “no broad cost” with “no detectable broad cost.” My additional two-way TF-IDF broad interval is **[−0.00931, +0.00910]**. The +0.010 guard is contextual, not an Exp15 gate.
+   - **[p 8/10]** Lines 26–27 describe cross-capacity changes as point estimates. No interaction test establishes weakening or strengthening.
+   - **[p 7/10]** Lines 7,22,28 correct to 29,479,936 parameters, 0.285 tokens/parameter, Exp13 DoGE 4.833 (Exp09 4.832). Restore the omitted preregistered population-mass broad comparison (+0.01029).
+
+**TLDR-end:** [zip-mix: Exp15] **AGREE** — Exp12 stands. Compression-specific hypothesis REFUTED, generic alignment PARTIAL, Q2 REFUTED.
+tokens used
+89,770
+1. **Yes, `claims_survive_capacity` is correct under the frozen rule.** I independently reproduced all 12 seed comparisons from the 72 GitHub run records and all five reported two-way intervals. Three spot-checks against `PREREG.md:14–19` and `analyze.py:48–56`:
+
+   | Contrast | Recomputed mean | Decisive seed-bootstrap bound |
+   |---|---:|---:|
+   | C1 | −0.036654 | Upper −0.03067 < 0 |
+   | C2 | −0.008761 | Upper −0.00318 < 0 |
+   | C3 | +0.016872 | Lower +0.01286 > −0.010 |
+
+   Holm-adjusted sign-test p-values reproduce exactly (0.001465, 0.145996, 0.001465). Neither these tests nor two-way intervals gate the frozen verdict.
+
+2. **“Holds” requires immediate qualification.** `results.md:5,26` is technically honest. An unqualified paper claim would overstate the evidence. Write “C2 met the preregistered seed-bootstrap criterion, but the gain was uncertain across evaluation blocks (9/12 seeds improved, Holm p = 0.146, two-way 95% confidence interval [−0.02028, +0.00403]).” The broad deterioration is better supported (+0.01181 [0.00503, 0.01863]).
+
+3. **Suggested paper text**
+
+   > On PubMed at 29.48M parameters and fixed 8.39M training tokens, within-domain alignment reduced target negative log-likelihood by 0.0367 nats/token over token-proportional sampling, although the incremental Zip-Mix gain over DoGE was inconclusive under two-way resampling. TF-IDF outperformed Zip-Mix across all 12 seeds under both weighting schemes and, added to DoGE, improved target loss by 0.0256 with no detectable broad penalty.
+
+4. **Errata before publication**
+   - **[p 9/10]** `results.md:25–27` Replace “no broad cost” with “no detectable broad cost.” My additional two-way TF-IDF broad interval is **[−0.00931, +0.00910]**. The +0.010 guard is contextual, not an Exp15 gate.
+   - **[p 8/10]** Lines 26–27 describe cross-capacity changes as point estimates. No interaction test establishes weakening or strengthening.
+   - **[p 7/10]** Lines 7,22,28 correct to 29,479,936 parameters, 0.285 tokens/parameter, Exp13 DoGE 4.833 (Exp09 4.832). Restore the omitted preregistered population-mass broad comparison (+0.01029).
+
+**TLDR-end:** [zip-mix: Exp15] **AGREE** — Exp12 stands. Compression-specific hypothesis REFUTED, generic alignment PARTIAL, Q2 REFUTED.
