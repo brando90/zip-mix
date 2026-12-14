@@ -20,3 +20,6 @@
   3. Run the independent recompute.
   4. Write results.md and update experiments/12 results.md.
   5. Mark the agent-sync claim DONE.
+
+## 7:40 PM PST: DONE
+- 216/216 complete; results ace50de; final conclusion 863c04c; agent-sync Exp11 DONE.
