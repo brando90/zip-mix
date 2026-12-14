@@ -1,0 +1,113 @@
+{
+  "arm": "domain_matched_zipmix",
+  "completed_at": "2026-12-14T03:05:07.367590+00:00",
+  "fingerprint": "0b4526f8971a11aa164543ce214d1d79f9fbd6e3f82d3e9b382f070cf2bae63f",
+  "heldout_nll_sha256": "921e46c8d133f7318054ce17bc787f956b82b54e224ff7506bf43c43ba841718",
+  "invocation_wall_seconds": 26.655536014121026,
+  "metrics": {
+    "broad": {
+      "domain_macro_nll": 5.20145569415763,
+      "domain_nll": {
+        "0": 5.297128476202488,
+        "1": 4.435085739940405,
+        "2": 5.053973637521267,
+        "4": 5.522675536572933,
+        "5": 5.534540958702564,
+        "6": 5.19153543561697,
+        "8": 5.132055312395096,
+        "9": 5.4446504563093185
+      },
+      "examples": 512,
+      "loss_tokens": 65536,
+      "nll": 5.20145569415763,
+      "perplexity": 181.5363109738803,
+      "worst_domain_nll": 5.534540958702564
+    },
+    "eval_wall_seconds": 0.09746991703286767,
+    "fresh_broad": {
+      "domain_macro_nll": 5.276102764172347,
+      "domain_nll": {
+        "0": 5.495334319770336,
+        "1": 4.4138084053993225,
+        "2": 5.362753568157073,
+        "4": 5.4109600484371185,
+        "5": 5.549505200879327,
+        "6": 5.238864958286285,
+        "8": 5.237570898873465,
+        "9": 5.50002471357584
+      },
+      "examples": 503,
+      "loss_tokens": 64384,
+      "nll": 5.272573570607908,
+      "perplexity": 194.9169500390089,
+      "worst_domain_nll": 5.549505200879327
+    },
+    "fresh_target": {
+      "domain_macro_nll": 4.7810643082336775,
+      "domain_nll": {
+        "3": 4.610626576438783,
+        "7": 4.951502040028572
+      },
+      "examples": 127,
+      "loss_tokens": 16256,
+      "nll": 4.782406337617889,
+      "perplexity": 119.39130043407442,
+      "worst_domain_nll": 4.951502040028572
+    },
+    "target": {
+      "domain_macro_nll": 4.648868015035987,
+      "domain_nll": {
+        "3": 4.406427633017302,
+        "7": 4.891308397054672
+      },
+      "examples": 128,
+      "loss_tokens": 16384,
+      "nll": 4.648868015035987,
+      "perplexity": 104.46666392777804,
+      "worst_domain_nll": 4.891308397054672
+    }
+  },
+  "seed": 49,
+  "stages": {
+    "final": {
+      "chunks_sampled": 65536,
+      "flops_definition": "6*P*gradient_tokens + 2*P*forward_only_tokens; excludes attention quadratic, optimizer and preprocessing costs",
+      "flops_proxy": 266227842809856,
+      "forward_only_tokens": 0,
+      "gradient_probe_tokens": 0,
+      "optimizer_tokens": 8388608,
+      "parameters": 5289472,
+      "peak_gpu_allocated_bytes": 652583424,
+      "peak_gpu_reserved_bytes": 1272971264,
+      "peak_memory_scope": "this stage invocation, including resident reference model; earlier recovery invocations not reconstructed",
+      "seen_by_bucket": {
+        "0": 14422,
+        "1": 12326,
+        "2": 14578,
+        "3": 13295,
+        "4": 8757,
+        "5": 2067,
+        "6": 91
+      },
+      "seen_by_domain": {
+        "0": 1347,
+        "1": 173,
+        "2": 1265,
+        "3": 15800,
+        "4": 15715,
+        "5": 3128,
+        "6": 3512,
+        "7": 16889,
+        "8": 4194,
+        "9": 3513
+      },
+      "stage": "final",
+      "steps": 2048,
+      "unique_chunks_seen": 44494,
+      "wall_seconds": 26.460601700935513
+    }
+  },
+  "status": "complete",
+  "total_stage_wall_seconds": 26.460601700935513,
+  "total_training_flops_proxy": 266227842809856
+}

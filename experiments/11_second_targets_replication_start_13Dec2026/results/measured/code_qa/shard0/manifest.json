@@ -1,0 +1,504 @@
+{
+  "cells": [
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-14T02:56:32.274531+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/token_proportional_seed42/metrics.json",
+      "recoveries": 0,
+      "seed": 42,
+      "started_at": "2026-12-14T02:56:00.804955+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-14T02:57:01.514226+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/within_domain_conditional_seed42/metrics.json",
+      "recoveries": 0,
+      "seed": 42,
+      "started_at": "2026-12-14T02:56:32.275787+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_tfidf_tilt4x",
+      "completed_at": "2026-12-14T02:57:33.066612+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/within_tfidf_tilt4x_seed42/metrics.json",
+      "recoveries": 0,
+      "seed": 42,
+      "started_at": "2026-12-14T02:57:01.515646+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T02:58:37.256037+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_seed42/metrics.json",
+      "recoveries": 0,
+      "seed": 42,
+      "started_at": "2026-12-14T02:57:33.068377+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T02:59:03.837895+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tilt4x_seed42/metrics.json",
+      "recoveries": 0,
+      "seed": 42,
+      "started_at": "2026-12-14T02:58:37.257268+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x_shuffled",
+      "completed_at": "2026-12-14T02:59:30.287886+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tilt4x_shuffled_seed42/metrics.json",
+      "recoveries": 0,
+      "seed": 42,
+      "started_at": "2026-12-14T02:59:03.840092+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T02:59:57.837508+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tfidf_tilt4x_seed42/metrics.json",
+      "recoveries": 0,
+      "seed": 42,
+      "started_at": "2026-12-14T02:59:30.290043+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-14T03:00:24.961889+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/domain_matched_zipmix_seed42/metrics.json",
+      "recoveries": 0,
+      "seed": 42,
+      "started_at": "2026-12-14T02:59:57.838884+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-14T03:00:51.969074+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/zipmix_domain_bin_seed42/metrics.json",
+      "recoveries": 0,
+      "seed": 42,
+      "started_at": "2026-12-14T03:00:24.963186+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-14T03:01:18.669064+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/token_proportional_seed43/metrics.json",
+      "recoveries": 0,
+      "seed": 43,
+      "started_at": "2026-12-14T03:00:51.970186+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-14T03:01:46.246809+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/within_domain_conditional_seed43/metrics.json",
+      "recoveries": 0,
+      "seed": 43,
+      "started_at": "2026-12-14T03:01:18.670428+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:02:13.655546+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/within_tfidf_tilt4x_seed43/metrics.json",
+      "recoveries": 0,
+      "seed": 43,
+      "started_at": "2026-12-14T03:01:46.249277+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T03:03:17.555509+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_seed43/metrics.json",
+      "recoveries": 0,
+      "seed": 43,
+      "started_at": "2026-12-14T03:02:13.657879+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T03:03:44.599186+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tilt4x_seed43/metrics.json",
+      "recoveries": 0,
+      "seed": 43,
+      "started_at": "2026-12-14T03:03:17.557054+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x_shuffled",
+      "completed_at": "2026-12-14T03:04:11.546332+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tilt4x_shuffled_seed43/metrics.json",
+      "recoveries": 0,
+      "seed": 43,
+      "started_at": "2026-12-14T03:03:44.601627+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:04:38.220339+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tfidf_tilt4x_seed43/metrics.json",
+      "recoveries": 0,
+      "seed": 43,
+      "started_at": "2026-12-14T03:04:11.549283+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-14T03:05:04.601280+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/domain_matched_zipmix_seed43/metrics.json",
+      "recoveries": 0,
+      "seed": 43,
+      "started_at": "2026-12-14T03:04:38.222237+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-14T03:05:31.390520+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/zipmix_domain_bin_seed43/metrics.json",
+      "recoveries": 0,
+      "seed": 43,
+      "started_at": "2026-12-14T03:05:04.603424+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-14T03:05:58.471643+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/token_proportional_seed44/metrics.json",
+      "recoveries": 0,
+      "seed": 44,
+      "started_at": "2026-12-14T03:05:31.392579+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-14T03:06:25.330766+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/within_domain_conditional_seed44/metrics.json",
+      "recoveries": 0,
+      "seed": 44,
+      "started_at": "2026-12-14T03:05:58.473984+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:06:52.149471+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/within_tfidf_tilt4x_seed44/metrics.json",
+      "recoveries": 0,
+      "seed": 44,
+      "started_at": "2026-12-14T03:06:25.333094+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T03:07:57.357431+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_seed44/metrics.json",
+      "recoveries": 0,
+      "seed": 44,
+      "started_at": "2026-12-14T03:06:52.179691+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T03:08:23.829817+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tilt4x_seed44/metrics.json",
+      "recoveries": 0,
+      "seed": 44,
+      "started_at": "2026-12-14T03:07:57.359123+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x_shuffled",
+      "completed_at": "2026-12-14T03:08:50.295779+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tilt4x_shuffled_seed44/metrics.json",
+      "recoveries": 0,
+      "seed": 44,
+      "started_at": "2026-12-14T03:08:23.831204+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:09:18.404633+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tfidf_tilt4x_seed44/metrics.json",
+      "recoveries": 0,
+      "seed": 44,
+      "started_at": "2026-12-14T03:08:50.297459+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-14T03:09:46.970973+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/domain_matched_zipmix_seed44/metrics.json",
+      "recoveries": 0,
+      "seed": 44,
+      "started_at": "2026-12-14T03:09:18.406600+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-14T03:10:13.764190+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/zipmix_domain_bin_seed44/metrics.json",
+      "recoveries": 0,
+      "seed": 44,
+      "started_at": "2026-12-14T03:09:46.973067+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-14T03:10:41.752368+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/token_proportional_seed45/metrics.json",
+      "recoveries": 0,
+      "seed": 45,
+      "started_at": "2026-12-14T03:10:13.774037+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-14T03:11:09.750926+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/within_domain_conditional_seed45/metrics.json",
+      "recoveries": 0,
+      "seed": 45,
+      "started_at": "2026-12-14T03:10:41.754850+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:11:37.565619+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/within_tfidf_tilt4x_seed45/metrics.json",
+      "recoveries": 0,
+      "seed": 45,
+      "started_at": "2026-12-14T03:11:09.753471+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T03:12:41.645663+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_seed45/metrics.json",
+      "recoveries": 0,
+      "seed": 45,
+      "started_at": "2026-12-14T03:11:37.567526+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T03:13:08.451124+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tilt4x_seed45/metrics.json",
+      "recoveries": 0,
+      "seed": 45,
+      "started_at": "2026-12-14T03:12:41.647538+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x_shuffled",
+      "completed_at": "2026-12-14T03:13:35.423390+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tilt4x_shuffled_seed45/metrics.json",
+      "recoveries": 0,
+      "seed": 45,
+      "started_at": "2026-12-14T03:13:08.453681+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:14:01.879041+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tfidf_tilt4x_seed45/metrics.json",
+      "recoveries": 0,
+      "seed": 45,
+      "started_at": "2026-12-14T03:13:35.425219+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-14T03:14:28.227188+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/domain_matched_zipmix_seed45/metrics.json",
+      "recoveries": 0,
+      "seed": 45,
+      "started_at": "2026-12-14T03:14:01.881498+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-14T03:14:54.989139+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/zipmix_domain_bin_seed45/metrics.json",
+      "recoveries": 0,
+      "seed": 45,
+      "started_at": "2026-12-14T03:14:28.228971+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-14T03:15:21.932088+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/token_proportional_seed46/metrics.json",
+      "recoveries": 0,
+      "seed": 46,
+      "started_at": "2026-12-14T03:14:54.990819+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-14T03:15:48.323963+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/within_domain_conditional_seed46/metrics.json",
+      "recoveries": 0,
+      "seed": 46,
+      "started_at": "2026-12-14T03:15:21.934020+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:16:15.055125+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/within_tfidf_tilt4x_seed46/metrics.json",
+      "recoveries": 0,
+      "seed": 46,
+      "started_at": "2026-12-14T03:15:48.325716+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T03:17:20.024228+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_seed46/metrics.json",
+      "recoveries": 0,
+      "seed": 46,
+      "started_at": "2026-12-14T03:16:15.091364+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T03:17:46.588910+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tilt4x_seed46/metrics.json",
+      "recoveries": 0,
+      "seed": 46,
+      "started_at": "2026-12-14T03:17:20.026325+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x_shuffled",
+      "completed_at": "2026-12-14T03:18:13.197469+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tilt4x_shuffled_seed46/metrics.json",
+      "recoveries": 0,
+      "seed": 46,
+      "started_at": "2026-12-14T03:17:46.590717+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:18:39.868865+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tfidf_tilt4x_seed46/metrics.json",
+      "recoveries": 0,
+      "seed": 46,
+      "started_at": "2026-12-14T03:18:13.199924+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-14T03:19:07.026161+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/domain_matched_zipmix_seed46/metrics.json",
+      "recoveries": 0,
+      "seed": 46,
+      "started_at": "2026-12-14T03:18:39.870756+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-14T03:19:33.906409+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/zipmix_domain_bin_seed46/metrics.json",
+      "recoveries": 0,
+      "seed": 46,
+      "started_at": "2026-12-14T03:19:07.028099+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-14T03:20:01.011042+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/token_proportional_seed47/metrics.json",
+      "recoveries": 0,
+      "seed": 47,
+      "started_at": "2026-12-14T03:19:33.908089+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-14T03:20:27.920639+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/within_domain_conditional_seed47/metrics.json",
+      "recoveries": 0,
+      "seed": 47,
+      "started_at": "2026-12-14T03:20:01.012980+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:20:55.419054+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/within_tfidf_tilt4x_seed47/metrics.json",
+      "recoveries": 0,
+      "seed": 47,
+      "started_at": "2026-12-14T03:20:27.923150+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T03:22:02.789166+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_seed47/metrics.json",
+      "recoveries": 0,
+      "seed": 47,
+      "started_at": "2026-12-14T03:20:55.421082+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T03:22:30.954593+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tilt4x_seed47/metrics.json",
+      "recoveries": 0,
+      "seed": 47,
+      "started_at": "2026-12-14T03:22:02.790924+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x_shuffled",
+      "completed_at": "2026-12-14T03:22:57.680435+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tilt4x_shuffled_seed47/metrics.json",
+      "recoveries": 0,
+      "seed": 47,
+      "started_at": "2026-12-14T03:22:30.956650+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:23:24.610726+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/doge_tfidf_tilt4x_seed47/metrics.json",
+      "recoveries": 0,
+      "seed": 47,
+      "started_at": "2026-12-14T03:22:57.683158+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-14T03:23:51.624252+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/domain_matched_zipmix_seed47/metrics.json",
+      "recoveries": 0,
+      "seed": 47,
+      "started_at": "2026-12-14T03:23:24.617020+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-14T03:24:18.756595+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/code_qa/shard0/zipmix_domain_bin_seed47/metrics.json",
+      "recoveries": 0,
+      "seed": 47,
+      "started_at": "2026-12-14T03:23:51.626111+00:00",
+      "status": "complete"
+    }
+  ],
+  "cells_with_recovery": 0,
+  "counts": {
+    "complete": 54,
+    "failed": 0,
+    "interrupted": 0,
+    "pending": 0,
+    "running": 0
+  },
+  "expected_cells": 54,
+  "fingerprint": "3396874b32d47f719fe527cf8bb8e908bbb111a52e58476b1db4beef10543bbb",
+  "full_clean_matrix": true,
+  "full_matrix_complete": true,
+  "run_id": "exp11-code_qa-shard0",
+  "updated_at": "2026-12-14T03:24:18.756632+00:00"
+}

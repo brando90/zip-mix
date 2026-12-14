@@ -1,0 +1,11 @@
+{
+  "forward_only_tokens": 0,
+  "gradient_probe_tokens": 1048576,
+  "last_train_nll": 5.94594669342041,
+  "optimizer_tokens": 1310720,
+  "stage": "proxy",
+  "step": 512,
+  "total_steps": 512,
+  "updated_at": "2026-12-14T03:12:20.132358+00:00",
+  "wall_seconds": 37.942400756292045
+}

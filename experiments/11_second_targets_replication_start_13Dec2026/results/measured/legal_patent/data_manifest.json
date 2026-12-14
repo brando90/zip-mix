@@ -1,0 +1,87 @@
+{
+  "target_domains": [
+    "FreeLaw",
+    "USPTO Backgrounds"
+  ],
+  "domains": {
+    "ArXiv": 0,
+    "DM Mathematics": 1,
+    "FreeLaw": 2,
+    "Github": 3,
+    "Pile-CC": 4,
+    "PubMed Abstracts": 5,
+    "PubMed Central": 6,
+    "StackExchange": 7,
+    "USPTO Backgrounds": 8,
+    "Wikipedia (en)": 9
+  },
+  "base_data_files": {
+    "dev.npz": "fa1c72ba24ffde01c3996699d2cb05d8059bdc58e661ee9f355ff6f3986bbd39",
+    "eval.npz": "5f335a2be09d0b7bfa6262f1c0cdac2ed7c80c7ab36b528bc96e449978103f96",
+    "eval_window2.npz": "4707158c3d7a465e25d372cc53f2ab8e25a5333092d57d5c0a313d6035ac57ee",
+    "split_manifest.json": "b7e46f4cec0eff981a483cffdcfb933ef50e5bbe5d008b2575af1371c2ea3dbe",
+    "tokenizer.json": "c2850028ba5cf1016fceed878da3ec55aa183f87714eaf6b56b314199158a5c9",
+    "train.npz": "df2e5044cc01e825c351c4432f44c89a27477e867f7c531923be776fd43e6ddd"
+  },
+  "source_sha256": "9c7f882d25684858ab3194b26e93d5916fa7840724434962aa4494e870e640e8",
+  "pubmed_rescore_check": {
+    "docs": 300,
+    "max_abs_diff_score": 0.0,
+    "max_abs_diff_mean_score": 0.0
+  },
+  "train_tokens_identical_to_base": true,
+  "n_target_dev_docs": 64,
+  "sizes": {
+    "dev.npz": {
+      "tokens": [
+        64,
+        129
+      ],
+      "domain": [
+        64
+      ]
+    },
+    "eval.npz": {
+      "target_tokens": [
+        128,
+        129
+      ],
+      "target_domain": [
+        128
+      ],
+      "broad_tokens": [
+        512,
+        129
+      ],
+      "broad_domain": [
+        512
+      ]
+    },
+    "eval_window2.npz": {
+      "target_tokens": [
+        125,
+        129
+      ],
+      "target_domain": [
+        125
+      ],
+      "broad_tokens": [
+        505,
+        129
+      ],
+      "broad_domain": [
+        505
+      ]
+    }
+  },
+  "score_definition": "expt_v1 prepare.alignment: max / mean of 1-NCD, gzip level 6, 1,024-byte prefixes, vs the new target's dev docs",
+  "seconds": 13.038732051849365,
+  "files": {
+    "dev.npz": "5373b9e88115c85312eb2cb65c10a94deca630e7b3e48f7519526ffb2085069f",
+    "eval.npz": "dfc7b29122dc0a2475c0a6f565bbe0b17e556409c572a1dd16ac4bc2bc055673",
+    "eval_window2.npz": "d67152d769986d7e047f6fec950dfd507ef2996354a9365d9e012b3e78373a0f",
+    "split_manifest.json": "b7e46f4cec0eff981a483cffdcfb933ef50e5bbe5d008b2575af1371c2ea3dbe",
+    "tokenizer.json": "c2850028ba5cf1016fceed878da3ec55aa183f87714eaf6b56b314199158a5c9",
+    "train.npz": "31beda6a7574972314a0ee88e99d3387022cbdd3d1b836a529f81ea34aa323bd"
+  }
+}

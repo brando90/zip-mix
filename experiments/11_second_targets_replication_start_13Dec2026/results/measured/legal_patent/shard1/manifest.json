@@ -1,0 +1,504 @@
+{
+  "cells": [
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-14T02:56:32.274596+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/token_proportional_seed48/metrics.json",
+      "recoveries": 0,
+      "seed": 48,
+      "started_at": "2026-12-14T02:56:00.798926+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-14T02:57:01.526093+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/within_domain_conditional_seed48/metrics.json",
+      "recoveries": 0,
+      "seed": 48,
+      "started_at": "2026-12-14T02:56:32.275880+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_tfidf_tilt4x",
+      "completed_at": "2026-12-14T02:57:31.279359+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/within_tfidf_tilt4x_seed48/metrics.json",
+      "recoveries": 0,
+      "seed": 48,
+      "started_at": "2026-12-14T02:57:01.527491+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T02:58:36.044755+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_seed48/metrics.json",
+      "recoveries": 0,
+      "seed": 48,
+      "started_at": "2026-12-14T02:57:31.280828+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T02:59:02.695029+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tilt4x_seed48/metrics.json",
+      "recoveries": 0,
+      "seed": 48,
+      "started_at": "2026-12-14T02:58:36.046185+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x_shuffled",
+      "completed_at": "2026-12-14T02:59:29.355483+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tilt4x_shuffled_seed48/metrics.json",
+      "recoveries": 0,
+      "seed": 48,
+      "started_at": "2026-12-14T02:59:02.696291+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T02:59:56.391004+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tfidf_tilt4x_seed48/metrics.json",
+      "recoveries": 0,
+      "seed": 48,
+      "started_at": "2026-12-14T02:59:29.357519+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-14T03:00:23.007388+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/domain_matched_zipmix_seed48/metrics.json",
+      "recoveries": 0,
+      "seed": 48,
+      "started_at": "2026-12-14T02:59:56.394071+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-14T03:00:49.280677+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/zipmix_domain_bin_seed48/metrics.json",
+      "recoveries": 0,
+      "seed": 48,
+      "started_at": "2026-12-14T03:00:23.008797+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-14T03:01:16.011790+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/token_proportional_seed49/metrics.json",
+      "recoveries": 0,
+      "seed": 49,
+      "started_at": "2026-12-14T03:00:49.282727+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-14T03:01:42.588042+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/within_domain_conditional_seed49/metrics.json",
+      "recoveries": 0,
+      "seed": 49,
+      "started_at": "2026-12-14T03:01:16.013071+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:02:09.660378+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/within_tfidf_tilt4x_seed49/metrics.json",
+      "recoveries": 0,
+      "seed": 49,
+      "started_at": "2026-12-14T03:01:42.589609+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T03:03:15.048603+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_seed49/metrics.json",
+      "recoveries": 0,
+      "seed": 49,
+      "started_at": "2026-12-14T03:02:09.662112+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T03:03:43.452729+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tilt4x_seed49/metrics.json",
+      "recoveries": 0,
+      "seed": 49,
+      "started_at": "2026-12-14T03:03:15.050693+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x_shuffled",
+      "completed_at": "2026-12-14T03:04:11.929790+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tilt4x_shuffled_seed49/metrics.json",
+      "recoveries": 0,
+      "seed": 49,
+      "started_at": "2026-12-14T03:03:43.454122+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:04:39.852971+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tfidf_tilt4x_seed49/metrics.json",
+      "recoveries": 0,
+      "seed": 49,
+      "started_at": "2026-12-14T03:04:11.931460+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-14T03:05:07.950122+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/domain_matched_zipmix_seed49/metrics.json",
+      "recoveries": 0,
+      "seed": 49,
+      "started_at": "2026-12-14T03:04:39.854370+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-14T03:05:36.104019+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/zipmix_domain_bin_seed49/metrics.json",
+      "recoveries": 0,
+      "seed": 49,
+      "started_at": "2026-12-14T03:05:07.954851+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-14T03:06:04.278898+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/token_proportional_seed50/metrics.json",
+      "recoveries": 0,
+      "seed": 50,
+      "started_at": "2026-12-14T03:05:36.105461+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-14T03:06:32.436657+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/within_domain_conditional_seed50/metrics.json",
+      "recoveries": 0,
+      "seed": 50,
+      "started_at": "2026-12-14T03:06:04.281297+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:07:00.305437+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/within_tfidf_tilt4x_seed50/metrics.json",
+      "recoveries": 0,
+      "seed": 50,
+      "started_at": "2026-12-14T03:06:32.438282+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T03:08:05.698775+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_seed50/metrics.json",
+      "recoveries": 0,
+      "seed": 50,
+      "started_at": "2026-12-14T03:07:00.306754+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T03:08:33.617198+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tilt4x_seed50/metrics.json",
+      "recoveries": 0,
+      "seed": 50,
+      "started_at": "2026-12-14T03:08:05.701033+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x_shuffled",
+      "completed_at": "2026-12-14T03:09:01.279278+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tilt4x_shuffled_seed50/metrics.json",
+      "recoveries": 0,
+      "seed": 50,
+      "started_at": "2026-12-14T03:08:33.619125+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:09:28.429010+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tfidf_tilt4x_seed50/metrics.json",
+      "recoveries": 0,
+      "seed": 50,
+      "started_at": "2026-12-14T03:09:01.282146+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-14T03:09:54.815275+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/domain_matched_zipmix_seed50/metrics.json",
+      "recoveries": 0,
+      "seed": 50,
+      "started_at": "2026-12-14T03:09:28.431184+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-14T03:10:21.436471+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/zipmix_domain_bin_seed50/metrics.json",
+      "recoveries": 0,
+      "seed": 50,
+      "started_at": "2026-12-14T03:09:54.816973+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-14T03:10:48.160065+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/token_proportional_seed51/metrics.json",
+      "recoveries": 0,
+      "seed": 51,
+      "started_at": "2026-12-14T03:10:21.438194+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-14T03:11:15.310276+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/within_domain_conditional_seed51/metrics.json",
+      "recoveries": 0,
+      "seed": 51,
+      "started_at": "2026-12-14T03:10:48.162014+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:11:41.864775+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/within_tfidf_tilt4x_seed51/metrics.json",
+      "recoveries": 0,
+      "seed": 51,
+      "started_at": "2026-12-14T03:11:15.312236+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T03:12:46.026753+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_seed51/metrics.json",
+      "recoveries": 0,
+      "seed": 51,
+      "started_at": "2026-12-14T03:11:41.867251+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T03:13:14.193079+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tilt4x_seed51/metrics.json",
+      "recoveries": 0,
+      "seed": 51,
+      "started_at": "2026-12-14T03:12:46.028519+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x_shuffled",
+      "completed_at": "2026-12-14T03:13:41.548005+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tilt4x_shuffled_seed51/metrics.json",
+      "recoveries": 0,
+      "seed": 51,
+      "started_at": "2026-12-14T03:13:14.194662+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:14:09.356174+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tfidf_tilt4x_seed51/metrics.json",
+      "recoveries": 0,
+      "seed": 51,
+      "started_at": "2026-12-14T03:13:41.549676+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-14T03:14:36.224502+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/domain_matched_zipmix_seed51/metrics.json",
+      "recoveries": 0,
+      "seed": 51,
+      "started_at": "2026-12-14T03:14:09.357764+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-14T03:15:03.472645+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/zipmix_domain_bin_seed51/metrics.json",
+      "recoveries": 0,
+      "seed": 51,
+      "started_at": "2026-12-14T03:14:36.226856+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-14T03:15:30.525144+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/token_proportional_seed52/metrics.json",
+      "recoveries": 0,
+      "seed": 52,
+      "started_at": "2026-12-14T03:15:03.474339+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-14T03:15:58.596924+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/within_domain_conditional_seed52/metrics.json",
+      "recoveries": 0,
+      "seed": 52,
+      "started_at": "2026-12-14T03:15:30.527783+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:16:25.952270+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/within_tfidf_tilt4x_seed52/metrics.json",
+      "recoveries": 0,
+      "seed": 52,
+      "started_at": "2026-12-14T03:15:58.598973+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T03:17:32.092348+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_seed52/metrics.json",
+      "recoveries": 0,
+      "seed": 52,
+      "started_at": "2026-12-14T03:16:25.954178+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T03:17:58.816894+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tilt4x_seed52/metrics.json",
+      "recoveries": 0,
+      "seed": 52,
+      "started_at": "2026-12-14T03:17:32.094774+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x_shuffled",
+      "completed_at": "2026-12-14T03:18:25.435363+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tilt4x_shuffled_seed52/metrics.json",
+      "recoveries": 0,
+      "seed": 52,
+      "started_at": "2026-12-14T03:17:58.819474+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:18:52.652865+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tfidf_tilt4x_seed52/metrics.json",
+      "recoveries": 0,
+      "seed": 52,
+      "started_at": "2026-12-14T03:18:25.437133+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-14T03:19:19.950274+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/domain_matched_zipmix_seed52/metrics.json",
+      "recoveries": 0,
+      "seed": 52,
+      "started_at": "2026-12-14T03:18:52.654978+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-14T03:19:47.779327+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/zipmix_domain_bin_seed52/metrics.json",
+      "recoveries": 0,
+      "seed": 52,
+      "started_at": "2026-12-14T03:19:19.952271+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "token_proportional",
+      "completed_at": "2026-12-14T03:20:15.677758+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/token_proportional_seed53/metrics.json",
+      "recoveries": 0,
+      "seed": 53,
+      "started_at": "2026-12-14T03:19:47.781000+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_domain_conditional",
+      "completed_at": "2026-12-14T03:20:43.905480+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/within_domain_conditional_seed53/metrics.json",
+      "recoveries": 0,
+      "seed": 53,
+      "started_at": "2026-12-14T03:20:15.679431+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "within_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:21:10.905416+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/within_tfidf_tilt4x_seed53/metrics.json",
+      "recoveries": 0,
+      "seed": 53,
+      "started_at": "2026-12-14T03:20:43.907962+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge",
+      "completed_at": "2026-12-14T03:22:17.103854+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_seed53/metrics.json",
+      "recoveries": 0,
+      "seed": 53,
+      "started_at": "2026-12-14T03:21:10.907061+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x",
+      "completed_at": "2026-12-14T03:22:44.541055+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tilt4x_seed53/metrics.json",
+      "recoveries": 0,
+      "seed": 53,
+      "started_at": "2026-12-14T03:22:17.105572+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tilt4x_shuffled",
+      "completed_at": "2026-12-14T03:23:11.336761+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tilt4x_shuffled_seed53/metrics.json",
+      "recoveries": 0,
+      "seed": 53,
+      "started_at": "2026-12-14T03:22:44.543143+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "doge_tfidf_tilt4x",
+      "completed_at": "2026-12-14T03:23:38.242799+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/doge_tfidf_tilt4x_seed53/metrics.json",
+      "recoveries": 0,
+      "seed": 53,
+      "started_at": "2026-12-14T03:23:11.339258+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "domain_matched_zipmix",
+      "completed_at": "2026-12-14T03:24:05.066223+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/domain_matched_zipmix_seed53/metrics.json",
+      "recoveries": 0,
+      "seed": 53,
+      "started_at": "2026-12-14T03:23:38.244691+00:00",
+      "status": "complete"
+    },
+    {
+      "arm": "zipmix_domain_bin",
+      "completed_at": "2026-12-14T03:24:32.114115+00:00",
+      "metrics_file": "experiments/11_second_targets_replication_start_13Dec2026/runs/legal_patent/shard1/zipmix_domain_bin_seed53/metrics.json",
+      "recoveries": 0,
+      "seed": 53,
+      "started_at": "2026-12-14T03:24:05.067782+00:00",
+      "status": "complete"
+    }
+  ],
+  "cells_with_recovery": 0,
+  "counts": {
+    "complete": 54,
+    "failed": 0,
+    "interrupted": 0,
+    "pending": 0,
+    "running": 0
+  },
+  "expected_cells": 54,
+  "fingerprint": "07d5dbf1b3feeb639eb1a1a9c0b45faf9f79bee0c6bde24c31f6d8c37b943fb6",
+  "full_clean_matrix": true,
+  "full_matrix_complete": true,
+  "run_id": "exp11-legal_patent-shard1",
+  "updated_at": "2026-12-14T03:24:32.114147+00:00"
+}
