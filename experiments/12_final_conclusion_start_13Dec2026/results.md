@@ -96,3 +96,9 @@ Reviewer consensus (Cursor and Gemini agree):
 - Eval block counts above were PubMed's; they are now given per target.
 - Nuance for (c): on legal the TF-IDF advantage is entirely the FreeLaw sub-domain (+0.089 per-domain G3), while Zip-Mix wins on USPTO (−0.041, 12/12). See Exp11 results.md errata item 6. The claim stays "compression is not special", not "lexical beats compression".
 - The +0.010 guard pass on legal/code is for Zip-Mix-on-DoGE; TF-IDF-on-DoGE on legal has broad upper +0.01085.
+
+## 12-14-2026 addendum 2: Exp13 (PubMed TF-IDF-on-DoGE fill-in, 32 fresh seeds, pre-registered in 13db32b)
+- Frozen call **N1_holds_pubmed_stacked** (robust under seed x block CIs): Zip-Mix-on-DoGE − TF-IDF-on-DoGE = **+0.01264** [+0.00964, +0.01551], 3/29 seeds (TF-IDF better). This replaces the population-mass tie (Exp09 P3, +0.00211) as the PubMed DoGE-stacked comparison. With the DoGE-stacked tilt, Zip-Mix does not beat TF-IDF in aggregate on any target (PubMed and legal TF-IDF better; code tie), subject to the granularity caveat (document-level Zip-Mix vs chunk-level TF-IDF; on legal, Zip-Mix wins USPTO).
+- Replication: DoGE + 4x Zip-Mix tilt − DoGE on PubMed target −0.01326 (31/32); broad +0.00978 [+0.00727, +0.01231] again over the guard. (b) stays failed on PubMed; no pooling.
+- Exploratory 2x tilt: target −0.0082, broad +0.0016 [−0.0011, +0.0043]: a dose trade-off, not a gate.
+- Verdict unchanged: **REFUTED as stated (compression-specific); PARTIAL generic within-domain alignment; Q2 REFUTED.** Cursor and Gemini both AGREE (experiments/13_.../qa_results/).
