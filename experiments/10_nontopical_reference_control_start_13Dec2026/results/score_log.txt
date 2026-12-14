@@ -1,0 +1,78 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[fineweb_edu seed=42] kept=1000 seen=1446
+[fineweb_edu seed=42] kept=2000 seen=2938
+[fineweb_edu seed=42] kept=3000 seen=4412
+[fineweb_edu seed=42] kept=4000 seen=5881
+[fineweb_edu seed=42] kept=5000 seen=7385
+fineweb_edu seed 42: scored 5000 in 22s
+[fineweb_edu seed=123] kept=1000 seen=1514
+[fineweb_edu seed=123] kept=2000 seen=2996
+[fineweb_edu seed=123] kept=3000 seen=4513
+[fineweb_edu seed=123] kept=4000 seen=6015
+[fineweb_edu seed=123] kept=5000 seen=7508
+fineweb_edu seed 123: scored 5000 in 21s
+[fineweb_edu seed=456] kept=1000 seen=1483
+[fineweb_edu seed=456] kept=2000 seen=2967
+[fineweb_edu seed=456] kept=3000 seen=4468
+[fineweb_edu seed=456] kept=4000 seen=5911
+[fineweb_edu seed=456] kept=5000 seen=7442
+fineweb_edu seed 456: scored 5000 in 21s
+[dclm seed=42] kept=1000 seen=1534
+[dclm seed=42] kept=2000 seen=3086
+[dclm seed=42] kept=3000 seen=4716
+[dclm seed=42] kept=4000 seen=6275
+[dclm seed=42] kept=5000 seen=7814
+dclm seed 42: scored 5000 in 23s
+[dclm seed=123] kept=1000 seen=1560
+[dclm seed=123] kept=2000 seen=3113
+[dclm seed=123] kept=3000 seen=4689
+[dclm seed=123] kept=4000 seen=6216
+[dclm seed=123] kept=5000 seen=7749
+dclm seed 123: scored 5000 in 22s
+[dclm seed=456] kept=1000 seen=1558
+[dclm seed=456] kept=2000 seen=3104
+[dclm seed=456] kept=3000 seen=4732
+[dclm seed=456] kept=4000 seen=6293
+[dclm seed=456] kept=5000 seen=7875
+dclm seed 456: scored 5000 in 21s
+[pile seed=42] kept=1000 seen=2393
+[pile seed=42] kept=2000 seen=4791
+[pile seed=42] kept=3000 seen=7107
+[pile seed=42] kept=4000 seen=9338
+[pile seed=42] kept=5000 seen=11654
+pile seed 42: scored 5000 in 14s
+[pile seed=123] kept=1000 seen=2397
+[pile seed=123] kept=2000 seen=4838
+[pile seed=123] kept=3000 seen=7103
+[pile seed=123] kept=4000 seen=9398
+[pile seed=123] kept=5000 seen=11679
+pile seed 123: scored 5000 in 14s
+[pile seed=456] kept=1000 seen=2369
+[pile seed=456] kept=2000 seen=4788
+[pile seed=456] kept=3000 seen=7120
+[pile seed=456] kept=4000 seen=9416
+[pile seed=456] kept=5000 seen=11740
+pile seed 456: scored 5000 in 14s
+{
+  "nt_fiction": {
+    "call": "topical_residual",
+    "suites_passing_excess_B_per_corpus": {
+      "fineweb_edu": 6,
+      "dclm": 6,
+      "pile": 6
+    },
+    "corpora_passing": 3,
+    "median_ratio_nontopical_gap_over_topical_gap": -0.21105730602209627
+  },
+  "nt_web": {
+    "call": "mixed",
+    "suites_passing_excess_B_per_corpus": {
+      "fineweb_edu": 3,
+      "dclm": 6,
+      "pile": 5
+    },
+    "corpora_passing": 2,
+    "median_ratio_nontopical_gap_over_topical_gap": 0.5170166414412221
+  },
+  "primary_call": "mixed"
+}

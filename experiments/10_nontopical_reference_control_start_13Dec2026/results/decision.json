@@ -1,0 +1,23 @@
+{
+  "nt_fiction": {
+    "call": "topical_residual",
+    "suites_passing_excess_B_per_corpus": {
+      "fineweb_edu": 6,
+      "dclm": 6,
+      "pile": 6
+    },
+    "corpora_passing": 3,
+    "median_ratio_nontopical_gap_over_topical_gap": -0.21105730602209627
+  },
+  "nt_web": {
+    "call": "mixed",
+    "suites_passing_excess_B_per_corpus": {
+      "fineweb_edu": 3,
+      "dclm": 6,
+      "pile": 5
+    },
+    "corpora_passing": 2,
+    "median_ratio_nontopical_gap_over_topical_gap": 0.5170166414412221
+  },
+  "primary_call": "mixed"
+}
