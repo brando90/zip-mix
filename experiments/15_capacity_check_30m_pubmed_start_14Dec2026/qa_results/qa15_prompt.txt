@@ -1,0 +1,9 @@
+I'm Brando. Tough, skeptical read-only RESULTS review of zip-mix Experiment 15 (do not edit files). Files here (from github.com/brando90/zip-mix main 010da94): PREREG.md (committed before any run, 16dd36e), analyze.py (frozen C1-C3 rule, committed f9a9611 before results were read), results.md, analysis.md, clustered_ci.md (seed x block two-way CIs), config.json, exp12_results.md (overall verdict).
+
+Context: all earlier results are at 5.29M params. Exp15 is a ~29.4M-param capacity check at fixed 8.39M tokens on PubMed, 12 fresh seeds. Paper claims: P (within-domain validation-alignment tilt helps target NLL, alone and on DoGE), N1 (compression not special; TF-IDF matches or beats Zip-Mix).
+
+Answer under 350 words, numbered:
+1. Is the frozen call claims_survive_capacity applied correctly from analyze.py/PREREG? Any overclaim, mislabel or numeric error in results.md (cite lines)? Spot-check 3 numbers.
+2. Is it honest to report C2 (doge_tilt4x - doge, -0.0088, 9/3, Holm sign p 0.146, two-way CI includes 0) as "holds"? How should the paper phrase it?
+3. What one or two sentences should the paper add about Exp15 (P at 30M, N1 at 30M, the TF-IDF-on-DoGE no-broad-cost observation)?
+4. Errata before this goes in the paper. One line: does the Exp12 verdict stand (AGREE/DISAGREE)?
