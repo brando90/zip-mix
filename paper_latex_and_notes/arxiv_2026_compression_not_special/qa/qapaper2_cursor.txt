@@ -1,0 +1,18 @@
+1. **Numbers:** Exp11/13/15/16 tables and abstract means/CIs/sign counts match the result files (rounding to 4 decimals). **875** arithmetic checks; **216+128+72+96** match files (Exp04/08/09 counts not in this folder). **71/72** = Exp09 16/16 + Exp13 31/32 + Exp11 24/24. No hard table↔file mismatch. Soft: abstract capacity band **−0.035..−0.046** rounds code **−0.03455**; Exp16 FreeLaw **+0.099/−0.029** is only in Exp12, not `exp16_results.md`.
+
+2. **Overclaims / attack lines:** Abstract “CR bins add nothing… (code… slightly worse)” understates Exp11’s seed CI excluding 0 on code. “Every seed” (token-proportional) and “71 of 72” (DoGE tilt) are correct for 5.29M only—don’t let readers fold in Exp15’s **9/12**. “Claims survive capacity” for PubMed stacked Zip is frozen-rule true but weak (Holm **p=0.146**, two-way includes 0)—body already hedges; abstract is fine. Granularity confound is disclosed.
+
+3. **Bib:** `fan2023doge` lists 41st ICML with `year={2023}` → **ICML 2024** (`year={2024}`). Other entries look OK.
+
+4. **Top 3 fixes:**
+   - Abstract CR: replace with *“CR-bin reweighting matches domain matching on PubMed and legal; on code it is slightly worse (seed CI excludes 0; two-way includes 0).”*
+   - Abstract capacity band: *“(−0.0346 to −0.046)”* (or keep table precision).
+   - Bib: `year = {2024}` for DoGE; confirm Exp16 FreeLaw/USPTO **+0.099/−0.029** from analysis.json before submit.
+
+5. **Ready for arXiv?** **no** (until DoGE year + the two abstract precision lines).
+
+[p 9/10] Patch DoGE `year={2024}` and the two abstract sentences above.  
+[p 8/10] Reconfirm Exp16 FreeLaw/USPTO splits from receipts.  
+[p 5/10] Optional: full three-family pre-arXiv QA chain (Rule 10) if you want another pass.
+
+**TLDR-end:** [zip-mix: pre-arXiv number audit] Tables/abstract match Exp11–16; only DoGE bib year and two abstract softenings block a clean submit.
