@@ -9,9 +9,15 @@ from prepare_nonrepeating import extract_13grams
 
 
 def test_gpt2_124m_param_count():
+    import torch
     m = GPT2CausalLM(vocab_size=50257, seq_len=512, d_model=768, n_layers=12, n_heads=12, d_ff=3072)
     n = count_params(m)
     assert 123_000_000 <= n <= 126_000_000, f"Unexpected 124M param count: {n}"
+    # Verify non-contiguous target slice forward+loss works cleanly
+    tiny = GPT2CausalLM(vocab_size=100, seq_len=16, d_model=32, n_layers=1, n_heads=2, d_ff=64)
+    x = torch.randint(0, 100, (2, 16))
+    _, loss = tiny(x[:, :-1], x[:, 1:])
+    assert torch.isfinite(loss)
 
 
 def test_efraimidis_spirakis_zero_repetition_and_weight_monotone():
