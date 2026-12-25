@@ -1,0 +1,61 @@
+# Experiment 18 Results: Mechanistic & Theoretical Decomposition of Compression Alignment (12-25-2026)
+
+**Status:** Complete (CPU-only deterministic analysis across all 3 frozen Pile targets: `pubmed`, `legal_patent`, `code_qa`; `n = 2,449` stratified chunks per target across all 10 domains and 7 compression-ratio bins B1–B7; all 64 development blocks per target; full-pool `n = 103,123` chunks for BPE TF-IDF, DSIR, and sub-domain concentration).
+
+**Pre-registration:** Committed before running in `7f9348c` ([PREREG.md](PREREG.md)). Unit tests (`4/4` passing): [test_exp18.py](test_exp18.py). Full machine-readable receipt: [results/mechanistic_analysis.json](results/mechanistic_analysis.json).
+
+## Frozen Verdicts
+
+| Hypothesis | Pre-registered Rule | Outcome | Key Evidence |
+|---|---|---|---|
+| **T1 (Denominator-Bias Identity)** | max error `< 1e-12` AND partial Spearman `(1-NCD, C(d) \| I_C) < -0.50` on all 3 targets | **VERIFIED** (`3/3`) | max error `1.11e-16` on all 3 targets; partial Spearman = `−0.6590` (PubMed), `−0.7408` (Legal), `−0.7472` (Code) |
+| **T2 (Huffman-only & Debiased Goldilocks)** | `Z_HUFFMAN_ONLY` positive B4–B5 − B6–B7 gap on `≥ 2/3` targets AND debiased `I_C/C(v)` reduces gap `≥ 50%` on `≥ 2/3` targets | **REFUTED** (`0/3`, `0/3`) | `Z_HUFFMAN_ONLY` gap is **negative** on all 3 targets (`−0.00204`, `−0.00561`, `−0.00329`), while full DEFLATE (`+0.00472`, `+0.00179`, `+0.00320`), `bz2`, and `lzma` are positive |
+| **P4 (Centroid Sub-domain Concentration)** | On Legal, top-decile FreeLaw/USPTO enrichment ratio strictly larger for `bpe_tfidf_centroid` than both `bpe_tfidf_max` and `chunk_gzip_max` | **VERIFIED** | Legal enrichment ratio: **`6.90×`** (`bpe_tfidf_centroid`, `81.8%` FreeLaw / `18.2%` USPTO) vs **`2.69×`** (`bpe_tfidf_max`) and **`2.30×`** (`chunk_gzip_max`) |
+
+## 1. Theorem 1 & DEFLATE Huffman vs. LZ77 Decomposition
+
+For every compressor $C$ with compressed byte size $C(\cdot)$ and compression mutual information $I_C(d; v) = C(d) + C(v) - C(d \mathbin{\|} v)$,
+$$1 - \mathrm{NCD}_C(d, v) = \frac{I_C(d; v)}{\max(C(d), C(v))}$$
+holds algebraically to machine precision (`1.11e-16` across `2,449 × 64 = 156,736` pairs per target; `470,208` pairs total).
+
+| Target | Mean $C(v)$ (bytes) | Frac $C(d) > \overline{C(v)}$ | Partial $\rho(1{-}\mathrm{NCD}, C(d) \mid I_C)$ | Median LZ77 frac of $I_C$ | Mean Huffman frac of $I_C$ | $\rho(\text{bz2}, \text{gzip})$ | $\rho(\text{lzma}, \text{gzip})$ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| PubMed | 293.4 | 0.300 | **−0.6590** | 0.2833 | 0.7167 | 0.8397 | 0.8427 |
+| Legal | 262.7 | 0.555 | **−0.7408** | 0.3528 | 0.6472 | 0.7412 | 0.7768 |
+| Code | 249.1 | 0.628 | **−0.7472** | 0.3139 | 0.6861 | 0.6939 | 0.7717 |
+
+**Mechanistic interpretation:**
+1. **Roughly two-thirds (`65%–72%`) of DEFLATE's compression savings `I_C(d; v)` comes from shared single-byte Huffman alphabet frequencies (`Z_HUFFMAN_ONLY`), not substring/n-gram matching (`28%–35%` LZ77).**
+2. **Controlling for shared information `I_C(d; v)`, candidate compressed length `C(d)` strongly depresses `1 - NCD`** (`partial ρ = −0.66 to −0.75`), proving that the `max(C(d), C(v))` denominator injects a large compressibility nuisance term.
+3. **Why T2 was refuted (and what it reveals):** On equal-token 128-token chunks, `Z_HUFFMAN_ONLY` yields a *negative* B4–B5 − B6–B7 gap (`−0.0020` to `−0.0056`), while full DEFLATE (`+0.0018` to `+0.0047`), `bz2` (`+0.0020` to `+0.0111`), and `lzma` (`+0.0018` to `+0.0027`) all yield small positive gaps. Thus the small B4–B5 > B6–B7 slope on equal-token chunks is driven by **dictionary/LZ77 substring reuse on prose-like text** rather than pure byte-frequency Huffman coding, and is shared across compressor families (`bz2`/`lzma` rank-correlate `0.69–0.84` with `gzip`).
+
+## 2. Granularity Confound & Within-Domain Scorer Rank Correlations
+
+Median within-domain Spearman $\rho$ with matched 128-token **`chunk_gzip_max`** (across all 10 Pile domains):
+
+| Target | `doc_gzip_max` (1,024-B prefix) | `chunk_gzip_mean` | `huf_only_max` | `mi_gzip_max` ($I_C$) | `debiased_max` ($I_C/C(v)$) | `char_tfidf_max` | `bpe_tfidf_centroid` | `bpe_tfidf_max` | `dsir_ngram` | `cx_deflate` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| PubMed | **0.3214** | 0.7819 | 0.3693 | 0.7788 | 0.8029 | 0.4771 | 0.2806 | 0.1645 | 0.1876 | +0.3867 |
+| Legal | **0.2322** | 0.6715 | 0.4055 | 0.5433 | 0.7279 | 0.3860 | 0.1978 | 0.2567 | 0.2162 | −0.0864 |
+| Code | **0.1387** | 0.7125 | 0.3358 | 0.2413 | 0.5231 | −0.0278 | 0.1667 | 0.2696 | 0.2607 | −0.4713 |
+
+**Critical diagnostic finding:** The 1,024-byte parent-document prefix score (`doc_gzip_max`) used in Experiments 09–16 has only **`0.14–0.32` within-domain rank correlation** with the exact 128-token chunk gzip score (`chunk_gzip_max`). This directly motivates Experiment 17's matched-granularity training factorial.
+
+## 3. Sub-Domain Concentration Mechanism (P4 Verified)
+
+Top-decile (`≥ 90th` percentile within target domains) sub-domain share and enrichment ratio (base shares: Legal = `39.5%` FreeLaw / `60.5%` USPTO; Code = `34.9%` Github / `65.1%` StackExchange; PubMed = `45.4%` Abstracts / `54.6%` Central):
+
+| Target | Scorer | Top-10% Share (Sub-domain 1 / Sub-domain 2) | Enrichment Ratio |
+|---|---|---|---:|
+| Legal (`FreeLaw / USPTO`) | `bpe_tfidf_centroid` | **81.8% / 18.2%** | **6.90×** |
+| Legal (`FreeLaw / USPTO`) | `bpe_tfidf_max` | 63.7% / 36.3% | 2.69× |
+| Legal (`FreeLaw / USPTO`) | `dsir_ngram` | 60.6% / 39.4% | 2.36× |
+| Legal (`FreeLaw / USPTO`) | `chunk_gzip_max` | 60.0% / 40.0% | 2.30× |
+| Legal (`FreeLaw / USPTO`) | `doc_gzip_max` | 52.6% / 47.4% | 1.70× |
+| Code (`Github / StackExchange`) | `bpe_tfidf_centroid` | 31.1% / 68.9% | 1.19× |
+| Code (`Github / StackExchange`) | `bpe_tfidf_max` | 68.5% / 31.5% | 4.04× |
+| Code (`Github / StackExchange`) | `chunk_gzip_max` | 60.0% / 40.0% | 2.79× |
+| PubMed (`Abstracts / Central`) | `bpe_tfidf_centroid` | 28.5% / 71.5% | 2.09× |
+| PubMed (`Abstracts / Central`) | `chunk_gzip_max` | 57.8% / 42.2% | 1.64× |
+
+This quantitatively explains the Exp 11/16 legal split: single-centroid TF-IDF concentrates `81.8%` of its top decile on FreeLaw (`6.90×` enrichment over USPTO), whereas switching the exact same TF-IDF features to `max` pooling cuts the imbalance by `2.6×` (to `2.69×`), matching `chunk_gzip_max` (`2.30×`).
