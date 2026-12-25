@@ -9,9 +9,9 @@ All 875 runs in Experiments 04–16 trained 5.29M- or 29.5M-parameter models for
 
 ## 2. Frozen Design
 - **Corpus:** Freshly streamed from `monology/pile-uncopyrighted` across the same 10 Pile domains (`PubMed Abstracts`, `PubMed Central`, `FreeLaw`, `USPTO Backgrounds`, `Github`, `StackExchange`, `ArXiv`, `Wikipedia (en)`, `Pile-CC`, `DM Mathematics`), tokenized with GPT-2 BPE (`vocab_size=50257`, `seq_len=512`).
-- **Pool & Decontamination:** `1,000,000` unique training chunks (`512M` tokens, capped at `100,000` chunks/domain), SHA-256 exact-deduped and 13-gram word-decontaminated against `64` target development blocks (`PubMed Abstracts + PubMed Central`), **`1,024` held-out target evaluation blocks**, and **`2,048` held-out broad evaluation blocks** (over the 8 non-target domains).
+- **Pool & Decontamination:** `600,000` unique training chunks (`307.2M` tokens, `60,000` chunks/domain, packing consecutive short documents within each domain separated by `<|endoftext|>` so short PubMed Abstracts are preserved without length bias), SHA-256 exact-deduped and 13-gram word-decontaminated against `64` target development blocks (`PubMed Abstracts + PubMed Central`), **`1,024` held-out target evaluation blocks**, and **`2,048` held-out broad evaluation blocks** (over the 8 non-target domains).
 - **Model:** 124.4M-parameter GPT-2 CausalLM (`d_model=768, n_layers=12, n_heads=12, d_ff=3072, vocab_size=50257, seq_len=512`, FlashAttention SDPA, `bf16`, AdamW `lr=6e-4`, cosine decay to `6e-5`, 5% warmup, weight decay `0.1`, grad clip `1.0`).
-- **Training Budget:** `250M` strictly unique tokens per run (`488,281` unique 512-token chunks; `7,629` steps × batch `64` × `512` tokens), sampled **without replacement** (`repetition_rate == 0.0`, asserted in code and logged in `mixture.json`).
+- **Training Budget:** `200M` strictly unique tokens per run (`390,625` unique 512-token chunks; `6,103` steps × batch `64` × `512` tokens), sampled **without replacement** (`repetition_rate == 0.0`, asserted in code and logged in `mixture.json`).
 - **DoGE Proxy:** Clean 30M-parameter proxy (`d_model=512, n_layers=6, n_heads=8, d_ff=2048`) trained for `1,000` steps per seed; its learned domain weights are shared by all DoGE-stacked arms of that seed.
 - **Arms (all matched 512-token chunk granularity):**
   1. `token_proportional` (uniform without replacement)

@@ -124,7 +124,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--seq-len", type=int, default=512)
-    ap.add_argument("--chunks-per-domain", type=int, default=100000)
+    ap.add_argument("--chunks-per-domain", type=int, default=60000)
     ap.add_argument("--dev-target-blocks", type=int, default=64)
     ap.add_argument("--eval-target-blocks", type=int, default=1024)
     ap.add_argument("--eval-broad-blocks", type=int, default=2048)
@@ -135,6 +135,7 @@ def main() -> None:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     tok = AutoTokenizer.from_pretrained("gpt2")
     vocab_size = tok.vocab_size
+    eos_id = tok.eos_token_id
     assert vocab_size == 50257
 
     # Quotas: collect dev + eval FIRST from distinct documents, then train (with 13-gram decontamination!)
@@ -154,6 +155,9 @@ def main() -> None:
     train_counts = defaultdict(int)
     train_chunks_list: list[np.ndarray] = []
     train_dom_list: list[int] = []
+    # Per-domain token packing buffers so short documents (e.g., PubMed Abstracts < 512 tokens) are packed cleanly
+    eval_buf: dict[str, list[int]] = defaultdict(list)
+    train_buf: dict[str, list[int]] = defaultdict(list)
     decontam_dropped = 0
     dedup_dropped = 0
 
@@ -180,7 +184,7 @@ def main() -> None:
             continue
 
         text = ex.get("text", "")
-        if len(text) < 400:
+        if len(text) < 200:
             continue
         h = hashlib.blake2b(text[:2048].encode("utf-8", errors="ignore"), digest_size=12).digest()
         if h in seen_doc_hashes:
@@ -189,63 +193,66 @@ def main() -> None:
         seen_doc_hashes.add(h)
 
         ids = tok.encode(text, add_special_tokens=False)
-        n_full = len(ids) // args.seq_len
-        if n_full == 0:
+        if not ids:
             continue
         dom_id = DOMAIN_TO_ID[dom]
 
-        # Phase 1: fill dev & eval from distinct documents (at most 2 blocks/doc for diversity)
+        # Phase 1: fill dev & eval (packing short docs within same domain when needed)
         if not eval_frozen:
-            if dom in TARGET_DOMAINS and dev_counts[dom] < dev_per_tgt:
-                blk = np.array(ids[: args.seq_len], dtype=np.uint16)
-                dev_chunks.append(blk)
-                dev_doms.append(dom_id)
-                dt = tok.decode(blk.tolist())
-                dev_texts.append(dt)
-                eval_dev_grams.update(extract_13grams(dt))
-                dev_counts[dom] += 1
+            need_dev = dom in TARGET_DOMAINS and dev_counts[dom] < dev_per_tgt
+            need_eval_t = dom in TARGET_DOMAINS and eval_counts[dom] < eval_per_tgt
+            need_eval_b = dom in broad_domains and eval_counts[dom] < eval_per_broad
+            if need_dev or need_eval_t or need_eval_b:
+                buf = eval_buf[dom]
+                buf.extend(ids[: args.seq_len * 2])
+                buf.append(eos_id)
+                emitted = 0
+                while len(buf) >= args.seq_len and emitted < 2:
+                    blk = np.array(buf[: args.seq_len], dtype=np.uint16)
+                    del buf[: args.seq_len]
+                    emitted += 1
+                    txt_blk = tok.decode(blk.tolist())
+                    eval_dev_grams.update(extract_13grams(txt_blk))
+                    if dom in TARGET_DOMAINS and dev_counts[dom] < dev_per_tgt:
+                        dev_chunks.append(blk)
+                        dev_doms.append(dom_id)
+                        dev_texts.append(txt_blk)
+                        dev_counts[dom] += 1
+                    elif dom in TARGET_DOMAINS and eval_counts[dom] < eval_per_tgt:
+                        eval_tgt_chunks.append(blk)
+                        eval_tgt_doms.append(dom_id)
+                        eval_tgt_texts.append(txt_blk)
+                        eval_counts[dom] += 1
+                    elif dom in broad_domains and eval_counts[dom] < eval_per_broad:
+                        eval_brd_chunks.append(blk)
+                        eval_brd_doms.append(dom_id)
+                        eval_brd_texts.append(txt_blk)
+                        eval_counts[dom] += 1
+                if eval_dev_done():
+                    eval_frozen = True
+                    eval_buf.clear()
+                    print(f"  [phase1] dev+eval frozen at doc {docs_seen} ({time.time()-t0:.1f}s), {len(eval_dev_grams)} 13-grams indexed", flush=True)
                 continue
-            if dom in TARGET_DOMAINS and eval_counts[dom] < eval_per_tgt:
-                take = min(2, n_full, eval_per_tgt - eval_counts[dom])
-                for k in range(take):
-                    blk = np.array(ids[k * args.seq_len : (k + 1) * args.seq_len], dtype=np.uint16)
-                    eval_tgt_chunks.append(blk)
-                    eval_tgt_doms.append(dom_id)
-                    et = tok.decode(blk.tolist())
-                    eval_tgt_texts.append(et)
-                    eval_dev_grams.update(extract_13grams(et))
-                    eval_counts[dom] += 1
-                continue
-            if dom in broad_domains and eval_counts[dom] < eval_per_broad:
-                take = min(2, n_full, eval_per_broad - eval_counts[dom])
-                for k in range(take):
-                    blk = np.array(ids[k * args.seq_len : (k + 1) * args.seq_len], dtype=np.uint16)
-                    eval_brd_chunks.append(blk)
-                    eval_brd_doms.append(dom_id)
-                    et = tok.decode(blk.tolist())
-                    eval_brd_texts.append(et)
-                    eval_dev_grams.update(extract_13grams(et))
-                    eval_counts[dom] += 1
-                continue
-            if eval_dev_done():
-                eval_frozen = True
-                print(f"  [phase1] dev+eval frozen at doc {docs_seen} ({time.time()-t0:.1f}s), {len(eval_dev_grams)} 13-grams indexed", flush=True)
 
-        # Phase 2: fill train pool (cap 8 chunks/doc so pool stays doc-diverse; 13-gram decontaminate)
+        # Phase 2: fill train pool (pack consecutive docs within domain, cap 8 chunks/doc, 13-gram decontaminate)
         if train_counts[dom] < args.chunks_per_domain:
             if eval_dev_grams and (extract_13grams(text[:16384]) & eval_dev_grams):
                 decontam_dropped += 1
                 continue
-            take = min(8, n_full, args.chunks_per_domain - train_counts[dom])
-            for k in range(take):
-                blk = np.array(ids[k * args.seq_len : (k + 1) * args.seq_len], dtype=np.uint16)
+            buf = train_buf[dom]
+            buf.extend(ids[: args.seq_len * 8])
+            buf.append(eos_id)
+            while len(buf) >= args.seq_len and train_counts[dom] < args.chunks_per_domain:
+                blk = np.array(buf[: args.seq_len], dtype=np.uint16)
+                del buf[: args.seq_len]
                 train_chunks_list.append(blk)
                 train_dom_list.append(dom_id)
                 train_counts[dom] += 1
 
         if docs_seen % 50000 == 0:
             tot = sum(train_counts.values())
-            print(f"  docs={docs_seen} train_chunks={tot} ({time.time()-t0:.1f}s) min_dom={min(train_counts[d] for d in DOMAINS)}", flush=True)
+            min_d = min(DOMAINS, key=lambda d: train_counts[d])
+            print(f"  docs={docs_seen} train_chunks={tot} ({time.time()-t0:.1f}s) min={min_d}:{train_counts[min_d]}", flush=True)
         if all_done():
             break
 
