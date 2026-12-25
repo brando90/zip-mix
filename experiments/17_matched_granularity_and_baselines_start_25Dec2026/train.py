@@ -235,13 +235,15 @@ def main():
                 continue
             try:
                 res = run_cell(arm, seed, cfg, train, dev, eval_path, cell_dir, fingerprint, scores_dict, eval_window2_path=eval_w2_arg)
+                ft = res["metrics"].get("fresh_target", res["metrics"]["target"])["nll"]
+                fb = res["metrics"].get("fresh_broad", res["metrics"]["broad"])["nll"]
                 record(key, {
                     "status": "complete", "arm": arm, "seed": seed,
-                    "target_nll": res["metrics"].get("eval_window2_target_nll", res["metrics"]["target_nll"]),
-                    "broad_nll": res["metrics"].get("eval_window2_broad_nll", res["metrics"]["broad_nll"]),
+                    "target_nll": ft,
+                    "broad_nll": fb,
                     "wall_seconds": res["invocation_wall_seconds"],
                 })
-                print(f"[Exp17] {key}: target={res['metrics'].get('eval_window2_target_nll'):.5f} broad={res['metrics'].get('eval_window2_broad_nll'):.5f} ({res['invocation_wall_seconds']:.1f}s)", flush=True)
+                print(f"[Exp17] {key}: target={ft:.5f} broad={fb:.5f} ({res['invocation_wall_seconds']:.1f}s)", flush=True)
             except Exception as exc:
                 err = {"status": "failed", "arm": arm, "seed": seed, "error": str(exc), "kind": failure_kind(exc), "traceback": traceback.format_exc()}
                 atomic_json(cell_dir / "error.json", err)

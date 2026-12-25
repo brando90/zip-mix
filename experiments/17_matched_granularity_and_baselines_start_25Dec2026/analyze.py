@@ -112,8 +112,8 @@ def analyze_run_dir(run_dir: Path, eval_w2_path: Path, manifest_path: Path, seed
         ok = all((run_dir / f"{arm}_seed{s}" / "metrics.json").exists() and json.loads((run_dir / f"{arm}_seed{s}" / "metrics.json").read_text()).get("status") == "complete" for s in seeds)
         if ok:
             completed_arms.append(arm)
-            t_mat = load_block_matrix(run_dir, arm, seeds, "eval_window2_target_nll")
-            b_mat = load_block_matrix(run_dir, arm, seeds, "eval_window2_broad_nll")
+            t_mat = load_block_matrix(run_dir, arm, seeds, "fresh_target_nll")
+            b_mat = load_block_matrix(run_dir, arm, seeds, "fresh_broad_nll")
             arm_means[arm] = {
                 "target_nll_mean": float(t_mat.mean()),
                 "broad_nll_mean": float(b_mat.mean()),
@@ -125,10 +125,10 @@ def analyze_run_dir(run_dir: Path, eval_w2_path: Path, manifest_path: Path, seed
     def eval_contrast(cid: str, arm_a: str, arm_b: str) -> dict | None:
         if arm_a not in completed_arms or arm_b not in completed_arms:
             return None
-        ta = load_block_matrix(run_dir, arm_a, seeds, "eval_window2_target_nll")
-        tb = load_block_matrix(run_dir, arm_b, seeds, "eval_window2_target_nll")
-        ba = load_block_matrix(run_dir, arm_a, seeds, "eval_window2_broad_nll")
-        bb = load_block_matrix(run_dir, arm_b, seeds, "eval_window2_broad_nll")
+        ta = load_block_matrix(run_dir, arm_a, seeds, "fresh_target_nll")
+        tb = load_block_matrix(run_dir, arm_b, seeds, "fresh_target_nll")
+        ba = load_block_matrix(run_dir, arm_a, seeds, "fresh_broad_nll")
+        bb = load_block_matrix(run_dir, arm_b, seeds, "fresh_broad_nll")
 
         Dt = ta - tb
         Db = ba - bb
