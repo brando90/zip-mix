@@ -205,9 +205,7 @@ def main():
                 "host": platform.node(), "torch": torch.__version__, **identity,
             })
 
-        train = load_training_data(args.data_dir / "train.npz")
-        with np.load(args.data_dir / "dev.npz", allow_pickle=False) as d:
-            dev = torch.tensor(d["tokens"], dtype=torch.long)
+        train, dev = load_training_data(args.data_dir, cfg)
         eval_path = args.data_dir / "eval.npz"
         eval_w2_arg = eval_w2 if eval_w2.exists() else None
 
