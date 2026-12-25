@@ -25,6 +25,21 @@ try:
 except Exception:
     zstd = None
 
+_LIBZSTD = None
+if zstd is None:
+    import ctypes
+    for _cand in ("/opt/homebrew/lib/libzstd.dylib", "/usr/local/lib/libzstd.dylib", "libzstd.so.1"):
+        try:
+            _lib = ctypes.CDLL(_cand)
+            _lib.ZSTD_compressBound.argtypes = [ctypes.c_size_t]
+            _lib.ZSTD_compressBound.restype = ctypes.c_size_t
+            _lib.ZSTD_compress.argtypes = [ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_int]
+            _lib.ZSTD_compress.restype = ctypes.c_size_t
+            _LIBZSTD = _lib
+            break
+        except Exception:
+            pass
+
 
 _DEV_BYTES: list[bytes] = []
 _DEV_GZIP_LEN: list[int] = []
@@ -37,15 +52,21 @@ def _deflate_len(data: bytes) -> int:
 
 
 def _zstd_len(data: bytes) -> int:
-    c = zstd.ZstdCompressor(level=3)
-    return len(c.compress(data))
+    if zstd is not None:
+        return len(zstd.ZstdCompressor(level=3).compress(data))
+    if _LIBZSTD is not None:
+        import ctypes
+        cap = _LIBZSTD.ZSTD_compressBound(len(data))
+        dst = ctypes.create_string_buffer(cap)
+        return int(_LIBZSTD.ZSTD_compress(dst, cap, data, len(data), 3))
+    raise RuntimeError("No zstd backend available")
 
 
 def _init_worker(dev_bytes: list[bytes], use_zstd: bool) -> None:
     global _DEV_BYTES, _DEV_GZIP_LEN, _DEV_ZSTD_LEN
     _DEV_BYTES = dev_bytes
     _DEV_GZIP_LEN = [_deflate_len(v) for v in dev_bytes]
-    if use_zstd and zstd is not None:
+    if use_zstd and (zstd is not None or _LIBZSTD is not None):
         _DEV_ZSTD_LEN = [_zstd_len(v) for v in dev_bytes]
     else:
         _DEV_ZSTD_LEN = []
@@ -58,7 +79,7 @@ def _score_batch_compression(batch_bytes: list[bytes]) -> tuple[np.ndarray, np.n
     mi_max = np.empty(n, dtype=np.float32)
     has_zstd = len(_DEV_ZSTD_LEN) > 0
     zstd_max = np.empty(n, dtype=np.float32) if has_zstd else np.full(n, np.nan, dtype=np.float32)
-    zcomp = zstd.ZstdCompressor(level=3) if has_zstd else None
+    zcomp = zstd.ZstdCompressor(level=3) if (has_zstd and zstd is not None) else None
 
     for i, xb in enumerate(batch_bytes):
         cx = _deflate_len(xb)
@@ -79,10 +100,10 @@ def _score_batch_compression(batch_bytes: list[bytes]) -> tuple[np.ndarray, np.n
         mi_max[i] = best_mi
 
         if has_zstd:
-            cxz = len(zcomp.compress(xb))
+            cxz = len(zcomp.compress(xb)) if zcomp is not None else _zstd_len(xb)
             best_z = -1e9
             for yb, cyz in zip(_DEV_BYTES, _DEV_ZSTD_LEN):
-                cxyz = len(zcomp.compress(xb + yb))
+                cxyz = len(zcomp.compress(xb + yb)) if zcomp is not None else _zstd_len(xb + yb)
                 simz = (cxz + cyz - cxyz) / max(cxz, cyz)
                 if simz > best_z:
                     best_z = simz
@@ -155,7 +176,7 @@ def compute_dense_scores(train_texts: list[str], dev_texts: list[str], model_nam
     from sentence_transformers import SentenceTransformer
     import torch
 
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+    device = "cuda" if torch.cuda.is_available() else ("mps" if torch.backends.mps.is_available() else "cpu")
     model = SentenceTransformer(model_name, device=device)
     dev_emb = model.encode(dev_texts, batch_size=batch_size, normalize_embeddings=True, show_progress_bar=False)
     centroid = dev_emb.mean(axis=0)
@@ -201,7 +222,7 @@ def main() -> None:
     dev_bytes = [t.encode("utf-8", errors="ignore") for t in dev_texts]
     train_bytes = [t.encode("utf-8", errors="ignore") for t in train_texts]
 
-    use_zstd = zstd is not None
+    use_zstd = (zstd is not None) or (_LIBZSTD is not None)
     batch_sz = 2000
     batches = [train_bytes[i : i + batch_sz] for i in range(0, n, batch_sz)]
     gmax_l, gmean_l, mimax_l, zmax_l = [], [], [], []
