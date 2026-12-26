@@ -16,12 +16,15 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 import hashlib
+import io
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 import time
+import urllib.request
 
-from datasets import load_dataset
 import numpy as np
 from transformers import AutoTokenizer
 
@@ -43,6 +46,66 @@ TARGETS = {
     "pubmed": ["PubMed Abstracts", "PubMed Central"],
     "legal_patent": ["FreeLaw", "USPTO Backgrounds"],
 }
+
+
+def stream_pile_shards(n_shards: int = 30):
+    """Stream monology/pile-uncopyrighted train/00..29.jsonl.zst directly via HTTPS + zstd."""
+    try:
+        import zstandard as zstd  # type: ignore
+    except Exception:
+        zstd = None
+
+    token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+    for idx in range(n_shards):
+        url = f"https://huggingface.co/datasets/monology/pile-uncopyrighted/resolve/main/train/{idx:02d}.jsonl.zst"
+        print(f"  [stream] opening shard {idx:02d}: {url}", flush=True)
+        if zstd is not None:
+            headers = {"User-Agent": "zip-mix-exp21"}
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+            req = urllib.request.Request(url, headers=headers)
+            resp = urllib.request.urlopen(req, timeout=60)
+            dctx = zstd.ZstdDecompressor()
+            reader = dctx.stream_reader(resp)
+            text_stream = io.TextIOWrapper(reader, encoding="utf-8", errors="ignore")
+            try:
+                for line in text_stream:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        yield json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+            finally:
+                try:
+                    text_stream.close()
+                except Exception:
+                    pass
+                try:
+                    resp.close()
+                except Exception:
+                    pass
+        else:
+            auth_flag = f"-H 'Authorization: Bearer {token}'" if token else ""
+            cmd = f"curl -fsSL {auth_flag} -A 'zip-mix-exp21' '{url}' | zstd -dc"
+            proc = subprocess.Popen(["bash", "-o", "pipefail", "-c", cmd], stdout=subprocess.PIPE, text=True, errors="ignore")
+            assert proc.stdout is not None
+            try:
+                for line in proc.stdout:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        yield json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+            finally:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except Exception:
+                    proc.kill()
 
 
 def extract_13grams(text: str) -> set[bytes]:
@@ -111,15 +174,11 @@ def main() -> None:
         return eval_frozen and all(train_counts[d] >= args.chunks_per_domain for d in DOMAINS)
 
     print(
-        f"[Exp21 pool] Streaming monology/pile-uncopyrighted "
+        f"[Exp21 pool] Streaming monology/pile-uncopyrighted via direct HTTPS+zstd "
         f"(target={args.chunks_per_domain}/dom = {total_train:,} chunks, seq={args.seq_len})...",
         flush=True,
     )
-    shard_urls = [
-        f"https://huggingface.co/datasets/monology/pile-uncopyrighted/resolve/main/train/{i:02d}.jsonl.zst"
-        for i in range(30)
-    ]
-    ds = load_dataset("json", data_files=shard_urls, split="train", streaming=True)
+    ds = stream_pile_shards(30)
 
     for ex in ds:
         docs_seen += 1
