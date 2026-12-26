@@ -1,0 +1,48 @@
+{
+  "dataset": "monology/pile-uncopyrighted",
+  "tokenizer": "gpt2",
+  "vocab_size": 50257,
+  "seq_len": 512,
+  "domains": {
+    "ArXiv": 0,
+    "DM Mathematics": 1,
+    "FreeLaw": 2,
+    "Github": 3,
+    "Pile-CC": 4,
+    "PubMed Abstracts": 5,
+    "PubMed Central": 6,
+    "StackExchange": 7,
+    "USPTO Backgrounds": 8,
+    "Wikipedia (en)": 9
+  },
+  "target_domains": [
+    "PubMed Abstracts",
+    "PubMed Central"
+  ],
+  "n_train_chunks": 600000,
+  "n_train_tokens": 307200000,
+  "n_dev_blocks": 64,
+  "n_eval_target_blocks": 1024,
+  "n_eval_broad_blocks": 2048,
+  "docs_seen": 816939,
+  "dedup_dropped": 830,
+  "decontam_13gram_dropped": 13862,
+  "train_counts_by_domain": {
+    "ArXiv": 60000,
+    "DM Mathematics": 60000,
+    "FreeLaw": 60000,
+    "Github": 60000,
+    "Pile-CC": 60000,
+    "PubMed Abstracts": 60000,
+    "PubMed Central": 60000,
+    "StackExchange": 60000,
+    "USPTO Backgrounds": 60000,
+    "Wikipedia (en)": 60000
+  },
+  "spearman_scores": {
+    "gzip_vs_tfidf": 0.768,
+    "gzip_vs_dsir": 0.8332,
+    "tfidf_vs_dsir": 0.7842
+  },
+  "elapsed_sec": 1890.39
+}

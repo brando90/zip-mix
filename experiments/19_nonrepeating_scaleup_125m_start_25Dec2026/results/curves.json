@@ -1,0 +1,647 @@
+{
+  "doge_chunk_dsir_tilt4x_seed200": {
+    "arm": "doge_chunk_dsir_tilt4x",
+    "seed": 200,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 3.9261630014516413,
+        "broad_nll": 3.738621213575243,
+        "elapsed_sec": 392.7
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.4458721741102636,
+        "broad_nll": 3.3066327747073956,
+        "elapsed_sec": 784.4
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.233945239568129,
+        "broad_nll": 3.1142934169620275,
+        "elapsed_sec": 1177.1
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.142947837128304,
+        "broad_nll": 3.0310222531988984,
+        "elapsed_sec": 1569.7
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.142354228766635,
+        "broad_nll": 3.0301882673520595,
+        "elapsed_sec": 1575.4
+      }
+    ],
+    "wall_seconds": 1580.32,
+    "n_params": 123963648
+  },
+  "doge_chunk_dsir_tilt4x_seed201": {
+    "arm": "doge_chunk_dsir_tilt4x",
+    "seed": 201,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 3.95657006977126,
+        "broad_nll": 3.7688622982241213,
+        "elapsed_sec": 388.8
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.45543225761503,
+        "broad_nll": 3.31616783834761,
+        "elapsed_sec": 777.3
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.2427317093824968,
+        "broad_nll": 3.123177977555315,
+        "elapsed_sec": 1165.3
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.150609950069338,
+        "broad_nll": 3.0406690194358816,
+        "elapsed_sec": 1553.7
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.1507021157303825,
+        "broad_nll": 3.0403904834383866,
+        "elapsed_sec": 1559.3
+      }
+    ],
+    "wall_seconds": 1564.25,
+    "n_params": 123963648
+  },
+  "doge_chunk_dsir_tilt4x_seed202": {
+    "arm": "doge_chunk_dsir_tilt4x",
+    "seed": 202,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 3.925909656798467,
+        "broad_nll": 3.744415776891401,
+        "elapsed_sec": 393.2
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.446915103821084,
+        "broad_nll": 3.30620756240387,
+        "elapsed_sec": 785.5
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.234797920798883,
+        "broad_nll": 3.116055032791337,
+        "elapsed_sec": 1177.6
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.142834769212641,
+        "broad_nll": 3.03308813876356,
+        "elapsed_sec": 1570.1
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.143123869667761,
+        "broad_nll": 3.033040937865735,
+        "elapsed_sec": 1575.8
+      }
+    ],
+    "wall_seconds": 1580.65,
+    "n_params": 123963648
+  },
+  "doge_chunk_gzip_tilt4x_seed200": {
+    "arm": "doge_chunk_gzip_tilt4x",
+    "seed": 200,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 3.9158397389110178,
+        "broad_nll": 3.7247109704767354,
+        "elapsed_sec": 392.9
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.440596327651292,
+        "broad_nll": 3.2991336749255424,
+        "elapsed_sec": 785.9
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.2289225546410307,
+        "broad_nll": 3.1092556555377087,
+        "elapsed_sec": 1178.2
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.13764767406974,
+        "broad_nll": 3.027452991096652,
+        "elapsed_sec": 1570.5
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.137781554600224,
+        "broad_nll": 3.0277673233504174,
+        "elapsed_sec": 1576.2
+      }
+    ],
+    "wall_seconds": 1581.17,
+    "n_params": 123963648
+  },
+  "doge_chunk_gzip_tilt4x_seed201": {
+    "arm": "doge_chunk_gzip_tilt4x",
+    "seed": 201,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 3.9350002601277083,
+        "broad_nll": 3.7406581505638314,
+        "elapsed_sec": 388.9
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.4469567129854113,
+        "broad_nll": 3.308524756168481,
+        "elapsed_sec": 776.9
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.2339930597227067,
+        "broad_nll": 3.1165304167661816,
+        "elapsed_sec": 1165.3
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.143119598389603,
+        "broad_nll": 3.033557386137545,
+        "elapsed_sec": 1553.8
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.143821111996658,
+        "broad_nll": 3.033925492229173,
+        "elapsed_sec": 1559.5
+      }
+    ],
+    "wall_seconds": 1564.38,
+    "n_params": 123963648
+  },
+  "doge_chunk_gzip_tilt4x_seed202": {
+    "arm": "doge_chunk_gzip_tilt4x",
+    "seed": 202,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 3.9214546678122133,
+        "broad_nll": 3.740063328688848,
+        "elapsed_sec": 393.3
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.437068094848655,
+        "broad_nll": 3.3061991461290745,
+        "elapsed_sec": 786.1
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.2256322825560346,
+        "broad_nll": 3.1128351684019435,
+        "elapsed_sec": 1179.2
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.135331521858461,
+        "broad_nll": 3.031580290335114,
+        "elapsed_sec": 1571.8
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.1344264729414135,
+        "broad_nll": 3.0313918745378032,
+        "elapsed_sec": 1577.5
+      }
+    ],
+    "wall_seconds": 1582.4,
+    "n_params": 123963648
+  },
+  "doge_chunk_tfidf_tilt4x_seed200": {
+    "arm": "doge_chunk_tfidf_tilt4x",
+    "seed": 200,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 3.927585547673516,
+        "broad_nll": 3.7322985551145393,
+        "elapsed_sec": 392.9
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.4461786062456667,
+        "broad_nll": 3.3000542329100426,
+        "elapsed_sec": 785.5
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.2344915739959106,
+        "broad_nll": 3.109400563102099,
+        "elapsed_sec": 1178.5
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.1414378761546686,
+        "broad_nll": 3.0247641082387418,
+        "elapsed_sec": 1571.6
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.14129047782626,
+        "broad_nll": 3.024410893616732,
+        "elapsed_sec": 1577.3
+      }
+    ],
+    "wall_seconds": 1582.19,
+    "n_params": 123963648
+  },
+  "doge_chunk_tfidf_tilt4x_seed201": {
+    "arm": "doge_chunk_tfidf_tilt4x",
+    "seed": 201,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 3.9393815712537616,
+        "broad_nll": 3.7525581512163626,
+        "elapsed_sec": 388.9
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.453723841230385,
+        "broad_nll": 3.308091532147955,
+        "elapsed_sec": 777.3
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.2384530439740047,
+        "broad_nll": 3.113973835410434,
+        "elapsed_sec": 1165.7
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.148320560576394,
+        "broad_nll": 3.0329510755691445,
+        "elapsed_sec": 1553.8
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.1481329415692016,
+        "broad_nll": 3.033088333220803,
+        "elapsed_sec": 1559.4
+      }
+    ],
+    "wall_seconds": 1564.33,
+    "n_params": 123963648
+  },
+  "doge_chunk_tfidf_tilt4x_seed202": {
+    "arm": "doge_chunk_tfidf_tilt4x",
+    "seed": 202,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 3.9059021869907156,
+        "broad_nll": 3.7091088810557267,
+        "elapsed_sec": 393.2
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.4407291918760166,
+        "broad_nll": 3.3019850895070704,
+        "elapsed_sec": 785.8
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.231736131128855,
+        "broad_nll": 3.1102388419094495,
+        "elapsed_sec": 1177.9
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.142097859410569,
+        "broad_nll": 3.028317063130089,
+        "elapsed_sec": 1570.1
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.142309307353571,
+        "broad_nll": 3.0284174101543613,
+        "elapsed_sec": 1575.7
+      }
+    ],
+    "wall_seconds": 1580.65,
+    "n_params": 123963648
+  },
+  "doge_seed200": {
+    "arm": "doge",
+    "seed": 200,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 3.959168203175068,
+        "broad_nll": 3.7556718629493844,
+        "elapsed_sec": 392.8
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.4557259622961283,
+        "broad_nll": 3.308891623702948,
+        "elapsed_sec": 785.6
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.2359139745822176,
+        "broad_nll": 3.1134755427992786,
+        "elapsed_sec": 1178.0
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.1458908242639154,
+        "broad_nll": 3.0332293078754446,
+        "elapsed_sec": 1569.9
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.145204388885759,
+        "broad_nll": 3.033124186535133,
+        "elapsed_sec": 1575.6
+      }
+    ],
+    "wall_seconds": 1580.46,
+    "n_params": 123963648
+  },
+  "doge_seed201": {
+    "arm": "doge",
+    "seed": 201,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 3.9582572542130947,
+        "broad_nll": 3.7762898416403914,
+        "elapsed_sec": 388.7
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.4573076317319646,
+        "broad_nll": 3.317628640375915,
+        "elapsed_sec": 776.4
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.2437660426367074,
+        "broad_nll": 3.1196745469933376,
+        "elapsed_sec": 1165.0
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.1499291413929313,
+        "broad_nll": 3.036740133931744,
+        "elapsed_sec": 1553.5
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.1496979193761945,
+        "broad_nll": 3.03665015619481,
+        "elapsed_sec": 1559.1
+      }
+    ],
+    "wall_seconds": 1564.01,
+    "n_params": 123963648
+  },
+  "doge_seed202": {
+    "arm": "doge",
+    "seed": 202,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 3.949355442309752,
+        "broad_nll": 3.755834264360601,
+        "elapsed_sec": 393.1
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.4572898980695754,
+        "broad_nll": 3.31048292608466,
+        "elapsed_sec": 785.9
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.2390179528156295,
+        "broad_nll": 3.119283039311995,
+        "elapsed_sec": 1179.5
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.148468753322959,
+        "broad_nll": 3.0366035381885013,
+        "elapsed_sec": 1572.3
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.1486207413254306,
+        "broad_nll": 3.0368268391903257,
+        "elapsed_sec": 1578.0
+      }
+    ],
+    "wall_seconds": 1582.87,
+    "n_params": 123963648
+  },
+  "token_proportional_seed200": {
+    "arm": "token_proportional",
+    "seed": 200,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 4.062090759282,
+        "broad_nll": 3.773230944570969,
+        "elapsed_sec": 420.7
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.524927026592195,
+        "broad_nll": 3.3063445030129515,
+        "elapsed_sec": 813.2
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.3052723774453625,
+        "broad_nll": 3.1103784679289674,
+        "elapsed_sec": 1205.6
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.2134949238970876,
+        "broad_nll": 3.028992159284826,
+        "elapsed_sec": 1598.0
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.212522877380252,
+        "broad_nll": 3.0285369265038753,
+        "elapsed_sec": 1603.6
+      }
+    ],
+    "wall_seconds": 1608.54,
+    "n_params": 123963648
+  },
+  "token_proportional_seed201": {
+    "arm": "token_proportional",
+    "seed": 201,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 4.0588260212680325,
+        "broad_nll": 3.770835821487708,
+        "elapsed_sec": 414.9
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.528055715607479,
+        "broad_nll": 3.3066402996337274,
+        "elapsed_sec": 802.9
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.306424071546644,
+        "broad_nll": 3.1142855885555036,
+        "elapsed_sec": 1191.3
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.2126226612599567,
+        "broad_nll": 3.0313390293740667,
+        "elapsed_sec": 1579.3
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.2129960792372003,
+        "broad_nll": 3.0311864798495662,
+        "elapsed_sec": 1584.9
+      }
+    ],
+    "wall_seconds": 1589.74,
+    "n_params": 123963648
+  },
+  "token_proportional_seed202": {
+    "arm": "token_proportional",
+    "seed": 202,
+    "curve": [
+      {
+        "step": 1525,
+        "tokens": 49971200,
+        "target_nll": 4.038622553111054,
+        "broad_nll": 3.7586700718966313,
+        "elapsed_sec": 401.3
+      },
+      {
+        "step": 3050,
+        "tokens": 99942400,
+        "target_nll": 3.527573019033298,
+        "broad_nll": 3.3047499538224656,
+        "elapsed_sec": 794.7
+      },
+      {
+        "step": 4575,
+        "tokens": 149913600,
+        "target_nll": 3.30773945490364,
+        "broad_nll": 3.1136426047451096,
+        "elapsed_sec": 1187.2
+      },
+      {
+        "step": 6100,
+        "tokens": 199884800,
+        "target_nll": 3.2144447955070063,
+        "broad_nll": 3.0311867757554865,
+        "elapsed_sec": 1579.3
+      },
+      {
+        "step": 6103,
+        "tokens": 199983104,
+        "target_nll": 3.2138187083182856,
+        "broad_nll": 3.0310192386823473,
+        "elapsed_sec": 1585.0
+      }
+    ],
+    "wall_seconds": 1589.95,
+    "n_params": 123963648
+  }
+}

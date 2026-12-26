@@ -1,0 +1,519 @@
+{
+  "seeds": [
+    300,
+    301,
+    302
+  ],
+  "base_unmodified": {
+    "status": "complete",
+    "arm": "base_unmodified",
+    "model_id": "Qwen/Qwen2.5-0.5B",
+    "target_nll_mean": 2.3362664791638963,
+    "broad_nll_mean": 2.3195049320929684,
+    "downstream": {
+      "pubmedqa": 58.7,
+      "medmcqa": 28.9,
+      "mmlu_biomedical": 32.2314,
+      "arc_challenge": 31.9966,
+      "hellaswag": 43.7,
+      "biomedical_macro_pp": 39.9438,
+      "general_macro_pp": 37.8483
+    }
+  },
+  "completed_arms": [
+    "token_proportional",
+    "doge",
+    "doge_chunk_gzip_tilt4x",
+    "doge_chunk_tfidf_tilt4x",
+    "doge_chunk_dsir_tilt4x"
+  ],
+  "arm_summary": {
+    "token_proportional": {
+      "target_nll_mean": 2.274938616241949,
+      "broad_nll_mean": 2.2054093242719923,
+      "biomedical_macro_pp": 40.6946,
+      "general_macro_pp": 38.1154,
+      "per_benchmark_pp": {
+        "pubmedqa": 58.6,
+        "medmcqa": 29.9667,
+        "mmlu_biomedical": 33.517,
+        "arc_challenge": 31.7975,
+        "hellaswag": 44.4333
+      }
+    },
+    "doge": {
+      "target_nll_mean": 2.2699293239274994,
+      "broad_nll_mean": 2.209255874622613,
+      "biomedical_macro_pp": 40.7741,
+      "general_macro_pp": 38.0801,
+      "per_benchmark_pp": {
+        "pubmedqa": 58.6,
+        "medmcqa": 30.2667,
+        "mmlu_biomedical": 33.4558,
+        "arc_challenge": 31.6268,
+        "hellaswag": 44.5333
+      }
+    },
+    "doge_chunk_gzip_tilt4x": {
+      "target_nll_mean": 2.2695151304942556,
+      "broad_nll_mean": 2.2101752577727893,
+      "biomedical_macro_pp": 40.7716,
+      "general_macro_pp": 37.731,
+      "per_benchmark_pp": {
+        "pubmedqa": 58.5333,
+        "medmcqa": 29.8667,
+        "mmlu_biomedical": 33.9149,
+        "arc_challenge": 31.2287,
+        "hellaswag": 44.2333
+      }
+    },
+    "doge_chunk_tfidf_tilt4x": {
+      "target_nll_mean": 2.2695788624502407,
+      "broad_nll_mean": 2.2111548155662604,
+      "biomedical_macro_pp": 40.7807,
+      "general_macro_pp": 37.9874,
+      "per_benchmark_pp": {
+        "pubmedqa": 58.4333,
+        "medmcqa": 30.3,
+        "mmlu_biomedical": 33.6088,
+        "arc_challenge": 31.5415,
+        "hellaswag": 44.4333
+      }
+    },
+    "doge_chunk_dsir_tilt4x": {
+      "target_nll_mean": 2.2695038105011918,
+      "broad_nll_mean": 2.2113315546982144,
+      "biomedical_macro_pp": 40.7576,
+      "general_macro_pp": 37.8399,
+      "per_benchmark_pp": {
+        "pubmedqa": 58.1,
+        "medmcqa": 30.5333,
+        "mmlu_biomedical": 33.6394,
+        "arc_challenge": 31.5131,
+        "hellaswag": 44.1667
+      }
+    }
+  },
+  "contrasts": [
+    {
+      "id": "D1_gzip_vs_tfidf",
+      "arm_a": "doge_chunk_gzip_tilt4x",
+      "arm_b": "doge_chunk_tfidf_tilt4x",
+      "target_nll": {
+        "mean": -6.373195598522823e-05,
+        "twoway_ci95": [
+          -0.00037409668730106207,
+          0.00024088878368881203
+        ]
+      },
+      "broad_nll": {
+        "mean": -0.0009795577934710309,
+        "twoway_ci95": [
+          -0.0015553194292200108,
+          -0.00038497135925960423
+        ]
+      },
+      "biomedical_pooled_pp": {
+        "mean": 0.0,
+        "twoway_ci95": [
+          -0.5611308945721377,
+          0.5503399158303658
+        ]
+      },
+      "general_pooled_pp": {
+        "mean": -0.2608962553713935,
+        "twoway_ci95": [
+          -0.7826887661141805,
+          0.26089625537139355
+        ]
+      },
+      "per_benchmark_pp": {
+        "pubmedqa": {
+          "mean": 0.1,
+          "twoway_ci95": [
+            -0.9,
+            1.1666666666666665
+          ]
+        },
+        "medmcqa": {
+          "mean": -0.43333333333333335,
+          "twoway_ci95": [
+            -1.3,
+            0.46666666666666673
+          ]
+        },
+        "mmlu_biomedical": {
+          "mean": 0.3060912151821243,
+          "twoway_ci95": [
+            -0.5509641873278237,
+            1.13253749617386
+          ]
+        },
+        "arc_challenge": {
+          "mean": -0.31285551763367464,
+          "twoway_ci95": [
+            -1.023890784982935,
+            0.42662116040955633
+          ]
+        },
+        "hellaswag": {
+          "mean": -0.2,
+          "twoway_ci95": [
+            -0.8333333333333333,
+            0.46666666666666656
+          ]
+        }
+      }
+    },
+    {
+      "id": "D2_gzip_vs_dsir",
+      "arm_a": "doge_chunk_gzip_tilt4x",
+      "arm_b": "doge_chunk_dsir_tilt4x",
+      "target_nll": {
+        "mean": 1.1319993063807487e-05,
+        "twoway_ci95": [
+          -0.00029597682053766525,
+          0.0003298074074943237
+        ]
+      },
+      "broad_nll": {
+        "mean": -0.0011562969254252191,
+        "twoway_ci95": [
+          -0.0017214050783271278,
+          -0.0005869572385563517
+        ]
+      },
+      "biomedical_pooled_pp": {
+        "mean": 0.021581957483543756,
+        "twoway_ci95": [
+          -0.6474587245063127,
+          0.712204596956944
+        ]
+      },
+      "general_pooled_pp": {
+        "mean": -0.12277470841006753,
+        "twoway_ci95": [
+          -0.5831798649478208,
+          0.33763044812768567
+        ]
+      },
+      "per_benchmark_pp": {
+        "pubmedqa": {
+          "mean": 0.43333333333333335,
+          "twoway_ci95": [
+            -0.8,
+            1.8
+          ]
+        },
+        "medmcqa": {
+          "mean": -0.6666666666666666,
+          "twoway_ci95": [
+            -1.4,
+            0.03333333333333334
+          ]
+        },
+        "mmlu_biomedical": {
+          "mean": 0.27548209366391185,
+          "twoway_ci95": [
+            -0.642791551882461,
+            1.2243648607284972
+          ]
+        },
+        "arc_challenge": {
+          "mean": -0.2844141069397042,
+          "twoway_ci95": [
+            -0.9954493742889648,
+            0.42662116040955633
+          ]
+        },
+        "hellaswag": {
+          "mean": 0.06666666666666667,
+          "twoway_ci95": [
+            -0.5333333333333332,
+            0.7
+          ]
+        }
+      }
+    },
+    {
+      "id": "D3a_tfidf_vs_doge",
+      "arm_a": "doge_chunk_tfidf_tilt4x",
+      "arm_b": "doge",
+      "target_nll": {
+        "mean": -0.0003504614772585531,
+        "twoway_ci95": [
+          -0.0006493429905579736,
+          -4.798959901866833e-05
+        ]
+      },
+      "broad_nll": {
+        "mean": 0.001898940943647176,
+        "twoway_ci95": [
+          0.0012668060375290225,
+          0.002583769762713926
+        ]
+      },
+      "biomedical_pooled_pp": {
+        "mean": 0.010790978741771878,
+        "twoway_ci95": [
+          -0.6798316607316284,
+          0.712204596956944
+        ]
+      },
+      "general_pooled_pp": {
+        "mean": -0.09208103130755065,
+        "twoway_ci95": [
+          -0.8747697974217311,
+          0.5985267034990792
+        ]
+      },
+      "per_benchmark_pp": {
+        "pubmedqa": {
+          "mean": -0.16666666666666666,
+          "twoway_ci95": [
+            -1.7,
+            1.2
+          ]
+        },
+        "medmcqa": {
+          "mean": 0.03333333333333333,
+          "twoway_ci95": [
+            -0.8333333333333333,
+            0.9000000000000001
+          ]
+        },
+        "mmlu_biomedical": {
+          "mean": 0.15304560759106214,
+          "twoway_ci95": [
+            -0.9794918885827978,
+            1.285583103764922
+          ]
+        },
+        "arc_challenge": {
+          "mean": -0.08532423208191127,
+          "twoway_ci95": [
+            -1.1945392491467577,
+            0.8532423208191127
+          ]
+        },
+        "hellaswag": {
+          "mean": -0.1,
+          "twoway_ci95": [
+            -0.8008333333333328,
+            0.6333333333333334
+          ]
+        }
+      }
+    },
+    {
+      "id": "D3b_gzip_vs_doge",
+      "arm_a": "doge_chunk_gzip_tilt4x",
+      "arm_b": "doge",
+      "target_nll": {
+        "mean": -0.00041419343324378133,
+        "twoway_ci95": [
+          -0.0007298627863444078,
+          -9.913460720175328e-05
+        ]
+      },
+      "broad_nll": {
+        "mean": 0.0009193831501761451,
+        "twoway_ci95": [
+          0.0004530689662108974,
+          0.0014189952129527222
+        ]
+      },
+      "biomedical_pooled_pp": {
+        "mean": 0.010790978741771878,
+        "twoway_ci95": [
+          -0.48559404337973455,
+          0.5179669796050502
+        ]
+      },
+      "general_pooled_pp": {
+        "mean": -0.3529772866789441,
+        "twoway_ci95": [
+          -0.9361571516267649,
+          0.18416206261510132
+        ]
+      },
+      "per_benchmark_pp": {
+        "pubmedqa": {
+          "mean": -0.06666666666666667,
+          "twoway_ci95": [
+            -1.1333333333333335,
+            1.0666666666666667
+          ]
+        },
+        "medmcqa": {
+          "mean": -0.4,
+          "twoway_ci95": [
+            -1.3,
+            0.49999999999999994
+          ]
+        },
+        "mmlu_biomedical": {
+          "mean": 0.4591368227731864,
+          "twoway_ci95": [
+            -0.8876645240281604,
+            1.7447199265381084
+          ]
+        },
+        "arc_challenge": {
+          "mean": -0.3981797497155859,
+          "twoway_ci95": [
+            -1.2798634812286689,
+            0.45506257110352666
+          ]
+        },
+        "hellaswag": {
+          "mean": -0.3,
+          "twoway_ci95": [
+            -0.9000000000000001,
+            0.3
+          ]
+        }
+      }
+    },
+    {
+      "id": "D3c_dsir_vs_doge",
+      "arm_a": "doge_chunk_dsir_tilt4x",
+      "arm_b": "doge",
+      "target_nll": {
+        "mean": -0.0004255134263075888,
+        "twoway_ci95": [
+          -0.0007767620307276957,
+          -7.842501169458659e-05
+        ]
+      },
+      "broad_nll": {
+        "mean": 0.002075680075601364,
+        "twoway_ci95": [
+          0.0015329373888865422,
+          0.0026562413134039765
+        ]
+      },
+      "biomedical_pooled_pp": {
+        "mean": -0.010790978741771878,
+        "twoway_ci95": [
+          -0.712204596956944,
+          0.6582497032480846
+        ]
+      },
+      "general_pooled_pp": {
+        "mean": -0.2302025782688766,
+        "twoway_ci95": [
+          -0.7826887661141805,
+          0.29158993247391035
+        ]
+      },
+      "per_benchmark_pp": {
+        "pubmedqa": {
+          "mean": -0.5,
+          "twoway_ci95": [
+            -2.3,
+            1.3333333333333335
+          ]
+        },
+        "medmcqa": {
+          "mean": 0.26666666666666666,
+          "twoway_ci95": [
+            -0.5000000000000001,
+            1.1
+          ]
+        },
+        "mmlu_biomedical": {
+          "mean": 0.18365472910927455,
+          "twoway_ci95": [
+            -0.8264462809917356,
+            1.1937557392102847
+          ]
+        },
+        "arc_challenge": {
+          "mean": -0.11376564277588168,
+          "twoway_ci95": [
+            -0.9385665529010239,
+            0.6257110352673493
+          ]
+        },
+        "hellaswag": {
+          "mean": -0.36666666666666664,
+          "twoway_ci95": [
+            -1.0,
+            0.26666666666666666
+          ]
+        }
+      }
+    },
+    {
+      "id": "D4_doge_vs_tokprop",
+      "arm_a": "doge",
+      "arm_b": "token_proportional",
+      "target_nll": {
+        "mean": -0.005009292314449946,
+        "twoway_ci95": [
+          -0.005365788040217012,
+          -0.004660750922630541
+        ]
+      },
+      "broad_nll": {
+        "mean": 0.003846550350620722,
+        "twoway_ci95": [
+          0.0034188842380293255,
+          0.004271977607641019
+        ]
+      },
+      "biomedical_pooled_pp": {
+        "mean": 0.07553685119240315,
+        "twoway_ci95": [
+          -0.42084817092910326,
+          0.5611308945721377
+        ]
+      },
+      "general_pooled_pp": {
+        "mean": -0.04604051565377532,
+        "twoway_ci95": [
+          -0.5678330263965624,
+          0.4757519950890117
+        ]
+      },
+      "per_benchmark_pp": {
+        "pubmedqa": {
+          "mean": 0.0,
+          "twoway_ci95": [
+            -1.0,
+            1.0
+          ]
+        },
+        "medmcqa": {
+          "mean": 0.3,
+          "twoway_ci95": [
+            -0.5,
+            1.1
+          ]
+        },
+        "mmlu_biomedical": {
+          "mean": -0.061218243036424855,
+          "twoway_ci95": [
+            -1.1019283746556476,
+            1.071319253137435
+          ]
+        },
+        "arc_challenge": {
+          "mean": -0.17064846416382254,
+          "twoway_ci95": [
+            -0.9385665529010239,
+            0.5972696245733788
+          ]
+        },
+        "hellaswag": {
+          "mean": 0.1,
+          "twoway_ci95": [
+            -0.5,
+            0.7
+          ]
+        }
+      }
+    }
+  ]
+}
