@@ -115,7 +115,11 @@ def main() -> None:
         f"(target={args.chunks_per_domain}/dom = {total_train:,} chunks, seq={args.seq_len})...",
         flush=True,
     )
-    ds = load_dataset("monology/pile-uncopyrighted", split="train", streaming=True)
+    shard_urls = [
+        f"https://huggingface.co/datasets/monology/pile-uncopyrighted/resolve/main/train/{i:02d}.jsonl.zst"
+        for i in range(30)
+    ]
+    ds = load_dataset("json", data_files=shard_urls, split="train", streaming=True)
 
     for ex in ds:
         docs_seen += 1
