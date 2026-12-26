@@ -95,12 +95,12 @@ def load_block_matrix(run_dir: Path, arm: str, seeds: list[int], split_key: str)
 
 
 def analyze_run_dir(run_dir: Path, eval_w2_path: Path, manifest_path: Path, seeds: list[int], n_draws: int = 20000) -> dict:
-    with np.load(eval_w2_path, allow_pickle=False) as d:
-        eval_dom = d["domain"].astype(np.int64)
-        is_target = d["is_target"].astype(bool)
     manifest = json.loads(manifest_path.read_text())
     id_to_dom = {v: k for k, v in manifest["domains"].items()}
-    tgt_dom_ids = sorted(np.unique(eval_dom[is_target]).tolist())
+    sample_npz = next(run_dir.glob("*_seed*/heldout_nll.npz"))
+    with np.load(sample_npz, allow_pickle=False) as d:
+        tgt_doms_vec = d["fresh_target_domain"].astype(np.int64)
+    tgt_dom_ids = sorted(np.unique(tgt_doms_vec).tolist())
 
     # Discover completed arms
     completed_arms = []
@@ -136,7 +136,6 @@ def analyze_run_dir(run_dir: Path, eval_w2_path: Path, manifest_path: Path, seed
         db_seed = Db.mean(axis=1)
 
         # Per-subdomain breakdown on target blocks
-        tgt_doms_vec = eval_dom[is_target]
         subdomains = {}
         for did in tgt_dom_ids:
             m = tgt_doms_vec == did
