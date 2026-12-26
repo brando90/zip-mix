@@ -58,4 +58,16 @@ Top-decile (`≥ 90th` percentile within target domains) sub-domain share and en
 | PubMed (`Abstracts / Central`) | `bpe_tfidf_centroid` | 28.5% / 71.5% | 2.09× |
 | PubMed (`Abstracts / Central`) | `chunk_gzip_max` | 57.8% / 42.2% | 1.64× |
 
-This quantitatively explains the Exp 11/16 legal split: single-centroid TF-IDF concentrates `81.8%` of its top decile on FreeLaw (`6.90×` enrichment over USPTO), whereas switching the exact same TF-IDF features to `max` pooling cuts the imbalance by `2.6×` (to `2.69×`), matching `chunk_gzip_max` (`2.30×`).
+This quantitatively explains the Exp 11/16 legal split: single-centroid TF-IDF concentrates `81.8%` of its top decile on FreeLaw (`6.90×` enrichment over USPTO), whereas switching the exact same TF-IDF features to `max` pooling cuts the imbalance by `2.6×` (to `2.69×`), matching `chunk_gzip_max` (`2.30×`). Note that on Code, `bpe_tfidf_max` increases sub-domain concentration (`4.04×` vs `1.19×` for centroid), and `chunk_gzip_max` concentration is measured on the 2,449-chunk stratified sample while BPE TF-IDF/DSIR/doc-prefix use the full 103,123-chunk pool.
+
+## 4. Addendum (12-26-2026): Mean vs. Median Huffman Share & Zlib Framing/Header Null Control
+
+Following adversarial audit, we record both the mean (`mean_huffman_fraction_of_ic`: `0.5805` PubMed, `0.4148` Legal, `0.5125` Code) and median (`1 - median_lz77_fraction_of_ic`: `0.7167`, `0.6472`, `0.6861`) shares alongside a dedicated CPU null control ([run_framing_control.py](run_framing_control.py), [results/framing_null_control.json](results/framing_null_control.json), `n = 500` pairs/target) comparing `zlib` (`wbits=15`) vs. raw DEFLATE (`wbits=-15`) on real 128-token chunk pairs (~440 B), byte-shuffled pairs, and i.i.d. uniform-ASCII pairs (zero mutual information):
+
+| Target | Real `wbits=15` $I_C$ Def / Huf (B) | i.i.d. Null `wbits=15` $I_C$ Def / Huf (B) | Raw DEFLATE (`wbits=-15`) Excess Def / Huf above i.i.d. Null (B) |
+|---|---:|---:|---:|
+| PubMed | 37.58 / 26.56 | 27.41 / 28.22 | **+10.17** / −1.66 |
+| Legal | 36.01 / 24.70 | 27.39 / 28.16 | **+8.62** / −3.46 |
+| Code | 30.73 / 19.28 | 27.71 / 28.66 | **+3.02** / −9.38 |
+
+**Corrected interpretation:** On ~440-byte chunks, `~27–28 B` of raw `zlib` `I_C` (`6 B` zlib header+Adler-32 plus `~21–22 B` dynamic Huffman tree-header amortization) occurs even on zero-MI i.i.d. random ASCII pairs. Consequently, the raw `Z_HUFFMAN_ONLY` fraction (`41.5–58.1%` mean; `64.7–71.7%` median) reflects **framing and Huffman-tree amortization** rather than genuine shared byte-frequency mutual information, while the entire net excess savings above the i.i.d. null (`+3.02` to `+10.17 B`) comes from LZ77 substring matching. Additionally, within-domain `chunk_gzip_max` rank-correlates more weakly with BPE TF-IDF max (`0.16–0.27`) than with `Z_HUFFMAN_ONLY` (`0.34–0.41`), failing pre-registered prediction P3, and `bz2`/`lzma` correlations were computed on a 600-chunk subsample.

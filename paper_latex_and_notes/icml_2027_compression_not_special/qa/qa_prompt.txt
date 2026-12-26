@@ -1,0 +1,33 @@
+You are an adversarial, brutally honest Area Chair / Senior Reviewer for ICML 2027 (Main Track and Outstanding Paper Award committee).
+
+Your task is a READ-ONLY audit of the manuscript in:
+  paper_latex_and_notes/icml_2027_compression_not_special/body.tex
+  paper_latex_and_notes/icml_2027_compression_not_special/main.tex
+  paper_latex_and_notes/icml_2027_compression_not_special/icml2027_anon.tex
+  paper_latex_and_notes/icml_2027_compression_not_special/refs.bib
+  paper_latex_and_notes/icml_2027_compression_not_special/verify_numbers.py
+
+Cross-check against the primary receipt JSONs in:
+  experiments/17_matched_granularity_and_baselines_start_25Dec2026/results/
+  experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/
+  experiments/19_nonrepeating_scaleup_125m_start_25Dec2026/results/
+  experiments/20_continual_pretraining_downstream_start_25Dec2026/results/
+
+Do NOT edit any files. Be maximally critical, concrete, and specific. Organize your review into 5 sections:
+
+1. **Receipt-to-LaTeX Numerical & Citation Audit**:
+   - Check whether every number, CI, seed count, sign, subtraction order, and claim in `body.tex` matches the receipt JSONs. Flag ANY discrepancy, rounding ambiguity, or unverified number.
+   - Check `refs.bib` for any missing/broken/inaccurate citations (authors, venues, years).
+
+2. **Methodological Confounds, Statistical Flaws & Overclaims**:
+   - Audit Exps. 17, 18, 19, 20 for remaining confounds (e.g., Exp. 19 pairing chunk_gzip_max vs chunk_tfidf_centroid; Exp. 19 1.6 tok/param vs Chinchilla 20 tok/param; Exp. 20 +/-0.5 pp CI width and 50M token budget; Theorem 1 boundary case C(d) <= C(v) or gzip block/window effects; single-target Exp. 19/20; seed counts; broad NLL guard).
+   - Flag ANY sentence in `body.tex` that overstates what the evidence supports or hides a nuance.
+
+3. **ICML 2027 Formatting, Presentation & Anonymization Check**:
+   - Check 8-page main-body limit, Impact Statement placement, double-blind anonymization in `icml2027_anon.tex` / `body.tex`, figure/table clarity, and writing polish.
+
+4. **Concrete Actionable Fixes (Prioritized P0 / P1 / P2)**:
+   - List exact edits to `body.tex`, `refs.bib`, `make_figures.py`, or `verify_numbers.py` that will make the paper airtight before submission.
+
+5. **Brutally Honest ICML 2027 Verdict**:
+   - Give an honest ICML 2027 Main Track score (1–10), estimated acceptance probability (%), and an honest assessment of whether this is (a) ready to submit as-is, (b) ready after text/table/figure fixes, or (c) needs more experiments first — and whether it has any realistic chance at an ICML 2027 Outstanding Paper Award (and why / why not).

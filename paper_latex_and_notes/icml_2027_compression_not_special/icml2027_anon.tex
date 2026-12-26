@@ -1,23 +1,26 @@
+% Double-blind ICML-matching 2-column layout with line numbers and author-year citations
+% Swap in \usepackage{icml2027} once the official ICML 2027 style kit is released.
 \documentclass[10pt,twocolumn]{article}
-\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage[letterpaper,textwidth=6.75in,textheight=9.0in,columnsep=0.25in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,enumitem}
-\usepackage[numbers,sort&compress]{natbib}
+\usepackage{times,microtype,amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,enumitem}
+\usepackage[switch]{lineno}
+\usepackage[round]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
-\newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
 \newcommand{\q}[1]{\textquotedblleft #1\textquotedblright}
 \newcommand{\NCD}{\mathrm{NCD}}
 \newif\ifanon
 \anontrue
 
-\title{\textbf{Compression Alignment Is Not Special:\\ Mechanistic, Controlled, and Non-Repeating Evidence on Validation-Guided Pretraining Mixtures}}
+\title{\textbf{Is Compression Alignment Special for Validation-Guided Pretraining?\\ Rarely, Slightly, and at 200--350$\times$ CPU Cost}}
 \author{Anonymous Authors\\
 \small Paper under double-blind review}
 \date{}
 
 \begin{document}
+\linenumbers
 \maketitle
 \input{body}
 \end{document}

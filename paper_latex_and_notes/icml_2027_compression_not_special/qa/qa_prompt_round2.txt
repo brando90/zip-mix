@@ -1,0 +1,15 @@
+You are performing a concise, READ-ONLY Round-2 confirming ICML 2027 Area Chair audit of the revised manuscript in:
+  paper_latex_and_notes/icml_2027_compression_not_special/body.tex
+  paper_latex_and_notes/icml_2027_compression_not_special/main.tex
+  paper_latex_and_notes/icml_2027_compression_not_special/icml2027_anon.tex
+  paper_latex_and_notes/icml_2027_compression_not_special/refs.bib
+  paper_latex_and_notes/icml_2027_compression_not_special/verify_numbers.py
+  paper_latex_and_notes/icml_2027_compression_not_special/scripts/make_figures.py
+  experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/framing_null_control.json
+
+Do NOT edit any files. In Round 1, both gemini-4-neon-xhigh and claude-opus-5-5-high flagged P0/P1 defects (512x chunks/tokens typo, 30M vs 44.9M proxy, 3.75B unique tokens, zlib framing/Huffman-tree null control, Table 4 macro-vs-pooled mixing, Exp 20 broad NLL & null positive control, Exp 19 paired t_2 CIs + DSIR 10k-bucket & ES saturation confounds + honest title/reframe, Pre-registered Predictions vs Outcomes table, Exp 17 Holm p floor, refs.bib fixes, author-year + line numbers, figure/table overlaps, hardened verify_numbers.py).
+
+Please verify concisely (under 90 lines):
+1. Which Round-1 P0/P1 items are NOW cleanly resolved vs. any remaining P0/P1 defects (if any)?
+2. Does `python3 paper_latex_and_notes/icml_2027_compression_not_special/verify_numbers.py` pass and hold up to scrutiny?
+3. Updated brutally honest verdict: ICML 2027 Main Track score (1-10) & acceptance %, TMLR readiness %, Outstanding Paper Award chance, and whether any non-GPU issue still blocks human review.

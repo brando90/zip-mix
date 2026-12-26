@@ -1,0 +1,31 @@
+# Multi-Family Adversarial `agy` QA Log (12-26-2026)
+
+This folder preserves the full read-only adversarial Area Chair QA transcripts run via `agy` across two independent model families (`gemini-4-neon-xhigh` and `claude-opus-5-5-high`) on the ICML 2027 manuscript in `paper_latex_and_notes/icml_2027_compression_not_special/`.
+
+## Round 1 (Parallel Cross-Family Adversarial Audit on Commit `c80c6bb`)
+
+- **Prompt:** [`qa_prompt.txt`](qa_prompt.txt)
+- **Reviewer 1 (`gemini-4-neon-xhigh`):** [`qa_agy_gemini_neon_xhigh.txt`](qa_agy_gemini_neon_xhigh.txt) — Score **4/10** as-is (`<5%` ICML acceptance as-is; `35–45%` after P0/P1 fixes; `65–75%` after P2 GPU reruns; `<1%` Outstanding Paper).
+- **Reviewer 2 (`claude-opus-5-5-high`):** [`qa_agy_claude_opus_5_5_high.txt`](qa_agy_claude_opus_5_5_high.txt) — Score **3/10** as-is (`~5%` ICML acceptance as-is; `~10–15%` after text fixes; `20–30%` after decisive GPU rerun; `<1%` Outstanding Paper).
+
+### Every P0/P1 Item Resolved Before Round 2
+1. Fixed `$512\times$` chunks-vs-tokens typo (`200.0M non-repeating tokens/run = 390,592 unique 512-token chunks`) across `body.tex`, `experiments/README.md`, and `experiments/12_.../results.md`.
+2. Fixed `"3.75B unique tokens"` -> `"3.75B non-repeating tokens processed from a shared 307.2M-token pool (0% within-run repetition)"` and clarified Exp. 20's GPT-2 chunk budget prior to Qwen2.5 re-tokenization.
+3. Fixed Exp. 19 DoGE proxy size (`30M` -> `44.9M`, `44,881,408` params).
+4. Ran a dedicated CPU framing/header null control (`experiments/18_.../run_framing_control.py` -> `results/framing_null_control.json`) quantifying `27.4–27.7 B` of `zlib` (`wbits=15`) container + dynamic Huffman-tree amortization on zero-MI i.i.d. ASCII pairs; reported both median (`64.7–71.7%`) and mean (`41.5–58.1%`) raw `Z_HUFFMAN_ONLY` fractions alongside net excess DEFLATE savings (`+3.02` to `+10.17 B`).
+5. Downgraded `"Theorem 1"` -> `"Proposition 1"` with explicit $C(d)\le C(v)$ and $I_C \le 0$ boundary regimes and discrete monotonicity.
+6. Retitled and reframed manuscript honestly to match Exp. 19 (`Is Compression Alignment Special for Validation-Guided Pretraining? Rarely, Slightly, and at 200--350x CPU Cost`), disclosing all 4 Exp. 19 confounds (10k-bucket DSIR hash collisions on 50,257 vocab, 65.1% global ES saturation compressing tilt to `~1.6×` and target share `30.05% -> 24.3–24.7%`, missing `tfidf_max`, and 3-seed paired $t_2$ CIs crossing zero on S1–S3).
+7. Fixed Table 4 (separated Macro arm means from Item-Pooled contrasts, filled all arm Broad NLL values, added contrast Broad NLL `+0.00092` to `+0.00208` and General CIs, fixed MMLU-Bio `+1.22 pp`, max pairwise NLL gap `0.00008`, `±0.5–0.7 pp` half-widths, and disclosed Exp. 20's null positive control `DoGE - tokprop = +0.08 pp [-0.42, +0.56]`).
+8. Added Appendix D (`Pre-Registered Predictions vs. Outcomes and Protocol Deviations`) disclosing every failed prediction (`T2`, `P3`, `M5/M7`, `S1/S2`, `S3/S4`) and every design deviation (`bf16->fp32`, `250M->200M`, `1M->600k` pool, `5,000->2,449` chunks, macro->pooled, `S5` relabeling), plus the Exp. 17 Holm–Bonferroni sign-test floor (`min p = 0.0547 > 0.05`) and Exp. 17 dense SHA-256 backfill receipt note.
+9. Switched to author-year `natbib` (`[round]`), `times` 10pt ICML-matching 2-column geometry, left-margin line numbers in `icml2027_anon.tex`, expanded `refs.bib` to 34 verified entries, removed `"Zip-Mix"` and `"documented in the repository"` under `\ifanon`, redrew all 4 vector PDF figures (100% receipt-backed, zero label/title overlaps, verified visually via `pdftoppm`), and hardened `verify_numbers.py` (single-line cell-aligned checks + regression guards).
+
+## Round 2 (Confirming Audit)
+
+- **Prompt:** [`qa_prompt_round2.txt`](qa_prompt_round2.txt)
+- **Reviewer (`claude-opus-5-5-high`):** [`qa_agy_round2_claude_opus_5_5_high.txt`](qa_agy_round2_claude_opus_5_5_high.txt)
+- **Verdict:** **Zero P0 defects remain**; every Round-1 P0/P1 item verified resolved; `verify_numbers.py` passes; ICML 2027 Main Track **5/10 (25–30% acceptance)**, **TMLR ~85% ready**, Outstanding Paper **`<1%`**. Final Round-2 P2 polish (filling Exp. 20 arm Broad NLL in Table 4, dropping empty column, tightening `check_row` single-line matching, harmonizing Appendix D wording) was applied immediately before final commit.
+
+## Optional P2 GPU Roadmap (Requires Human Approval Before Launch)
+To push ICML 2027 Main Track competitiveness from `5/10` (borderline) to `6–8/10` (solid accept), both reviewers converged on two follow-up GPU studies (~22–40 L40S GPU-hours):
+1. **Exp. 19 v2:** $\ge 5$ seeds, $\ge 2$ targets (PubMed + Legal or Code), $\ge 1.5$M-chunk pool (`<= 25%` sampling fraction), per-domain stratified ES without replacement, matched `chunk_gzip_max`, `chunk_tfidf_max`, `chunk_tfidf_centroid`, and collision-free DSIR ($\ge 100$k hash buckets).
+2. **Exp. 20 v2:** Native-tokenized `200–500M` token CPT on a domain shift where `DoGE - tokprop` clears a powered positive control ($\ge +1.5$ pp, CI $> 0$).

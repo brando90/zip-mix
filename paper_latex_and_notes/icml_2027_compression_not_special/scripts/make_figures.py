@@ -18,7 +18,6 @@ REPO = Path(__file__).resolve().parents[3]
 FIG_DIR = Path(__file__).resolve().parents[1] / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
-# Okabe-Ito colorblind-safe palette
 OI = {
     "blue": "#0072B2",
     "orange": "#E69F00",
@@ -33,12 +32,12 @@ OI = {
 
 plt.rcParams.update({
     "font.family": "serif",
-    "font.size": 9,
-    "axes.titlesize": 10,
-    "axes.labelsize": 9,
-    "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
-    "legend.fontsize": 7.5,
+    "font.size": 8.5,
+    "axes.titlesize": 9.2,
+    "axes.labelsize": 8.5,
+    "xtick.labelsize": 7.8,
+    "ytick.labelsize": 7.8,
+    "legend.fontsize": 7.0,
     "figure.dpi": 300,
     "savefig.bbox": "tight",
     "axes.spines.top": False,
@@ -48,39 +47,41 @@ plt.rcParams.update({
 
 def make_fig1() -> None:
     d = json.loads((REPO / "experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/mechanistic_analysis.json").read_text())
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.85), gridspec_kw={"width_ratios": [1.05, 1.0]})
+    fc = json.loads((REPO / "experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/framing_null_control.json").read_text())
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw={"width_ratios": [1.08, 1.0]})
 
-    # Panel (a): DEFLATE Huffman vs LZ77 share + Theorem 1 partial Spearman
+    # Panel (a): Framing + Huffman tree amortization vs real DEFLATE savings (bytes)
     targets = ["pubmed", "legal_patent", "code_qa"]
     tlabels = ["PubMed", "Legal", "Code"]
     x = np.arange(len(targets))
-    lz77 = [d["targets"][t]["median_lz77_fraction_of_ic"] * 100.0 for t in targets]
-    huf = [100.0 - l for l in lz77]
+    real_def = [fc["targets"][t]["real_pairs"]["zlib_wbits15"]["mean_ic_deflate_bytes"] for t in targets]
+    real_huf = [fc["targets"][t]["real_pairs"]["zlib_wbits15"]["mean_ic_huffman_bytes"] for t in targets]
+    null_def = [fc["targets"][t]["iid_ascii_null_pairs"]["zlib_wbits15"]["mean_ic_deflate_bytes"] for t in targets]
     prho = [d["targets"][t]["partial_spearman_ncd_vs_cx_given_mi"] for t in targets]
 
-    w = 0.52
-    ax1.bar(x, huf, width=w, color=OI["sky"], edgecolor=OI["black"], linewidth=0.6, label="Huffman byte freq. (%)")
-    ax1.bar(x, lz77, width=w, bottom=huf, color=OI["orange"], edgecolor=OI["black"], linewidth=0.6, label="LZ77 substring (%)")
-    for i, (h, l, r) in enumerate(zip(huf, lz77, prho)):
-        ax1.text(i, h / 2, f"{h:.1f}%", ha="center", va="center", fontsize=7.5, fontweight="bold", color=OI["black"])
-        ax1.text(i, h + l / 2, f"{l:.1f}%", ha="center", va="center", fontsize=7.5, fontweight="bold", color=OI["black"])
-        ax1.text(i, 103.5, f"partial $\\rho={r:.2f}$", ha="center", va="bottom", fontsize=7.5, color=OI["vermillion"], fontweight="bold")
+    w = 0.26
+    ax1.bar(x - w, real_def, width=w, color=OI["orange"], edgecolor=OI["black"], linewidth=0.55, label="Real DEFLATE $I_C$")
+    ax1.bar(x, real_huf, width=w, color=OI["sky"], edgecolor=OI["black"], linewidth=0.55, label="Real Huffman-only $I_C$")
+    ax1.bar(x + w, null_def, width=w, color=OI["gray"], edgecolor=OI["black"], linewidth=0.55, hatch="//", label="i.i.d. ASCII null (framing)")
+    for i, (rd, nd, r) in enumerate(zip(real_def, null_def, prho)):
+        ax1.text(i, max(rd, nd) + 1.8, f"excess +{rd - nd:.1f} B\n$\\rho_{{C|I}}={r:.2f}$",
+                 ha="center", va="bottom", fontsize=6.8, color=OI["vermillion"], fontweight="bold")
     ax1.set_xticks(x)
     ax1.set_xticklabels(tlabels)
-    ax1.set_ylim(0, 118)
-    ax1.set_ylabel("Share of DEFLATE savings $I_C$ (%)")
-    ax1.set_title("(a) DEFLATE Breakdown & Thm. 1 Bias")
+    ax1.set_ylim(0, 49)
+    ax1.set_ylabel("Mean savings $I_C$ (bytes, zlib wbits=15)")
+    ax1.set_title("(a) Framing Null & Prop. 1 Bias")
     ax1.grid(True, axis="y", linestyle="--", alpha=0.45)
-    ax1.legend(loc="lower right", frameon=True, framealpha=0.9)
+    ax1.legend(loc="lower right", frameon=True, framealpha=0.92, fontsize=6.6)
 
     # Panel (b): Legal sub-domain concentration (FreeLaw vs USPTO top-decile share)
     sub = d["targets"]["legal_patent"]["subdomain_concentration"]
     scorers = [
-        ("bpe_tfidf_centroid", "TF-IDF\ncentroid", sub["full_pool_bpe_tfidf_centroid"]),
-        ("bpe_tfidf_max", "TF-IDF\nmax", sub["full_pool_bpe_tfidf_max"]),
-        ("dsir_ngram", "DSIR\n1+2-gram", sub["full_pool_dsir_ngram"]),
-        ("chunk_gzip_max", "Chunk\ngzip max", sub["sample_chunk_gzip_max"]),
-        ("doc_gzip_max", "Doc prefix\ngzip max", sub["full_pool_doc_gzip_max"]),
+        ("bpe_tfidf_centroid", "TF-IDF cent.\n(full pool)", sub["full_pool_bpe_tfidf_centroid"]),
+        ("bpe_tfidf_max", "TF-IDF max\n(full pool)", sub["full_pool_bpe_tfidf_max"]),
+        ("dsir_ngram", "DSIR-style\n(full pool)", sub["full_pool_dsir_ngram"]),
+        ("chunk_gzip_max", "Chunk gzip\n(n=2,449)", sub["sample_chunk_gzip_max"]),
+        ("doc_gzip_max", "Doc gzip\n(full pool)", sub["full_pool_doc_gzip_max"]),
     ]
     y = np.arange(len(scorers))
     fl_shares = [s[2]["top10_FreeLaw_share"] * 100.0 for s in scorers]
@@ -88,138 +89,164 @@ def make_fig1() -> None:
     base_fl = sub["base_shares"]["FreeLaw"] * 100.0
 
     colors = [OI["vermillion"], OI["blue"], OI["green"], OI["orange"], OI["gray"]]
-    ax2.barh(y, fl_shares, color=colors, edgecolor=OI["black"], linewidth=0.6, height=0.58)
+    ax2.barh(y, fl_shares, color=colors, edgecolor=OI["black"], linewidth=0.55, height=0.58)
     ax2.axvline(base_fl, color=OI["black"], linestyle="--", linewidth=1.0, label=f"Pool base ({base_fl:.1f}%)")
     for i, (sh, rat) in enumerate(zip(fl_shares, ratios)):
-        ax2.text(sh + 1.5, i, f"{sh:.1f}% ({rat:.2f}×)", va="center", ha="left", fontsize=7.5)
+        ax2.text(sh + 1.5, i, f"{sh:.1f}% ({rat:.2f}×)", va="center", ha="left", fontsize=7.2)
     ax2.set_yticks(y)
-    ax2.set_yticklabels([s[1] for s in scorers])
+    ax2.set_yticklabels([s[1] for s in scorers], fontsize=7.2)
     ax2.invert_yaxis()
-    ax2.set_xlim(0, 108)
+    ax2.set_xlim(0, 114)
     ax2.set_xlabel("Top-decile FreeLaw share (%) on Legal")
-    ax2.set_title("(b) Centroid vs. Max Sub-Domain Concentration")
+    ax2.set_title("(b) Legal Sub-Domain Concentration")
     ax2.grid(True, axis="x", linestyle="--", alpha=0.45)
-    ax2.legend(loc="lower right", frameon=True, framealpha=0.9)
+    ax2.legend(loc="lower right", frameon=True, framealpha=0.92, fontsize=6.8)
 
-    fig.tight_layout(w_pad=1.6)
+    fig.tight_layout(w_pad=1.5)
     fig.savefig(FIG_DIR / "fig1_mechanistic.pdf")
     plt.close(fig)
 
 
 def make_fig2() -> None:
     targets = [
-        ("pubmed", "PubMed (122 blocks)"),
-        ("legal_patent", "Legal: FreeLaw+USPTO (125 blocks)"),
-        ("code_qa", "Code: Github+SE (127 blocks)"),
+        ("pubmed", "PubMed (122 blks)"),
+        ("legal_patent", "Legal (125 blks)"),
+        ("code_qa", "Code (127 blks)"),
     ]
+    # Top 5 have pre-registered vs-DoGE two-way 95% CIs; bottom 4 are gzip ablations (point diffs vs DoGE)
     arm_order = [
-        ("doge_chunk_dsir", "Chunk DSIR (lexical)", OI["green"]),
-        ("doge_chunk_tfidf_centroid", "Chunk TF-IDF cent.", OI["blue"]),
-        ("doge_chunk_tfidf_max", "Chunk TF-IDF max", OI["sky"]),
-        ("doge_chunk_dense_centroid", "Chunk Dense (BGE)", OI["purple"]),
-        ("doge_chunk_mi_gzip_max", "Chunk MI gzip ($I_C$)", OI["yellow"]),
-        ("doge_chunk_gzip_max", "Chunk gzip max", OI["vermillion"]),
-        ("doge_chunk_gzip_mean", "Chunk gzip mean", OI["orange"]),
-        ("doge_chunk_zstd_max", "Chunk zstd max", "#A65628"),
-        ("doge_doc_gzip_max", "Doc-prefix gzip max", OI["gray"]),
+        ("doge_chunk_dsir", "Chunk DSIR-style", OI["green"], True),
+        ("doge_chunk_tfidf_centroid", "Chunk TF-IDF cent.", OI["blue"], True),
+        ("doge_chunk_tfidf_max", "Chunk TF-IDF max", OI["sky"], True),
+        ("doge_chunk_dense_centroid", "Chunk Dense (BGE)", OI["purple"], True),
+        ("doge_chunk_gzip_max", "Chunk gzip max", OI["vermillion"], True),
+        ("doge_chunk_mi_gzip_max", "Chunk MI gzip*", OI["yellow"], False),
+        ("doge_chunk_gzip_mean", "Chunk gzip mean*", OI["orange"], False),
+        ("doge_chunk_zstd_max", "Chunk zstd max*", "#A65628", False),
+        ("doge_doc_gzip_max", "Doc-prefix gzip*", OI["gray"], False),
     ]
 
-    fig, axes = plt.subplots(1, 3, figsize=(7.4, 3.1), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(7.4, 3.25), sharey=True)
     for ax, (tkey, title) in zip(axes, targets):
         d = json.loads((REPO / f"experiments/17_matched_granularity_and_baselines_start_25Dec2026/results/{tkey}_analysis.json").read_text())
         doge_t = d["arm_means"]["doge"]["target_nll_mean"]
-        # Lookup secondary contrasts vs doge when available, else point diff
         sec_map = {(c["arm_a"], c["arm_b"]): c["target"] for c in d["secondary_contrasts"]}
-        y = np.arange(len(arm_order))
-        vals = []
-        lo_errs, hi_errs = [], []
-        for arm, _, _ in arm_order:
-            mean_diff = d["arm_means"][arm]["target_nll_mean"] - doge_t
-            vals.append(mean_diff)
+
+        for i, (arm, _, col, has_ci) in enumerate(arm_order):
+            v = d["arm_means"][arm]["target_nll_mean"] - doge_t
+            hatch = None if has_ci else "//"
+            ax.barh(i, v, color=col, edgecolor=OI["black"], linewidth=0.55, height=0.62, hatch=hatch)
             if (arm, "doge") in sec_map:
                 ci = sec_map[(arm, "doge")]["twoway_ci95"]
-                lo_errs.append(max(0.0, mean_diff - ci[0]))
-                hi_errs.append(max(0.0, ci[1] - mean_diff))
-            else:
-                lo_errs.append(0.0)
-                hi_errs.append(0.0)
+                le = max(0.0, v - ci[0])
+                hi = max(0.0, ci[1] - v)
+                ax.errorbar(v, i, xerr=[[le], [hi]], fmt="none", ecolor=OI["black"], elinewidth=0.9, capsize=2.0)
 
-        for i, ((arm, label, col), v, le, he) in enumerate(zip(arm_order, vals, lo_errs, hi_errs)):
-            ax.barh(i, v, color=col, edgecolor=OI["black"], linewidth=0.55, height=0.62)
-            if le > 0 or he > 0:
-                ax.errorbar(v, i, xerr=[[le], [he]], fmt="none", ecolor=OI["black"], elinewidth=0.9, capsize=2.0)
-
+        ax.axhline(4.5, color=OI["gray"], linestyle=":", linewidth=0.9)
         ax.axvline(0.0, color=OI["black"], linewidth=0.9)
         ax.set_title(title, fontsize=8.8)
         ax.set_xlabel("$\\Delta$ Target NLL vs. DoGE\n(nats/tok, $\\leftarrow$ better)")
         ax.grid(True, axis="x", linestyle="--", alpha=0.45)
 
     axes[0].set_yticks(np.arange(len(arm_order)))
-    axes[0].set_yticklabels([a[1] for a in arm_order])
+    axes[0].set_yticklabels([a[1] for a in arm_order], fontsize=7.6)
     axes[0].invert_yaxis()
-    fig.tight_layout(w_pad=0.9)
+    fig.tight_layout(w_pad=1.2)
     fig.savefig(FIG_DIR / "fig2_matched_factorial.pdf")
     plt.close(fig)
 
 
 def make_fig3() -> None:
     d_pm = json.loads((REPO / "experiments/17_matched_granularity_and_baselines_start_25Dec2026/results/pubmed_analysis.json").read_text())
+    d_13 = json.loads((REPO / "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/results/measured/analysis.json").read_text())
+    d_15 = json.loads((REPO / "experiments/15_capacity_check_30m_pubmed_start_14Dec2026/results/measured/analysis.json").read_text())
     d_19 = json.loads((REPO / "experiments/19_nonrepeating_scaleup_125m_start_25Dec2026/results/analysis.json").read_text())
+    d_20 = json.loads((REPO / "experiments/20_continual_pretraining_downstream_start_25Dec2026/results/analysis.json").read_text())
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.85))
+    def get_sec(doc: dict, a: str, b: str, split: str) -> tuple[float, float, float]:
+        c = next(x for x in doc["secondary"] if x["a"] == a and x["b"] == b and x["split"] == split)
+        m = c["mean"]
+        return m, max(0.0, m - c["ci95"][0]), max(0.0, c["ci95"][1] - m)
 
-    # Panel (a): Exp 17 PubMed Pareto frontier (Target vs Broad delta over DoGE)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.0))
+
+    # Panel (a): Exp 17 PubMed Pareto frontier with non-overlapping leader lines
     doge_t = d_pm["arm_means"]["doge"]["target_nll_mean"]
     doge_b = d_pm["arm_means"]["doge"]["broad_nll_mean"]
     pts = [
-        ("doge_chunk_dsir", "DSIR", OI["green"], "D", (4, -10)),
-        ("doge_chunk_dense_centroid", "Dense (BGE)", OI["purple"], "s", (-45, 5)),
-        ("doge_chunk_tfidf_centroid", "TF-IDF cent.", OI["blue"], "o", (5, -3)),
-        ("doge_chunk_mi_gzip_max", "MI gzip ($I_C$)", OI["orange"], "^", (5, -2)),
-        ("doge_chunk_gzip_max", "Chunk gzip", OI["vermillion"], "v", (5, -10)),
-        ("doge_chunk_zstd_max", "Chunk zstd", "#A65628", "P", (-48, -11)),
-        ("doge_chunk_tfidf_max", "TF-IDF max", OI["sky"], "o", (5, 4)),
-        ("doge_doc_gzip_max", "Doc gzip", OI["gray"], "X", (-46, 5)),
+        ("doge_chunk_dsir", "DSIR-style", OI["green"], "D", (0.0055, -0.0410)),
+        ("doge_chunk_dense_centroid", "Dense (BGE)", OI["purple"], "s", (0.0110, -0.0365)),
+        ("doge_chunk_tfidf_centroid", "TF-IDF cent.", OI["blue"], "o", (0.0125, -0.0255)),
+        ("doge_chunk_mi_gzip_max", "MI gzip", OI["orange"], "^", (0.0115, -0.0205)),
+        ("doge_chunk_gzip_max", "Chunk gzip", OI["vermillion"], "v", (-0.0012, -0.0245)),
+        ("doge_chunk_zstd_max", "Chunk zstd", "#A65628", "P", (-0.0012, -0.0125)),
+        ("doge_chunk_tfidf_max", "TF-IDF max", OI["sky"], "o", (0.0045, -0.0075)),
+        ("doge_doc_gzip_max", "Doc gzip", OI["gray"], "X", (0.0118, -0.0110)),
     ]
-    for arm, lbl, col, mk, offset in pts:
+    for arm, lbl, col, mk, xy_text in pts:
         dt = d_pm["arm_means"][arm]["target_nll_mean"] - doge_t
         db = d_pm["arm_means"][arm]["broad_nll_mean"] - doge_b
-        ax1.scatter(db, dt, color=col, marker=mk, s=55, edgecolor=OI["black"], linewidth=0.6, zorder=4)
-        ax1.annotate(lbl, (db, dt), xytext=offset, textcoords="offset points", fontsize=7.2)
+        ax1.scatter(db, dt, color=col, marker=mk, s=48, edgecolor=OI["black"], linewidth=0.55, zorder=4)
+        ax1.annotate(
+            lbl, (db, dt), xytext=xy_text, textcoords="data", fontsize=6.8,
+            arrowprops={"arrowstyle": "-", "color": OI["gray"], "lw": 0.6, "shrinkA": 1, "shrinkB": 3},
+            zorder=5,
+        )
 
-    ax1.axvline(0.010, color=OI["vermillion"], linestyle="--", linewidth=1.0, label="Broad guard (+0.010)")
-    ax1.axvline(0.0, color=OI["black"], linestyle=":", linewidth=0.8)
-    ax1.axhline(0.0, color=OI["black"], linestyle=":", linewidth=0.8)
+    ax1.axvline(0.010, color=OI["vermillion"], linestyle="--", linewidth=0.9, label="Historical guard (+0.010)")
+    ax1.axvline(0.0, color=OI["black"], linestyle=":", linewidth=0.7)
+    ax1.axhline(0.0, color=OI["black"], linestyle=":", linewidth=0.7)
     ax1.set_xlabel("$\\Delta$ Broad NLL vs. DoGE (nats/tok, $\\leftarrow$ better)")
     ax1.set_ylabel("$\\Delta$ Target NLL vs. DoGE (nats/tok, $\\downarrow$ better)")
-    ax1.set_title("(a) Exp 17 PubMed Pareto Frontier (5.29M)")
-    ax1.set_xlim(-0.002, 0.018)
-    ax1.set_ylim(-0.044, 0.002)
+    ax1.set_title("(a) Exp. 17 PubMed Pareto (5.29M)")
+    ax1.set_xlim(-0.002, 0.0185)
+    ax1.set_ylim(-0.0445, -0.002)
     ax1.grid(True, linestyle="--", alpha=0.45)
-    ax1.legend(loc="lower right", frameon=True, framealpha=0.9)
+    ax1.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=6.6)
 
-    # Panel (b): Scale & repetition trajectory on PubMed (5.29M rep vs 29.5M rep vs 124M non-rep)
-    regimes = ["5.29M\n(Exp 13, rep.)", "29.5M\n(Exp 15, rep.)", "124.0M\n(Exp 19, 0% rep.)"]
+    # Panel (b): Receipt-backed broad NLL vs DoGE across regimes (including Exp 20!)
+    e13_z = get_sec(d_13, "doge_tilt4x", "doge", "fresh_broad")
+    e13_t = get_sec(d_13, "doge_tfidf_tilt4x", "doge", "fresh_broad")
+    e15_z = get_sec(d_15, "doge_tilt4x", "doge", "fresh_broad")
+    e15_t = get_sec(d_15, "doge_tfidf_tilt4x", "doge", "fresh_broad")
+    c19 = {c["id"]: c["broad"] for c in d_19["contrasts"]}
+    e19_z = (c19["S2_gzip_vs_doge"]["mean"],
+             max(0.0, c19["S2_gzip_vs_doge"]["mean"] - c19["S2_gzip_vs_doge"]["twoway_ci95"][0]),
+             max(0.0, c19["S2_gzip_vs_doge"]["twoway_ci95"][1] - c19["S2_gzip_vs_doge"]["mean"]))
+    e19_t = (c19["S1_tfidf_vs_doge"]["mean"],
+             max(0.0, c19["S1_tfidf_vs_doge"]["mean"] - c19["S1_tfidf_vs_doge"]["twoway_ci95"][0]),
+             max(0.0, c19["S1_tfidf_vs_doge"]["twoway_ci95"][1] - c19["S1_tfidf_vs_doge"]["mean"]))
+    c20 = {c["id"]: c["broad_nll"] for c in d_20["contrasts"]}
+    e20_z = (c20["D3b_gzip_vs_doge"]["mean"],
+             max(0.0, c20["D3b_gzip_vs_doge"]["mean"] - c20["D3b_gzip_vs_doge"]["twoway_ci95"][0]),
+             max(0.0, c20["D3b_gzip_vs_doge"]["twoway_ci95"][1] - c20["D3b_gzip_vs_doge"]["mean"]))
+    e20_t = (c20["D3a_tfidf_vs_doge"]["mean"],
+             max(0.0, c20["D3a_tfidf_vs_doge"]["mean"] - c20["D3a_tfidf_vs_doge"]["twoway_ci95"][0]),
+             max(0.0, c20["D3a_tfidf_vs_doge"]["twoway_ci95"][1] - c20["D3a_tfidf_vs_doge"]["mean"]))
+
+    regimes = ["5.29M rep.\n(doc gzip)", "29.5M rep.\n(doc gzip)", "124M 0% rep.\n(chunk, PT)", "0.5B 0% rep.\n(chunk, CPT)"]
     x = np.arange(len(regimes))
-    # Broad NLL deltas vs DoGE from audited receipts
-    # Exp 13: Zip +0.00978, TF-IDF +0.0080 (from main.tex/Exp13); Exp 15: Zip +0.01181, TF-IDF -0.00049; Exp 19: Zip -0.00451, TF-IDF -0.00689
-    c19 = {c["id"]: c for c in d_19["contrasts"]}
-    zip_brd = [0.00978, 0.01181, c19["S2_gzip_vs_doge"]["broad"]["mean"]]
-    tf_brd = [0.00800, -0.00049, c19["S1_tfidf_vs_doge"]["broad"]["mean"]]
-    w = 0.32
-    ax2.bar(x - w / 2, zip_brd, width=w, color=OI["vermillion"], edgecolor=OI["black"], linewidth=0.6, label="Gzip tilt − DoGE")
-    ax2.bar(x + w / 2, tf_brd, width=w, color=OI["blue"], edgecolor=OI["black"], linewidth=0.6, label="TF-IDF tilt − DoGE")
-    ax2.axhline(0.010, color=OI["vermillion"], linestyle="--", linewidth=1.0, label="Broad guard (+0.010)")
+    z_vals = [e13_z[0], e15_z[0], e19_z[0], e20_z[0]]
+    z_err = [[e13_z[1], e15_z[1], e19_z[1], e20_z[1]], [e13_z[2], e15_z[2], e19_z[2], e20_z[2]]]
+    t_vals = [e13_t[0], e15_t[0], e19_t[0], e20_t[0]]
+    t_err = [[e13_t[1], e15_t[1], e19_t[1], e20_t[1]], [e13_t[2], e15_t[2], e19_t[2], e20_t[2]]]
+
+    w = 0.34
+    ax2.bar(x - w / 2, z_vals, width=w, yerr=z_err, capsize=2.0, color=OI["vermillion"],
+            edgecolor=OI["black"], linewidth=0.55, error_kw={"elinewidth": 0.8}, label="Gzip tilt $-$ DoGE")
+    ax2.bar(x + w / 2, t_vals, width=w, yerr=t_err, capsize=2.0, color=OI["blue"],
+            edgecolor=OI["black"], linewidth=0.55, error_kw={"elinewidth": 0.8}, label="TF-IDF tilt $-$ DoGE")
+    ax2.axhline(0.010, color=OI["vermillion"], linestyle="--", linewidth=0.9, label="Guard (+0.010)")
     ax2.axhline(0.0, color=OI["black"], linewidth=0.8)
     ax2.set_xticks(x)
-    ax2.set_xticklabels(regimes)
+    ax2.set_xticklabels(regimes, fontsize=7.0)
     ax2.set_ylabel("$\\Delta$ Broad NLL vs. DoGE (nats/tok, $\\downarrow$ better)")
-    ax2.set_title("(b) Broad Cost Vanishes Without Repetition")
-    ax2.set_ylim(-0.010, 0.0155)
+    ax2.set_title("(b) Broad NLL Across Scales & Regimes")
+    ax2.set_ylim(-0.011, 0.0175)
     ax2.grid(True, axis="y", linestyle="--", alpha=0.45)
-    ax2.legend(loc="upper right", frameon=True, framealpha=0.9)
+    ax2.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=6.6)
 
-    fig.tight_layout(w_pad=1.5)
+    fig.tight_layout(w_pad=1.4)
     fig.savefig(FIG_DIR / "fig3_pareto_frontier.pdf")
     plt.close(fig)
 
@@ -228,61 +255,64 @@ def make_fig4() -> None:
     curves = json.loads((REPO / "experiments/19_nonrepeating_scaleup_125m_start_25Dec2026/results/curves.json").read_text())
     d20 = json.loads((REPO / "experiments/20_continual_pretraining_downstream_start_25Dec2026/results/analysis.json").read_text())
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.95), gridspec_kw={"width_ratios": [1.05, 1.15]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.95), gridspec_kw={"width_ratios": [1.08, 1.05]})
 
-    # Panel (a): Exp 19 124M non-repeating learning curves (3-seed mean)
+    # Panel (a): Exp 19 Delta Target NLL vs DoGE over 200M unique tokens (3-seed mean)
+    doge_curves = [v["curve"] for v in curves.values() if v["arm"] == "doge"]
+    idx_pts = [0, 1, 2, 4]
+    toks = [doge_curves[0][k]["tokens"] / 1e6 for k in idx_pts]
+    doge_means = [float(np.mean([sc[k]["target_nll"] for sc in doge_curves])) for k in idx_pts]
+
     arm_styles = [
-        ("token_proportional", "Token-prop.", OI["gray"], ":", "o"),
-        ("doge", "DoGE", OI["black"], "--", "s"),
-        ("doge_chunk_dsir_tilt4x", "DoGE + DSIR (20 core-s)", OI["green"], "-", "D"),
-        ("doge_chunk_tfidf_tilt4x", "DoGE + TF-IDF (35 core-s)", OI["blue"], "-", "^"),
-        ("doge_chunk_gzip_tilt4x", "DoGE + Gzip (6,963 core-s)", OI["vermillion"], "-", "v"),
+        ("doge_chunk_dsir_tilt4x", "DoGE+DSIR (20 core-s)", OI["green"], "-", "D"),
+        ("doge_chunk_tfidf_tilt4x", "DoGE+TF-IDF (35 core-s)", OI["blue"], "-", "^"),
+        ("doge_chunk_gzip_tilt4x", "DoGE+Gzip (6,963 core-s)", OI["vermillion"], "-", "v"),
     ]
     for arm, lbl, col, ls, mk in arm_styles:
         seed_curves = [v["curve"] for v in curves.values() if v["arm"] == arm]
-        # Use steps 1525, 3050, 4575, 6103 (indices 0, 1, 2, 4)
-        idx_pts = [0, 1, 2, 4]
-        toks = [seed_curves[0][k]["tokens"] / 1e6 for k in idx_pts]
-        means = [float(np.mean([sc[k]["target_nll"] for sc in seed_curves])) for k in idx_pts]
-        ax1.plot(toks, means, label=lbl, color=col, linestyle=ls, marker=mk, markersize=4.5, linewidth=1.4)
+        deltas = [float(np.mean([sc[k]["target_nll"] for sc in seed_curves])) - dm for k, dm in zip(idx_pts, doge_means)]
+        ax1.plot(toks, deltas, label=lbl, color=col, linestyle=ls, marker=mk, markersize=4.8, linewidth=1.45)
 
-    ax1.set_xlabel("Unique non-repeating tokens (M, 0% repetition)")
-    ax1.set_ylabel("Held-out PubMed NLL (nats/tok, $\\downarrow$ better)")
-    ax1.set_title("(a) Exp 19: 124M Non-Repeating Scale-Up")
+    ax1.axhline(0.0, color=OI["black"], linestyle="--", linewidth=0.9, label="DoGE baseline (0.0)")
+    ax1.set_xlabel("Non-repeating tokens (M, 0% within-run rep.)")
+    ax1.set_ylabel("$\\Delta$ PubMed NLL vs. DoGE (nats/tok, $\\downarrow$ better)")
+    ax1.set_title("(a) Exp. 19: 124M $\\Delta$ Target NLL vs. DoGE")
+    ax1.set_ylim(-0.0125, 0.0045)
     ax1.grid(True, linestyle="--", alpha=0.45)
-    ax1.legend(loc="upper right", frameon=True, framealpha=0.9, fontsize=6.8)
+    ax1.legend(loc="lower left", frameon=True, framealpha=0.92, fontsize=6.6)
 
-    # Panel (b): Exp 20 Qwen2.5-0.5B CPT downstream MCQ accuracy
-    benches = [
-        ("pubmedqa", "PubMedQA"),
-        ("medmcqa", "MedMCQA"),
-        ("mmlu_biomedical", "MMLU-Bio"),
-        ("arc_challenge", "ARC-C"),
-        ("hellaswag", "HellaSwag"),
+    # Panel (b): Exp 20 Contrast forest plot (Biomedical & General pooled accuracy, 2-way 95% CIs)
+    c_ids = [
+        ("D4_doge_vs_tokprop", "DoGE $-$ TokProp\n(positive control)"),
+        ("D3b_gzip_vs_doge", "Gzip $-$ DoGE"),
+        ("D1_gzip_vs_tfidf", "Gzip $-$ TF-IDF"),
+        ("D2_gzip_vs_dsir", "Gzip $-$ DSIR"),
     ]
-    x = np.arange(len(benches))
-    arms20 = [
-        ("base_unmodified", "Base (0-step)", OI["gray"]),
-        ("doge", "DoGE", OI["black"]),
-        ("doge_chunk_gzip_tilt4x", "DoGE+Gzip", OI["vermillion"]),
-        ("doge_chunk_tfidf_tilt4x", "DoGE+TF-IDF", OI["blue"]),
-        ("doge_chunk_dsir_tilt4x", "DoGE+DSIR", OI["green"]),
-    ]
-    w = 0.16
-    for j, (arm, lbl, col) in enumerate(arms20):
-        if arm == "base_unmodified":
-            vals = [d20["base_unmodified"]["downstream"][b] for b, _ in benches]
-        else:
-            vals = [d20["arm_summary"][arm]["per_benchmark_pp"][b] for b, _ in benches]
-        ax2.bar(x + (j - 2) * w, vals, width=w, color=col, edgecolor=OI["black"], linewidth=0.45, label=lbl)
+    cmap = {c["id"]: c for c in d20["contrasts"]}
+    y = np.arange(len(c_ids))
+    off = 0.14
+    for i, (cid, _) in enumerate(c_ids):
+        c = cmap[cid]
+        bm = c["biomedical_pooled_pp"]["mean"]
+        blo, bhi = c["biomedical_pooled_pp"]["twoway_ci95"]
+        gm = c["general_pooled_pp"]["mean"]
+        glo, ghi = c["general_pooled_pp"]["twoway_ci95"]
+        ax2.errorbar(bm, i - off, xerr=[[bm - blo], [bhi - bm]], fmt="o", color=OI["blue"],
+                     ecolor=OI["blue"], elinewidth=1.2, capsize=2.8, markersize=4.8,
+                     label="Biomedical (3,089 items)" if i == 0 else None)
+        ax2.errorbar(gm, i + off, xerr=[[gm - glo], [ghi - gm]], fmt="s", color=OI["orange"],
+                     ecolor=OI["orange"], elinewidth=1.2, capsize=2.8, markersize=4.5,
+                     label="General (2,172 items)" if i == 0 else None)
 
-    ax2.set_xticks(x)
-    ax2.set_xticklabels([b[1] for b in benches], rotation=12, ha="right")
-    ax2.set_ylabel("Accuracy (%, $\\uparrow$ better)")
-    ax2.set_ylim(24, 65)
-    ax2.set_title("(b) Exp 20: Qwen2.5-0.5B CPT Downstream")
-    ax2.grid(True, axis="y", linestyle="--", alpha=0.45)
-    ax2.legend(loc="upper right", ncol=2, frameon=True, framealpha=0.9, fontsize=6.6)
+    ax2.axvline(0.0, color=OI["black"], linestyle="--", linewidth=0.9)
+    ax2.set_yticks(y)
+    ax2.set_yticklabels([lbl for _, lbl in c_ids], fontsize=7.4)
+    ax2.invert_yaxis()
+    ax2.set_xlim(-1.15, 0.95)
+    ax2.set_xlabel("$\\Delta$ Pooled Accuracy (pp, 2-way 95% CI, $\\rightarrow$ favors A)")
+    ax2.set_title("(b) Exp. 20: Qwen2.5-0.5B Downstream CIs")
+    ax2.grid(True, axis="x", linestyle="--", alpha=0.45)
+    ax2.legend(loc="lower left", frameon=True, framealpha=0.92, fontsize=6.6)
 
     fig.tight_layout(w_pad=1.4)
     fig.savefig(FIG_DIR / "fig4_scaleup_and_cpt.pdf")

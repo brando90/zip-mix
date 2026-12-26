@@ -1,0 +1,247 @@
+warning: --mode plan has no effect while slash command expansion is disabled.
+**TLDR-start:** [zip-mix: ICML 2027 area-chair audit] You asked for a read-only, adversarial review of the paper in `icml_2027_compression_not_special`, checked against the receipt JSONs from Experiments 17–20.
+**TLDR-start:** [zip-mix: ICML 2027 area-chair audit] Read-only, adversarial review of *Compression Alignment Is Not Special: Mechanistic, Controlled, and Non-Repeating Evidence on Validation-Guided Pretraining Mixtures*, checked against the receipt JSONs from Experiments 17–20.
+
+# Area Chair review: *Compression Alignment Is Not Special*
+
+No repository files were edited. I ran `verify_numbers.py` and it printed PASS. That PASS is weak evidence, for the reasons in §1.3.
+
+**Terms used below.**
+- **NCD** is normalized compression distance.
+- **NLL** is negative log-likelihood in nats per token; lower is better.
+- **CI** is a 95% confidence interval. "Two-way" means it resamples both seeds and evaluation blocks or items.
+- **DSIR** is Data Selection via Importance Resampling.
+- **DoGE** is Domain reweighting with Generalization Estimation.
+- **TF-IDF** is term frequency × inverse document frequency.
+- **CPT** is continual pretraining.
+- **ES** is Efraimidis–Spirakis weighted sampling without replacement.
+- **pp** is percentage points.
+- **n/p** is the count of seeds where the difference is negative / positive.
+
+Every contrast is A − B. A negative value favors A.
+
+**Bottom line:** The prose does not honestly reflect the receipts. The pre-registered predictions that would support the title were falsified, and the paper never reports this:
+- **Exp. 19 S3/S4:** gzip beat both lexical scorers by more than the pre-registered −0.005 bound.
+- **Exp. 17 M1:** two of three targets crossed the same bound.
+
+The title, the abstract's framing and practical guidance (3) all conflict with the paper's largest and most realistic pretraining experiment.
+
+---
+
+## 1. Receipt-to-LaTeX numbers and citations
+
+### 1.1 Numbers that are wrong, mislabeled or ambiguous
+
+| # | Claim in `body.tex` | Receipt | Problem |
+|---|---|---|---|
+| N1 | "65–72% of DEFLATE savings come from single-byte Huffman" ([L1](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L1), [L52](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L52), Fig. 1a, Table 5) | Reported values are `1 − median_lz77_fraction_of_ic` = 0.7167 / 0.6472 / 0.6861. `mean_huffman_fraction_of_ic` = **0.5805 / 0.4148 / 0.5125** | The statistic is unlabeled. By the mean, Huffman coding explains **41–58%**, and less than half on legal. Say "median per chunk" or report both. |
+| N2 | Exps. 19–20 "3.75B unique tokens"; section title "3.0B Unique Tokens" ([L14](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L14), [L126](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L126)) | Exp. 19 `manifest.json`: one pool of 600,000 chunks = **307.2M tokens**. Exp. 20 draws from the same pool. | At most 307.2M distinct tokens exist. "3.0B / 3.75B" is tokens *processed*, not unique. |
+| N3 | "gzip, TF-IDF, and DSIR are identical to 0.00006 nats/token" | TF-IDF − DSIR = 2.269579 − 2.269504 = **0.000075** | The largest pairwise gap rounds to 0.00008. Only the gzip − TF-IDF gap (D1) is 0.00006. |
+| N4 | "MMLU-Biomedical +1.23 pp" ([L171](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L171)) | 33.4558 − 32.2314 = **+1.2244** | Should be **+1.22**. The paper subtracted already-rounded table values. |
+| N5 | DSIR vs DoGE on PubMed "−0.0388" | `S_dsir_vs_doge` = −0.038750 | Exactly on a rounding boundary; the receipt prints −0.0387. Use the receipt value. |
+| N6 | "±0.5 pp two-way CI widths" ([L176](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L176)) | Half-widths are 0.49–0.71 pp (D2 is [−0.65, +0.71]) | This understates the uncertainty. The full widths are 1.0–1.4 pp. |
+| N7 | Table 4: arm rows labeled "Bio (%)", contrast rows labeled "Bio" | Arm rows use `biomedical_macro_pp`. Contrast rows use **`biomedical_pooled_pp`**. | Two different metrics share one column. The pre-registered primary metric is the **macro** average (Exp. 20 `PREREG.md` §2). This is an undisclosed deviation. |
+| N8 | "within-domain tilts add −0.0039 to −0.0092" (Fig. 4 caption; Discussion (1)) | DSIR − DoGE (S2b) = **−0.0024**, CI [−0.0057, +0.0011] | The weakest tilt is left out. The honest range is −0.0024 to −0.0092. |
+| N9 | "all CPT arms improve biomedical accuracy over Base (+0.83 pp macro)" | Gains run from +0.75 (token-proportional) to +0.84 (TF-IDF) | Only DoGE is +0.83, and no CI is reported against the base model. |
+| N10 | "no general-capability loss (37.85% → 38.08%)" | gzip arm 37.73, DSIR arm 37.84 (both below base 37.85); D3b general −0.35 [−0.94, +0.18] | True for DoGE only. |
+| N11 | "200–350× scoring-cost penalty" | 6,963 / 35.2 = 198×; 6,963 / 19.5 = **357×** | The timings come from the Slurm log `e19_prep_57068774.out`, which is **not in any receipt JSON**. The accounting is also asymmetric: gzip is 16 cores × wall-clock, assuming full use; TF-IDF/DSIR are single-process wall-clock. |
+| N12 | "Holm–Bonferroni exact sign tests within each pre-registered primary family" ([L27](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L27)) | Exp. 17 `holm_sign_p` is at least **0.0547** for every M1–M7 contrast on every target. With 3 seeds (Exps. 19–20), the smallest possible two-sided sign p is 0.25. | No primary contrast in the paper passes the stated Holm test. The paper asserts the test but never reports its results. |
+| N13 | "+0.010 guard" | Not in Exp. 17 `PREREG.md`. Exp. 19 `PREREG.md` calls it a "historical guard". | The threshold has no anchor in this paper. |
+| N14 | Exp. 19 contrast IDs | Pre-registered S5 = the broad-NLL guard. The paper's S5 = DoGE − token-proportional. S2b is not pre-registered. | Pre-registered IDs were relabeled without saying so. |
+| N15 | Code M2 cited with a seed-only CI; PubMed M2 cited with a two-way CI ([L110](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L110), [L112](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L112)) | Code M2 two-way CI = [−0.0038, +0.0343]; code M6 two-way CI = [−0.0218, +0.0058] | The paper switches to the narrower interval exactly when the two-way CI crosses zero. |
+| N16 | "high-CR chunks ($C(d)>C(v)$, 30–63%)" | `frac_sample_cx_gt_mean_cy` compares each chunk with the *mean* $C(v)$ | Numerically right, but the comparison is not per pair. The direction of "CR" (compression ratio) is never defined: a larger $C(d)$ means a *lower* raw/compressed ratio. |
+| N17 | Exp. 20 "50.0M unique tokens" for Qwen | `train_cpt.py` decodes GPT-2 chunks and re-tokenizes them with the Qwen tokenizer (`truncation=True, max_length=512`) | The count is in GPT-2 tokens. The real Qwen token count was never recorded. |
+
+### 1.2 Checked and correct against the receipts
+
+- **Exp. 17:** all M1–M7 means, two-way CIs and n/p values; all 60 arm means; FreeLaw −0.0996; M6 FreeLaw +0.0525 and USPTO −0.0165; code broad +0.0070 → −0.0075; DSIR broad +0.0029 / +0.0059 / −0.0020; dense broad +0.0155; legal −0.0685 and code −0.0508.
+- **Exp. 18:** partial ρ values; 1.11e-16; 2,449 chunks and 470,208 pairs; 39.5/60.5 base shares; 81.8%; 6.90 / 2.69 / 2.30 / 2.36; T2 gap ranges; bz2/lzma ρ = 0.69–0.84; document-vs-chunk ρ.
+- **Exp. 19:** all S-contrast means, two-way CIs, broad deltas and n/p values; 830 duplicates and 13,862 decontaminated documents.
+- **Exp. 20:** D1/D2/D3b/D4 NLL and biomedical CIs; general retention for D1, [−0.78, +0.26]; base-model values; Table 7; and the 875 + 240 + 15 + 15 = 1,145 run total.
+
+### 1.3 Weaknesses of `verify_numbers.py` and `make_figures.py`
+
+- `verify_numbers.py` checks only that each number appears *somewhere* in the file. Strings like `+0.0009` or `0.0052` occur several times, so it cannot catch a number in the wrong cell or with the wrong label. Its "PASS: 100%" is overstated.
+- It skips every derived number (12×, 200–350×, +0.83, +1.23, 3.75B, the 0.00006 claim, every range), all numbers from Exps. 02–16, the Holm p-values, n/p splits and the Exp. 20 general-retention CIs.
+- It hard-codes the Huffman share as `1 − median LZ77 fraction`, which builds the N1 mislabel into the check.
+- **Exps. 02–16 are unverified.** A string search of the committed Markdown and JSON for Exps. 02–16 found no match for "107%", "195,000", "60/60", "71/72" or "28/28". They may be phrased differently, but nothing in the repository currently backs these numbers.
+- `make_figures.py` (around L205–208) hard-codes the Exp. 13/15 broad-NLL values for Fig. 3b ("from main.tex/Exp13") instead of reading receipts.
+
+### 1.4 `refs.bib`
+
+- **Cited in the text but missing from the bibliography:** Chinchilla (Hoffmann et al., 2022), GPT-2 (Radford et al., 2019), Group DRO (Sagawa et al., 2020), FineWeb-Edu and DCLM (both named in §5.1), Holm (1979), AdamW, Huffman (1952), LZ77 (Ziv & Lempel, 1977), and the GPT-3 13-gram decontamination procedure (Brown et al., 2020).
+- **Missing related work a reviewer will expect** (bibliographic details still to be checked):
+  - Compression for data selection or scaling: Entropy Law (Yin et al., 2024); *gzip Predicts Data-dependent Scaling Laws* (Pandey, 2024); *Language Modeling Is Compression* (Delétang et al., 2024); *Compression Represents Intelligence Linearly* (Huang et al., 2024).
+  - Critiques of gzip text classification (e.g., Opitz, 2023).
+  - Selection baselines: DsDm, LESS, QuRating, perplexity correlations; the Albalak et al. (2024) data-selection survey; Aioli.
+- `xiao2023bge`: the author list is cut short (Defu Lian and Jian-Yun Nie are missing), and the paper appeared at SIGIR 2024.
+- `ye2024mixinglaws`: check the author order; I believe Zhou comes before Zhan.
+- `collet2016zstd`: the key says 2016 but the entry is RFC 8878 (2021). Cosmetic only.
+- `zipfit2024`: check whether a peer-reviewed version now exists.
+- The paper uses numeric `plainnat` citations; ICML uses author-year style through `icml2027.bst`.
+
+---
+
+## 2. Confounds, statistical flaws and overclaims
+
+### 2.1 Pre-registered predictions are hidden, and most of them failed
+
+| Exp. | Pre-registered prediction | Outcome | Reported in the paper? |
+|---|---|---|---|
+| 19 S1/S2 | Tilt gain over DoGE **< −0.010** | −0.0039 and −0.0092: **both fail** | No. Reported as "survives". |
+| 19 S3/S4 | gzip − TF-IDF **≥ −0.005**; TF-IDF and DSIR match or beat gzip | −0.0052 and −0.0067, 3/3 seeds each: **falsified, in favor of compression** | No. Framed as an "honest nuance". |
+| 19 design | 250M tokens per run (~2.0 tokens/param) | 200M (1.6) | Not disclosed as a deviation. |
+| 17 M1 | gzip − TF-IDF max ≥ −0.005 on **all 3** targets | Legal −0.0071, code −0.0087: **threshold violated** (CIs cross zero) | No. |
+| 17 M3 | −0.003 to −0.012 | Legal **−0.0443**, far outside | No. |
+| 17 M5 | zstd within ±0.006 of gzip | Legal +0.0097, code +0.0164: **fail** | No. |
+| 17 M7 | Dense matches or beats gzip on all 3 | Fails on legal and code | No. |
+| 17 design | `cuda`/`bf16` | Ran on `mps`/`fp32` | Not disclosed. |
+| 18 P3 | gzip correlates more with character and BPE TF-IDF than with Huffman-only | Within-domain ρ with BPE TF-IDF max is 0.17–0.27, **below** ρ with Huffman-only (0.34–0.41) on all 3 targets: **fails** | **Dropped entirely.** |
+| 18 T2 (second part) | Removing the denominator ($I_C/C(v)$) cuts the B4–B5 gap by at least 50% | The ratio is **1.21 / 1.09 / 1.13**: the gap *grows* | No. Only the Huffman part of T2 is reported. |
+| 18 sample size | 5,000 chunks | 2,449 | Not disclosed. |
+| 20 design | Pool of 1,000,000 chunks; macro-average primary metric | 600,000 chunks; pooled CIs | Not disclosed. |
+
+Calling the work "all new experiments pre-registered" while leaving these outcomes out is the paper's most serious integrity risk. Also, the pre-registrations are git commits by the authors made minutes before the runs (Exp. 18: 14:48 → results at 14:52). Describe them as "time-stamped commits", not as registered reports.
+
+### 2.2 Exp. 19 (124M, non-repeating): the strongest evidence points against the title
+
+- **The paper's own best comparator at this scale loses to gzip.** In Exp. 17 on PubMed, TF-IDF *centroid* beats TF-IDF max (M4 +0.0134, 0/8 seeds). It also beats chunk gzip max (+0.0106, two-way CI [+0.0003, +0.0206]). So excuse (ii) at [L142](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L142), that Exp. 19 used the weaker TF-IDF variant, is contradicted on this very target. Exp. 19 shows a reversal between scale and granularity regimes, and DSIR goes from first (Exp. 17) to last (Exp. 19).
+- **The sampler saturates.** Each run draws 390,592 of 600,000 chunks (65.1%) without replacement. I simulated the committed `sample_without_replacement_es` with seed 200's DoGE weights (PubMed Abstracts 0.1591, PubMed Central 0.1414):
+  - DoGE's realized target mass is about **24.7%**, not the nominal 30.05%.
+  - The nominal 4× tilt gives a top-decile vs bottom-decile inclusion ratio of only **1.6–1.7× in the target domains** and about 2.1× elsewhere.
+  - At Exp. 20's 16% sampling fraction, the ratio recovers to about 3×.
+  - So "4× tilt" and "domain mass fixed to DoGE" are both false in Exp. 19. Per-run `mixture.json` files (which record `domain_counts_trained`) exist but are not committed, so the realized mixtures cannot be checked.
+- **Three seeds are not enough.** Two-way bootstrap CIs over 3 seeds undercover. Seed-level t-intervals (df = 2), computed from `per_seed`:
+  - S1 TF-IDF − DoGE: [−0.0098, +0.0020]
+  - S2 gzip − DoGE: [−0.0202, +0.0018]
+  - S3 gzip − TF-IDF: [−0.0110, +0.0005]
+  - Only S4 (gzip − DSIR) and S5 (DoGE − token-proportional) exclude zero.
+
+  The repository's own rule is to report uncertainty across seeds. Under that rule, "tilting survives zero repetition" **is not established**.
+- **The broad-NLL "improvement" is measured against DoGE, which itself costs +0.0053.** Against token-proportional sampling, the gzip tilt is +0.0008 *worse* on broad NLL and TF-IDF is −0.0016.
+- **"An artifact of repeating chunks" ([L142](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L142), Fig. 3b) is not tested.** Model scale, tokenizer, sequence length, data pool and sampling fraction all change at once, and there is no repeating-pool control at 124M. Fig. 3b's own Exp. 15 TF-IDF bar (−0.0005) already shows no broad penalty under repetition.
+- 1.6 tokens per parameter is about 12× below Chinchilla's 20, and there is a single target and a single tilt strength.
+
+### 2.3 Exp. 20 (Qwen2.5-0.5B CPT) cannot discriminate between scorers
+
+- The intervention is too weak. The scorer arms differ by **≤ 0.000075 nats/token**, so no downstream difference could be expected. A null here says nothing about scorer quality, and "indistinguishable" is not "equivalent": there is no equivalence margin and no TOST (two one-sided tests).
+- The benchmarks sit near floor:
+  - MedMCQA 28.9–30.5% (chance 25%) and MMLU-Biomedical 32–34% (chance 25%), zero-shot with length normalization.
+  - PubMedQA 58.1–58.7%, near the majority-class rate, and **every CPT arm is ≤ the base model** on PubMedQA.
+- DoGE weights are reused from Exp. 19's 30M GPT-2 proxy and were never re-estimated for Qwen.
+- The base-vs-CPT gains (+0.83 pp and so on) have no CI.
+- The D3 contrasts are called "statistically nonzero", but the Exp. 20 JSON has no `per_seed` field, so a seed-level check is impossible.
+
+### 2.4 Exp. 17 (5.29M parameters, 8.39M tokens, repeating pool)
+
+- "DSIR dominates" / "ranks first on 3/3":
+  - That is a point-estimate ranking. On legal it leads gzip by 0.0009, CI [−0.0091, +0.0114].
+  - The PubMed lead comes entirely from **PubMed Central** (M2 +0.0407) and is zero on Abstracts (+0.0001).
+- The "DSIR" here is a mean hashed log-ratio score used as a rank inside a 4× tilt. It is **not importance resampling**. Label it "DSIR-style hashed n-gram score".
+- The abstract's "removing the NCD denominator improves gzip on PubMed (−0.0052) and code (−0.0083)" leaves out two things:
+  - Both are non-significant (two-way CIs cross zero; Holm p = 1.0 and 0.35).
+  - On legal, removal **significantly hurts**: +0.0177, CI [+0.0054, +0.0313], 0/8 seeds.
+- "Causal test of Theorem 1" is the wrong name. An algebraic identity cannot be causally tested; M6 is an ablation.
+- "Dense outperforms gzip on PubMed (+0.0109)": the CI crosses zero. "Fails sharply on code (−0.0155, 8/0)": the CI is [−0.0317, +0.0019], also crossing zero.
+
+### 2.5 Exp. 18 and Theorem 1
+
+- **The theorem is a one-line rearrangement** of Cilibrasi & Vitányi's definition. Calling it a "Theorem" and checking it "to machine precision" will draw criticism. Demote it to a Proposition or Remark.
+- "Holding $I_C$ fixed while $C(d)$ grows" is not a realizable intervention, because $I_C$ is bounded by roughly $\min(C(d), C(v))$ plus overhead.
+- In the boundary case $C(d) \le C(v)$, the score is $I_C/C(v)$ and does not depend on $C(d)$ directly. There is a kink at equality.
+- Under max-over-64 aggregation, what matters is the *argmax* block's $C(v)$, not the mean $C(v)$.
+- Only one concatenation order, $C(d \| v)$, is used, and real compressors violate the NCD axioms on short strings. The 32 KB window does not matter at 0.5–3 KB inputs, but it would for full documents.
+- **The partial ρ given $I_C$ is mechanically negative.** Correlating a ratio with its own denominator while controlling for its numerator produces a spurious correlation. The informative control is unreported: partial ρ given BPE TF-IDF max is **+0.52 / +0.18 / −0.22**. On PubMed, larger $C(d)$ raises $1 - \mathrm{NCD}$.
+- **The Huffman share has no null baseline.** `analyze_mechanistic.py` uses `zlib` with `wbits=15`, so every $I_C$ includes a constant 6-byte container saving plus saved block-header bits. In a toy check on unrelated 550-byte pairs (LaTeX vs Python), I got $I_C$ ≈ 37 B, of which ≈ 18 B (about 52%) survives Huffman-only coding. A shuffled or unrelated-pair baseline is required before calling these "shared frequencies".
+- **A share of bytes is not a share of ranking signal.** Ranking is what the tilt uses. Within-domain ρ(gzip, Huffman-only) is only 0.34–0.41, and ρ(gzip, BPE TF-IDF max) and ρ(gzip, DSIR) are 0.17–0.27. Both contradict "NCD behaves as a … lexical scorer" ([L21](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L21), [L43](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L43)).
+- "Max pooling cuts the imbalance" holds on legal only. On code, TF-IDF max *raises* sub-domain concentration from 1.19× to **4.04×**. Also, gzip concentration was computed on the 2,449-chunk sample while TF-IDF used the full pool, so the two are not comparable. bz2 and lzma were run on a 600-chunk subsample; the paper does not disclose this.
+
+### 2.6 Sentences that overstate the evidence
+
+| Location | Sentence | Why it overstates |
+|---|---|---|
+| Title, [L1](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L1) | "Compression Alignment Is Not Special"; "hypothesis is *refuted*" | Exp. 19's pre-registered S3/S4 test falsified that position. |
+| [L1](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L1), [L175](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L175) | "survives zero-repetition … improves broad NLL too" | The pre-registered threshold failed, the seed-level t-intervals cross zero, and the gain is relative to DoGE. |
+| [L142](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L142) | "demonstrating that the broad-NLL cost … was largely an artifact of repeating chunks" | No controlled test; five variables change at once. |
+| [L175](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L175) | "(3) Use DSIR or TF-IDF … lexical scorers dominate" | DSIR was the worst tilt at 124M. Only cost argues for lexical scorers there. |
+| [L178](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L178) | "no consistent practical advantage … without sacrificing model quality" | gzip had the best target NLL at 124M. |
+| [L110](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L110), Fig. 2 | "DSIR dominates", "compression still never outperforms lexical DSIR" | Wins only on point estimates; legal is +0.0009; a single sub-domain drives PubMed. |
+| [L109](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L109) | "massive −0.0443", "eliminate … completely", "decisive" | Tone. With Holm correction, nothing reaches significance. |
+| [L171](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L171) | "continual pretraining itself works cleanly" | +0.75 to +0.84 pp near chance, with no CI. |
+| Intro item 2 | "exposing a mechanical compressibility denominator bias" | Removing the denominator *increases* the CR-bin gap, and the effect on ranking is target-dependent. |
+
+---
+
+## 3. ICML 2027 formatting, presentation and anonymization
+
+- **Desk-reject risk:** neither `icml2027_anon.tex` nor `main.tex` uses `icml2027.sty`. They use `article` with 0.75 in margins, numeric citations, no line numbers and no ICML submission footer, so page-limit compliance cannot be judged. The main body ends on page 6 of this layout; I estimate about 7 pages in the ICML layout, which is under 8. Unverified until compiled with the real template.
+- The Impact Statement is correctly placed after the main text and before the references, but its content overclaims (see §2.6).
+- **Anonymization leaks:**
+  - "tested by Zip-Mix" ([L7](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L7)) together with "documented in the repository" ([L176](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L176)) and lab-notebook experiment numbers (02–20) leads straight to `github.com/brando90/zip-mix`.
+  - The ZIP-FIT author overlap reinforces the link.
+  - Exp. 19's `PREREG.md` references an `arxiv_2026_compression_not_special` draft.
+  - Strip the untracked `qa/` folder and `main.tex` from the supplement.
+  - The PDF metadata is clean.
+- **Figures:**
+  - Fig. 2: the legal and code panel titles overlap ("(125 blocksCode:"), and error bars appear on only 4 of 9 bars.
+  - Fig. 3a: the title is clipped ("(5.29M") and labels collide ("Doc gzip TF-IDF max", "TF-IDF c").
+  - Fig. 4a: the y-range of 3.2–4.0 hides every effect under 0.01; plot the difference from DoGE instead.
+  - Fig. 4b: no error bars.
+- **Tables:** Table 2 is overfull by 20.9 pt and the Appendix A proof equation by 54 pt; the equation visibly runs into the margin. Table 4 mixes two metrics (N7) and has no CI column for general retention.
+- **Typesetting glitches:** "(2 × –4×)" and "−0.0039 to − 0.0092" at [L175](file:///Users/brandomiranda/zip-mix/paper_latex_and_notes/icml_2027_compression_not_special/body.tex#L175).
+- **Writing:**
+  - The abstract is about 300 words and packed with numbers.
+  - Internal "Exp. NN" numbering means nothing to a reader, and gaps (Exps. 01, 03, 05–07, 10, 12, 14) invite questions about selective reporting.
+  - "Honest nuance" is self-congratulatory.
+
+---
+
+## 4. Prioritized fixes
+
+**P0 (must fix before submission)**
+1. [p 10/10] Add a "Pre-registered predictions vs outcomes" table covering every row of §2.1, including the dropped Exp. 18 P3 and the T2 debiasing part. Disclose every design deviation: 250M → 200M tokens, bf16 → fp32, 1M → 600k pool, macro → pooled metric, 5,000 → 2,449 chunks.
+2. [p 10/10] Retitle and reframe so the paper matches Exp. 19. Example: "Is Compression Special for Validation-Guided Data Mixing? Rarely, Slightly, and Expensively." Rewrite the abstract, Discussion (3) and the Impact Statement to match.
+3. [p 10/10] Report the Holm results, including that no Exp. 17 primary contrast passes (minimum 0.0547). Add seed-level t-intervals to Tables 3 and 4. Remove "survives" unless the seed-level CI excludes zero.
+4. [p 9/10] Fix N1–N17 in `body.tex`: label the median, use 307.2M distinct tokens, 0.00008, +1.22, ±0.5–0.7 pp, include DSIR in the tilt range, use one metric in Table 4, and use one CI type throughout.
+5. [p 9/10] Switch to `icml2027.sty` with anonymous mode, line numbers and author-year `.bst`. Remove "Zip-Mix", "the repository" and the experiment-number gaps.
+6. [p 9/10] Commit the per-run `mixture.json` files and the scoring-time logs as receipts. Report realized domain counts and the effective tilt ratio in Exp. 19.
+
+**P1**
+7. [p 8/10] Exp. 18: add an unrelated-pair or shuffled-byte null for $I_C$; use raw DEFLATE (`wbits=-15`); report partial ρ given BPE TF-IDF max and the 4.04× code concentration; demote Theorem 1 to a Proposition.
+8. [p 8/10] Extend `verify_numbers.py`: check numbers in context (table cell or sentence regex), check derived numbers, Holm p and n/p, and read Exps. 02–16 receipts. Have `make_figures.py` read the Exp. 13/15 values from receipts.
+9. [p 7/10] Rename "DSIR" to "DSIR-style score"; rename "Causal test" to "Ablation"; delete "dominates", "massive", "decisive" and "honest".
+10. [p 7/10] Add the missing citations in §1.4 and fix C-Pack and the data mixing laws author order.
+
+**P2**
+11. [p 6/10] Fix the figure overlaps, add error bars, and redraw Fig. 4a as a difference from DoGE.
+12. [p 5/10] Fold §5.1 into one paragraph and move Table 1 to the appendix.
+
+**A test that would settle the title (would change my score).** Rerun Exp. 19 with:
+- ≥ 5 seeds and ≥ 2 targets (add legal or code);
+- arms: gzip max, gzip mean, TF-IDF max, TF-IDF centroid and DSIR;
+- a pool of ≥ 1.5M chunks, so each run samples ≤ 25%.
+
+Decide in advance:
+- If gzip beats the best lexical scorer with both the two-way CI and the seed-level CI excluding zero on ≥ 2 targets, the title is wrong.
+- Otherwise, the title stands.
+
+Exp. 19 took 26.3 min per run on an L40S, so 2 targets × 5 arms × 5 seeds = 50 runs ≈ 22 GPU-hours; 3 targets with DoGE ≈ 40 GPU-hours. The pool rebuild is extra.
+
+---
+
+## 5. Verdict
+
+| | As is | After text, table and figure fixes | After the decisive experiment |
+|---|---|---|---|
+| ICML 2027 Main Track score (1–10) | **3** (reject) | **4** (weak reject) | **5–6** (borderline) |
+| Acceptance probability | ~5% | ~10–15% | ~20–30% |
+
+These are subjective estimates; I have no base-rate data.
+
+**Readiness: (c), more experiments are needed first.** Text fixes alone would leave a paper whose main claim its own most realistic pretraining experiment contradicts. The remaining evidence is too weak to carry the claim: 5.29M-parameter models, a 0.5B CPT run that cannot discriminate between scorers, and a near-trivial identity.
+
+**Outstanding Paper:** effectively zero chance (< 1%). The work is careful engineering of a small-scale negative result. It hides its falsified predictions, uses an algebraic rearrangement as its theory, stops at 124M parameters and 1.6 tokens per parameter, and leaves one key experiment both saturated and underpowered. The 240-run matched-granularity factorial and the decision to pre-register are real strengths, but they become credible only once the outcomes are reported in full.
+
+**What I did not check:** the Exps. 02–16 numbers beyond string search; bibliography entries online; a compile with the ICML template; seed-level Exp. 20 contrasts (no `per_seed` in its JSON). The sampler and DEFLATE-overhead checks are in-memory simulations on toy or synthetic inputs, not on the actual corpus.
+
+**TLDR-end:** [zip-mix: ICML 2027 area-chair audit] Score 3/10 as is, about 5% to get in, and verdict (c): it needs more experiments, with effectively no Outstanding Paper chance. Many headline numbers are mislabeled, wrong or have no receipt. Unreported failed pre-registered predictions contradict the title, especially Exp. 19 S3/S4. Exp. 19's sampler saturates, which weakens the nominal 4× tilt to about 1.6× in the target domains. With 3 seeds, the seed-level intervals cross zero. The paper is not in the ICML template and leaks its anonymity. The P0 fixes and a roughly 22–40 GPU-hour rerun are listed above; no files were edited.

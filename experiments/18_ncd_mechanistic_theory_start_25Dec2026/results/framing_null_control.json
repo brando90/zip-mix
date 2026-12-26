@@ -1,0 +1,234 @@
+{
+  "n_pairs_per_target": 500,
+  "seed": 20261226,
+  "targets": {
+    "pubmed": {
+      "mean_chunk_bytes": 442.7,
+      "mean_dev_bytes": 484.7,
+      "real_pairs": {
+        "zlib_wbits15": {
+          "mean_ic_deflate_bytes": 37.582,
+          "median_ic_deflate_bytes": 39.0,
+          "mean_ic_huffman_bytes": 26.558,
+          "median_ic_huffman_bytes": 30.0,
+          "mean_ic_lz77_delta_bytes": 11.024,
+          "median_ic_lz77_delta_bytes": 11.0,
+          "mean_huf_over_def_ratio": 0.7457,
+          "median_huf_over_def_ratio": 0.7368
+        },
+        "raw_deflate_wbits_neg15": {
+          "mean_ic_deflate_bytes": 31.582,
+          "median_ic_deflate_bytes": 33.0,
+          "mean_ic_huffman_bytes": 20.558,
+          "median_ic_huffman_bytes": 24.0,
+          "mean_ic_lz77_delta_bytes": 11.024,
+          "median_ic_lz77_delta_bytes": 11.0,
+          "mean_huf_over_def_ratio": 0.6545,
+          "median_huf_over_def_ratio": 0.6914
+        }
+      },
+      "byte_shuffled_pairs": {
+        "zlib_wbits15": {
+          "mean_ic_deflate_bytes": 20.874,
+          "median_ic_deflate_bytes": 22.0,
+          "mean_ic_huffman_bytes": 26.558,
+          "median_ic_huffman_bytes": 30.0,
+          "mean_ic_lz77_delta_bytes": -5.684,
+          "median_ic_lz77_delta_bytes": -7.0,
+          "mean_huf_over_def_ratio": 1.2414,
+          "median_huf_over_def_ratio": 1.2857
+        },
+        "raw_deflate_wbits_neg15": {
+          "mean_ic_deflate_bytes": 14.874,
+          "median_ic_deflate_bytes": 16.0,
+          "mean_ic_huffman_bytes": 20.558,
+          "median_ic_huffman_bytes": 24.0,
+          "mean_ic_lz77_delta_bytes": -5.684,
+          "median_ic_lz77_delta_bytes": -7.0,
+          "mean_huf_over_def_ratio": 1.4598,
+          "median_huf_over_def_ratio": 1.3889
+        }
+      },
+      "iid_ascii_null_pairs": {
+        "zlib_wbits15": {
+          "mean_ic_deflate_bytes": 27.408,
+          "median_ic_deflate_bytes": 27.0,
+          "mean_ic_huffman_bytes": 28.218,
+          "median_ic_huffman_bytes": 28.0,
+          "mean_ic_lz77_delta_bytes": -0.81,
+          "median_ic_lz77_delta_bytes": -1.0,
+          "mean_huf_over_def_ratio": 1.0345,
+          "median_huf_over_def_ratio": 1.0357
+        },
+        "raw_deflate_wbits_neg15": {
+          "mean_ic_deflate_bytes": 21.408,
+          "median_ic_deflate_bytes": 21.0,
+          "mean_ic_huffman_bytes": 22.218,
+          "median_ic_huffman_bytes": 22.0,
+          "mean_ic_lz77_delta_bytes": -0.81,
+          "median_ic_lz77_delta_bytes": -1.0,
+          "mean_huf_over_def_ratio": 1.0461,
+          "median_huf_over_def_ratio": 1.0455
+        }
+      },
+      "excess_above_iid_raw_deflate": {
+        "mean_excess_deflate_bytes": 10.174,
+        "mean_excess_huffman_bytes": -1.66,
+        "mean_excess_shuffled_huffman_bytes": -1.66,
+        "excess_huffman_fraction_of_excess_deflate": -0.1632
+      }
+    },
+    "legal_patent": {
+      "mean_chunk_bytes": 436.8,
+      "mean_dev_bytes": 505.9,
+      "real_pairs": {
+        "zlib_wbits15": {
+          "mean_ic_deflate_bytes": 36.01,
+          "median_ic_deflate_bytes": 38.0,
+          "mean_ic_huffman_bytes": 24.702,
+          "median_ic_huffman_bytes": 29.0,
+          "mean_ic_lz77_delta_bytes": 11.308,
+          "median_ic_lz77_delta_bytes": 11.0,
+          "mean_huf_over_def_ratio": 0.6608,
+          "median_huf_over_def_ratio": 0.7209
+        },
+        "raw_deflate_wbits_neg15": {
+          "mean_ic_deflate_bytes": 30.01,
+          "median_ic_deflate_bytes": 32.0,
+          "mean_ic_huffman_bytes": 18.702,
+          "median_ic_huffman_bytes": 23.0,
+          "mean_ic_lz77_delta_bytes": 11.308,
+          "median_ic_lz77_delta_bytes": 11.0,
+          "mean_huf_over_def_ratio": 0.5039,
+          "median_huf_over_def_ratio": 0.6667
+        }
+      },
+      "byte_shuffled_pairs": {
+        "zlib_wbits15": {
+          "mean_ic_deflate_bytes": 18.92,
+          "median_ic_deflate_bytes": 21.0,
+          "mean_ic_huffman_bytes": 24.702,
+          "median_ic_huffman_bytes": 29.0,
+          "mean_ic_lz77_delta_bytes": -5.782,
+          "median_ic_lz77_delta_bytes": -6.0,
+          "mean_huf_over_def_ratio": 1.3403,
+          "median_huf_over_def_ratio": 1.3182
+        },
+        "raw_deflate_wbits_neg15": {
+          "mean_ic_deflate_bytes": 12.92,
+          "median_ic_deflate_bytes": 15.0,
+          "mean_ic_huffman_bytes": 18.702,
+          "median_ic_huffman_bytes": 23.0,
+          "mean_ic_lz77_delta_bytes": -5.782,
+          "median_ic_lz77_delta_bytes": -6.0,
+          "mean_huf_over_def_ratio": 1.4488,
+          "median_huf_over_def_ratio": 1.4444
+        }
+      },
+      "iid_ascii_null_pairs": {
+        "zlib_wbits15": {
+          "mean_ic_deflate_bytes": 27.388,
+          "median_ic_deflate_bytes": 27.0,
+          "mean_ic_huffman_bytes": 28.158,
+          "median_ic_huffman_bytes": 28.0,
+          "mean_ic_lz77_delta_bytes": -0.77,
+          "median_ic_lz77_delta_bytes": -1.0,
+          "mean_huf_over_def_ratio": 1.0325,
+          "median_huf_over_def_ratio": 1.0357
+        },
+        "raw_deflate_wbits_neg15": {
+          "mean_ic_deflate_bytes": 21.388,
+          "median_ic_deflate_bytes": 21.0,
+          "mean_ic_huffman_bytes": 22.158,
+          "median_ic_huffman_bytes": 22.0,
+          "mean_ic_lz77_delta_bytes": -0.77,
+          "median_ic_lz77_delta_bytes": -1.0,
+          "mean_huf_over_def_ratio": 1.0434,
+          "median_huf_over_def_ratio": 1.0455
+        }
+      },
+      "excess_above_iid_raw_deflate": {
+        "mean_excess_deflate_bytes": 8.622,
+        "mean_excess_huffman_bytes": -3.456,
+        "mean_excess_shuffled_huffman_bytes": -3.456,
+        "excess_huffman_fraction_of_excess_deflate": -0.4008
+      }
+    },
+    "code_qa": {
+      "mean_chunk_bytes": 444.1,
+      "mean_dev_bytes": 382.1,
+      "real_pairs": {
+        "zlib_wbits15": {
+          "mean_ic_deflate_bytes": 30.734,
+          "median_ic_deflate_bytes": 33.0,
+          "mean_ic_huffman_bytes": 19.282,
+          "median_ic_huffman_bytes": 22.0,
+          "mean_ic_lz77_delta_bytes": 11.452,
+          "median_ic_lz77_delta_bytes": 10.0,
+          "mean_huf_over_def_ratio": 0.6373,
+          "median_huf_over_def_ratio": 0.6923
+        },
+        "raw_deflate_wbits_neg15": {
+          "mean_ic_deflate_bytes": 24.734,
+          "median_ic_deflate_bytes": 27.0,
+          "mean_ic_huffman_bytes": 13.282,
+          "median_ic_huffman_bytes": 16.0,
+          "mean_ic_lz77_delta_bytes": 11.452,
+          "median_ic_lz77_delta_bytes": 10.0,
+          "mean_huf_over_def_ratio": 0.466,
+          "median_huf_over_def_ratio": 0.625
+        }
+      },
+      "byte_shuffled_pairs": {
+        "zlib_wbits15": {
+          "mean_ic_deflate_bytes": 16.906,
+          "median_ic_deflate_bytes": 19.0,
+          "mean_ic_huffman_bytes": 19.282,
+          "median_ic_huffman_bytes": 22.0,
+          "mean_ic_lz77_delta_bytes": -2.376,
+          "median_ic_lz77_delta_bytes": -3.0,
+          "mean_huf_over_def_ratio": 1.1344,
+          "median_huf_over_def_ratio": 1.1579
+        },
+        "raw_deflate_wbits_neg15": {
+          "mean_ic_deflate_bytes": 10.906,
+          "median_ic_deflate_bytes": 13.0,
+          "mean_ic_huffman_bytes": 13.282,
+          "median_ic_huffman_bytes": 16.0,
+          "mean_ic_lz77_delta_bytes": -2.376,
+          "median_ic_lz77_delta_bytes": -3.0,
+          "mean_huf_over_def_ratio": 1.2203,
+          "median_huf_over_def_ratio": 1.2222
+        }
+      },
+      "iid_ascii_null_pairs": {
+        "zlib_wbits15": {
+          "mean_ic_deflate_bytes": 27.712,
+          "median_ic_deflate_bytes": 28.0,
+          "mean_ic_huffman_bytes": 28.66,
+          "median_ic_huffman_bytes": 29.0,
+          "mean_ic_lz77_delta_bytes": -0.948,
+          "median_ic_lz77_delta_bytes": -1.0,
+          "mean_huf_over_def_ratio": 1.038,
+          "median_huf_over_def_ratio": 1.0357
+        },
+        "raw_deflate_wbits_neg15": {
+          "mean_ic_deflate_bytes": 21.712,
+          "median_ic_deflate_bytes": 22.0,
+          "mean_ic_huffman_bytes": 22.66,
+          "median_ic_huffman_bytes": 23.0,
+          "mean_ic_lz77_delta_bytes": -0.948,
+          "median_ic_lz77_delta_bytes": -1.0,
+          "mean_huf_over_def_ratio": 1.05,
+          "median_huf_over_def_ratio": 1.0455
+        }
+      },
+      "excess_above_iid_raw_deflate": {
+        "mean_excess_deflate_bytes": 3.022,
+        "mean_excess_huffman_bytes": -9.378,
+        "mean_excess_shuffled_huffman_bytes": -9.378,
+        "excess_huffman_fraction_of_excess_deflate": -3.1032
+      }
+    }
+  }
+}

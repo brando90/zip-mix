@@ -1,18 +1,18 @@
+% ICML-matching 2-column layout with author-year citations (swap in \usepackage[accepted]{icml2027} once released)
 \documentclass[10pt,twocolumn]{article}
-\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage[letterpaper,textwidth=6.75in,textheight=9.0in,columnsep=0.25in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,enumitem}
-\usepackage[numbers,sort&compress]{natbib}
+\usepackage{times,microtype,amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,enumitem}
+\usepackage[round]{natbib}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
-\newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
 \newcommand{\q}[1]{\textquotedblleft #1\textquotedblright}
 \newcommand{\NCD}{\mathrm{NCD}}
 \newif\ifanon
 \anonfalse
 
-\title{\textbf{Compression Alignment Is Not Special:\\ Mechanistic, Controlled, and Non-Repeating Evidence on Validation-Guided Pretraining Mixtures}}
+\title{\textbf{Is Compression Alignment Special for Validation-Guided Pretraining?\\ Rarely, Slightly, and at 200--350$\times$ CPU Cost}}
 \author{Brando Miranda \quad Elyas Obbad \quad Sanmi Koyejo\\[3pt]
 \small Department of Computer Science, Stanford University\\
 \small \texttt{brando9@stanford.edu}}

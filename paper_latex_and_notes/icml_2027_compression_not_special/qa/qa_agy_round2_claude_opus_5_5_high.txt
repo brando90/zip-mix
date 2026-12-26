@@ -1,0 +1,55 @@
+**TLDR-start:** [zip-mix: Round-2 read-only ICML 2027 Area Chair (AC) audit of the revised "compression not special" manuscript]
+**Bottom line:** no P0 defects remain. Every Round-1 P0/P1 item is fixed in the text, and the number checker (`verify_numbers.py`) passes. What's left are P2 polish items, plus one housekeeping problem: none of this revision is committed yet. I edited no files.
+
+### 1. Round-1 P0/P1 items
+
+Fixed and checked against the source data files:
+- **512× typo:** now reads "390,592 unique 512-token chunks"; 390,592 × 512 ≈ 200.0M tokens.
+- **Proxy size:** now 44.9M (44,881,408 params). The checker blocks "30M DoGE proxy" from coming back.
+- **3.75B tokens:** now "3.75B tokens processed from a shared 307.2M-token pool", with 3.00B + 0.75B accounted for in the appendix. The 65.1% pool saturation (390,592 / 600,000) is disclosed.
+- **zlib framing null control:** all values in `framing_null_control.json` match Table 5 and the Figure 1 caption. Random ASCII pairs still give 27.4–27.7 bytes of savings, of which 6 B is the container. Savings above that baseline are +10.17 / +8.62 / +3.02 B for full DEFLATE and negative for Huffman-only. The arithmetic holds (31.582 − 21.408 = 10.174).
+- **Table 4 macro vs. pooled:** now split into macro arm means and item-pooled contrasts, flagged as a protocol deviation. MMLU-Bio +1.22 pp is correct (33.4558 − 32.2314).
+- **Exp. 20 broad NLL and positive control:** D3a/b/c broad NLL is +0.00190 / +0.00092 / +0.00208, and all three intervals are above 0, as checked in the data. D4 = +0.08 pp [−0.42, +0.56] is reported as a positive control with too little power.
+- **Exp. 19:** paired t-intervals (3 seeds, 2 degrees of freedom) are recomputed from per-seed values and match. The 10k DSIR hash buckets, sampler saturation (4× tilt shrinking to ≈1.6×), the missing `tfidf_max` arm and the cost ratio (6,963 / 35.2 = 198×, 6,963 / 19.5 = 357×) are all disclosed. The new title ("Rarely, Slightly, and at 200–350× CPU Cost") is honest.
+- **Pre-registered predictions table (App. E):** present, and it marks T2, P3, M5/M7, S1/S2 and S3/S4 as failed.
+- **Exp. 17 Holm p floor:** 7 × 2/2⁸ = 0.0547 is correct and stated in three places.
+- **Formatting:**
+  - `refs.bib` uses venue entries, and citations are author-year (natbib round).
+  - The anonymous version has line numbers.
+  - The body ends on p.8 (Impact Statement), within the 8-page limit.
+  - The anonymous PDF has empty author metadata. The only author names are in the ZIP-FIT self-citation, which is allowed.
+  - LaTeX reports one 9.75 pt overfull line in appendix Table 7, which is trivial.
+
+Remaining items, none P0:
+- **(P1-housekeeping) Nothing is committed.** The edits to `body.tex`, `refs.bib`, `verify_numbers.py`, the figures and the PDFs are uncommitted. The new data file `framing_null_control.json` and its script `run_framing_control.py` are untracked, so the main new evidence isn't reproducible from `origin/main` (commit `c80c6bb`).
+- **(P2) "Falsified" vs. "point-estimate miss":** App. E calls Exp. 19 S3/S4 "Falsified (gzip led)" but calls the same situation in Exp. 17 M1 a "Point-est. miss". The S3 miss is −0.0052 vs. the −0.005 bound, and its t-interval [−0.0110, +0.0005] crosses zero. S4's t-interval [−0.0119, −0.0016] still overlaps the equivalence region. Both should read "point-estimate miss; not resolved". Since this error goes against the paper's own thesis, it's low-risk.
+- **(P2) Exp. 20 statistics:** the "all two-way CIs > 0" claim rests on a 3-seed bootstrap, which §3 itself says under-covers. Add t-intervals or soften the wording.
+- **(P2) Table 4 empty column:** the "Brd NLL" column is all dashes, plus an extra empty column. The data has the values (2.2054, 2.2093, 2.2102, 2.2112, 2.2113).
+- **(P2) Overstated dense-embedding result:** "Dense trails on code" is overstated; M7 code CI is [−0.0317, +0.0019].
+- **(P2) Unlabeled post-hoc control:** the framing null control is post-hoc and isn't labeled as such in App. E.
+- **(P2) Alternative null not reported:** the byte-shuffled null in the same file gives larger LZ77 savings (≈16.7 / 17.1 / 13.8 B for real minus shuffled). Report it or justify using random ASCII.
+- **(P2) Cost ratio depends on implementation:** 198–357× compares 16-core gzip core-seconds with single-process TF-IDF and DSIR wall-clock.
+
+### 2. `verify_numbers.py`
+It passes, exit 0: `PASS: 100% of context-aligned Exp 17-20 table rows…`. It genuinely checks Table 5 (Exp. 18 plus the null control), all seven Exp. 17 contrasts across three targets, the Exp. 17 arm means, Exp. 19 (both interval types, recomputed with scipy), the Exp. 20 contrasts and per-benchmark table, and the regression guards.
+
+It's weaker than it claims:
+1. `check_row` accepts each value from *any* line containing the anchor, not the same line as the docstring says. Short anchors such as `\texttt{doge}` match many prose lines.
+2. The docstring says Exps. 13 and 15 are checked, but no code does. Table 1 is unchecked. I spot-checked its means (+0.0126 3/29, +0.0169 0/12, −0.0367 12/0) and they match. Its two-way intervals aren't in the `measured/analysis.json` files I opened, so I couldn't confirm them.
+3. Not checked: prose numbers (6.90×, 81.8%, 52%, 198–357×, 1,145 runs), the Exp. 20 arm target NLL values (I checked them by hand: they match), and the Exp. 20 broad-interval sign claim (I checked it by hand: true).
+
+Verdict: trustworthy for the table rows it covers, not complete coverage.
+
+### 3. Updated verdict
+- **ICML 2027 main track: 5/10 (borderline), about 25–30% acceptance.** Rigor and honesty are now strong, with failed predictions disclosed and a correct proposition. It's held back by small scale (124M parameters at 1.6 tokens/param, 3 seeds, one target), a modest headline (lexical scorers ≈ gzip, with domain-level DoGE 10–12× larger), and the decisive collision-free, ≥5-seed rerun not having been done.
+- **TMLR readiness: about 85%** after the P2 fixes. TMLR rewards calibrated claims, which this paper now has.
+- **Outstanding Paper Award: under 1%.**
+- **Does a non-GPU issue still block human review?** Only packaging: commit and push the revision, the untracked control script and its data file. Fixing the App. E wording and the Table 4 column takes about 15 minutes, and the official ICML 2027 style file can be swapped in when it's released. No science problem that could be fixed without a GPU blocks review.
+
+Next steps, ranked (not done, since this audit was read-only):
+1. **[p 9/10]** Commit and push all changes, including `run_framing_control.py` and the null-control data file.
+2. **[p 7/10]** Make App. E's S3/S4 rows say "point-estimate miss" and add Exp. 20 t-intervals.
+3. **[p 6/10]** Fill or drop the empty Table 4 column. Make `check_row` require all values on the same line, and add checks for Table 1 and the prose numbers.
+4. **[p 4/10]** Report the byte-shuffled null and label the framing control as post-hoc.
+
+**TLDR-end:** [zip-mix: Round-2 Area Chair audit] All Round-1 P0/P1 items are fixed and the checker passes, though it covers less than it claims. Scores: ICML 5/10 (about 25–30%), TMLR about 85% ready, award under 1%. The only thing blocking review is that the revision and the new null-control script and data are not committed yet.
