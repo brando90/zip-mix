@@ -1,0 +1,259 @@
+\begin{abstract}
+Validation-guided compression alignment uses gzip normalized compression distance ($\NCD$) against a small target validation set (64 blocks) to weight pretraining data without neural embeddings. Across \textbf{1,145 pretraining and continual-pretraining runs} (5.29M to 0.5B parameters) and 470,208 mechanistic compression decompositions over ten Pile domains and three targets (PubMed, legal, code), we test whether compression alignment and compression-ratio (CR) bins carry signal beyond simple lexical scoring. The compression-specific hypothesis is \emph{refuted}, with an instructive scale-dependent nuance. First, CR bins add nothing beyond domain identity, and untargeted web text reproduces a median 52\% of the apparent mid-CR \q{Goldilocks} edge (107\% under max aggregation). Second, we prove algebraically that $1-\NCD_C(d,v)=I_C(d;v)/\max(C(d),C(v))$, which induces strong negative compressibility bias (partial Spearman $\rho=-0.66$ to $-0.75$ with $C(d)$ given $I_C$), while 65--72\% of DEFLATE savings come from single-byte Huffman frequencies rather than substring matching. Third, in a 240-run matched-granularity, matched-aggregation factorial that resolves a $-0.0443$ nats/token prefix confound on legal text, hashed $n$-gram importance resampling (DSIR) ranks first on all three targets, beating chunk-level gzip by $+0.0214$ on PubMed (8/8 seeds) and $+0.0149$ on code (7/8) while tying on legal ($+0.0009$); removing the NCD denominator improves gzip on PubMed ($-0.0052$) and code ($-0.0083$). Fourth, generic within-domain tilting survives \emph{zero-repetition} pretraining at 124.0M parameters (200M unique 512-token chunks/run) and improves broad NLL too; there, chunk-level gzip edges out TF-IDF centroid ($-0.0052$) and DSIR ($-0.0067$), a margin $12\times$ smaller than DoGE ($-0.0653$) at $200\text{--}350\times$ higher CPU scoring cost. Finally, in 50M-token non-repeating continual pretraining of Qwen2.5-0.5B across five downstream multiple-choice benchmarks (5,261 items), gzip, TF-IDF, and DSIR are indistinguishable ($0.00006$ nats/token; $+0.00$ percentage points, 95\% CI $[-0.56,+0.55]$).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+Choosing a pretraining data mixture strongly governs downstream capability and compute efficiency. Learned mixture methods such as DoReMi~\citep{xie2023doremi}, DoGE~\citep{fan2023doge}, RegMix~\citep{liu2024regmix}, and data mixing laws~\citep{ye2024mixinglaws} fit domain-level weights using proxy models. Complementary target-aware selection methods such as DSIR~\citep{xie2023dsir} and ZIP-FIT~\citep{zipfit2024} score individual documents against a small target validation set. ZIP-FIT proposed gzip-based normalized compression distance ($\NCD$)~\citep{cilibrasi2005clustering} as a model-free, embedding-free alignment signal for fine-tuning. A natural question---tested by Zip-Mix---is whether gzip $\NCD$ alignment and compression-ratio (CR) bins can select a \emph{pretraining} mixture before expensive training and outperform token-proportional sampling, DoReMi, and DoGE, and whether compression itself carries unique signal.
+
+We answer this question across four escalating levels of evidence totaling 1,145 training runs (all new experiments pre-registered before launch, with paired seed-bootstrap and two-way seed$\times$evaluation-block/item clustered 95\% confidence intervals):
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt,topsep=2pt]
+    \item \textbf{Core hypothesis test (Exps.~02, 04, 08--16; 875 runs, 5.29M--29.5M params):} Within-domain validation tilting reliably improves held-out target negative log-likelihood (NLL) over token-proportional sampling and stacks on DoGE, but CR bins add nothing beyond domain identity, there is no mid-CR \q{Goldilocks} band, and TF-IDF matches or beats document-prefix Zip-Mix.
+    \item \textbf{Mechanistic \& theoretical explanation (Exp.~18; 470,208 pair checks):} Theorem~\ref{thm:denom} decomposes $1-\NCD_C(d,v)=I_C(d;v)/\max(C(d),C(v))$, exposing a mechanical compressibility denominator bias (partial $\rho=-0.66$ to $-0.75$) and showing that 65--72\% of DEFLATE savings $I_C$ arise from single-byte Huffman coding. We also quantify a major granularity confound ($\rho=0.14\text{--}0.32$ between 1,024-byte prefixes and 128-token chunks) and a $6.90\times$ FreeLaw/USPTO centroid-concentration effect.
+    \item \textbf{Matched-granularity factorial \& modern baselines (Exp.~17; 240 runs, 3 targets):} Scoring every method on identical 128-token chunks resolves the legal prefix confound ($-0.0443$ nats/token for chunk vs.\ prefix gzip, 8/8 seeds), yet compression remains non-special: DSIR ranks first on all three targets, chunk TF-IDF max ties chunk gzip max, Zstandard trails gzip on code, and removing the NCD denominator improves gzip on PubMed and code.
+    \item \textbf{Zero-repetition 124.0M scale-up \& 0.5B continual pretraining (Exps.~19--20; 30 runs, 3.75B unique tokens, 5,261 MCQ items):} Using Efraimidis--Spirakis weighted sampling without replacement (0.0\% chunk repetition), within-domain tilting persists at 124.0M parameters while \emph{improving} broad NLL. On 512-token packed chunks, chunk gzip max edges out TF-IDF centroid ($-0.0052$) and DSIR ($-0.0067$) at $200\text{--}350\times$ higher CPU scoring cost, but in 50M-token non-repeating continual pretraining of Qwen2.5-0.5B all three scorers tie to $0.00006$ nats/token and $+0.00$ percentage points (pp) on biomedical multiple-choice accuracy.
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+\paragraph{Learned domain mixtures.} DoReMi~\citep{xie2023doremi} applies Group DRO against a reference model to upweight domains with high excess loss. DoGE~\citep{fan2023doge} reweights domains by gradient alignment with a target validation set and serves as our primary domain-level baseline. RegMix~\citep{liu2024regmix} and data mixing laws~\citep{ye2024mixinglaws} fit parametric predictors from small proxy runs. These methods allocate mass across domains; our positive finding is a \emph{within}-domain rank tilt that stacks cleanly on DoGE.
+\paragraph{Target-aware selection.} DSIR~\citep{xie2023dsir} importance-resamples pretraining documents via hashed $n$-gram log-likelihood ratios. Perplexity filtering~\citep{ankner2024perplexed} uses small reference models. Compression distances have been studied for parameter-free text classification~\citep{jiang2023gzip} and fine-tuning selection (ZIP-FIT~\citep{zipfit2024}). We test compression alignment directly against matched-granularity TF-IDF~\citep{sparckjones1972idf}, DSIR, Zstandard~\citep{collet2016zstd}, and dense embeddings (\texttt{bge-small-en-v1.5}~\citep{xiao2023bge}), and prove mechanistically why $\NCD$ behaves as a compressibility-biased lexical scorer.
+
+\section{Setup and Statistical Protocol}
+\label{sec:setup}
+\paragraph{Compact repeating-pool suite (Exps.~04, 08--17).} Ten decontaminated Pile~\citep{gao2020pile} domains (ArXiv, DM Mathematics, FreeLaw, Github, Pile-CC, PubMed Abstracts, PubMed Central, StackExchange, USPTO Backgrounds, Wikipedia): 14,341 training documents partitioned into 103,123 chunks of 128 BPE tokens (13.2M tokens, vocabulary 8,192). Each target pairs two domains: \emph{PubMed} (Abstracts + Central), \emph{legal} (FreeLaw + USPTO), or \emph{code} (Github + StackExchange), supplying 64 development blocks and disjoint fresh evaluation blocks (\texttt{eval\_window2}: 122/125/127 target and 508/505/503 broad blocks). Models are 5.29M-parameter (4 layers, $d=256$) or 29.5M-parameter (8 layers, $d=512$) causal transformers trained for 2,048 steps (8.39M tokens, batch 32, AdamW $\mathrm{lr}=5\times10^{-4}$, cosine decay to 10\%). DoGE trains a same-size 512-step proxy reused across all DoGE-stacked arms of the same seed.
+\paragraph{Within-domain $r\times$ tilt.} Given fixed domain (or domain$\times$CR-bin) masses from population counts or DoGE, chunks inside each cell are weighted by $\exp(\log r \cdot z_i)$ with $z_i=(\mathrm{rank}_i-0.5)/n - 0.5$, so the highest-ranked chunk receives $r\times$ the weight of the lowest ($r=4$ default).
+\paragraph{Non-repeating 124.0M scale-up and 0.5B CPT (Exps.~19--20).} From \texttt{monology/pile-uncopyrighted} (GPT-2 BPE, vocab 50,257, $\text{seq\_len}=512$), we stream 600,000 unique packed chunks (60,000/domain, 307.2M tokens), dropping 830 exact duplicates and 13,862 13-gram-overlapping documents against 64 PubMed dev blocks, 1,024 target eval blocks, and 2,048 broad eval blocks. Training chunks are drawn \emph{without replacement} via exact Efraimidis--Spirakis weighted reservoir sampling~\citep{efraimidis2006weighted} (asserting 0.0\% chunk repetition on every run): 200.0M unique tokens/run for 124.0M GPT-2 (Exp.~19, 30M DoGE proxy) and 50.0M unique tokens/run for \texttt{Qwen/Qwen2.5-0.5B}~\citep{qwen2024qwen25} (Exp.~20).
+\paragraph{Uncertainty.} Every contrast is paired by strictly fresh training seeds. We report 20,000-draw paired seed-bootstrap 95\% CIs, Holm--Bonferroni exact sign tests within each pre-registered primary family, and two-way (seed$\times$block or seed$\times$item) pigeonhole bootstrap 95\% CIs. Unless noted, NLL is in nats/token (lower is better) and accuracy is in percentage points (higher is better).
+
+\section{Mechanistic Analysis: Why Compression Alignment Is Not Special}
+\label{sec:theory}
+Before presenting matched training results, we establish why gzip $\NCD$ behaves as a noisy, compressibility-biased lexical statistic (Exp.~18; Appendix~\ref{app:proof} gives the complete proof).
+
+\begin{theorem}[Exact NCD Denominator Decomposition]
+\label{thm:denom}
+For any compressor $C$ with compressed byte length $C(\cdot)>0$ and compression mutual information $I_C(d;v):=C(d)+C(v)-C(d\mathbin{\|}v)$, the alignment score $1-\NCD_C(d,v)$ satisfies identically:
+\begin{equation}
+\label{eq:thm1}
+1 - \NCD_C(d,v) \;=\; \frac{I_C(d;v)}{\max\!\big(C(d),\,C(v)\big)}.
+\end{equation}
+In particular, holding shared compression savings $I_C(d;v)>0$ and target size $C(v)$ fixed, $1-\NCD_C(d,v)$ is strictly decreasing in candidate compressed size $C(d)$ for all $C(d)>C(v)$.
+\end{theorem}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_mechanistic.pdf}
+\caption{\textbf{Mechanistic decomposition of gzip $\NCD$ (Exp.~18).} (a)~Pure single-byte Huffman coding (\texttt{Z\_HUFFMAN\_ONLY}) accounts for 65--72\% of DEFLATE savings $I_C$ across all three targets; controlling for $I_C$, candidate compressed length $C(d)$ strongly depresses $1-\NCD$ (partial $\rho=-0.66$ to $-0.75$). (b)~On legal text, single-centroid TF-IDF concentrates 81.8\% of its top decile on FreeLaw ($6.90\times$ enrichment over USPTO), whereas max pooling (\texttt{TF-IDF max}, \texttt{chunk gzip max}) and \texttt{DSIR} cut this imbalance to $2.30\text{--}2.69\times$.}
+\label{fig:mech}
+\end{figure}
+
+\paragraph{Empirical verification (Exp.~18).} Across 2,449 stratified 128-token chunks $\times$ 64 dev blocks per target (470,208 pairs total), Eq.~\eqref{eq:thm1} holds to machine precision ($1.11\times 10^{-16}$). Controlling for $I_C(d;v)$, candidate compressed size $C(d)$ exhibits a large negative partial Spearman correlation with $1-\NCD$: $-0.6590$ (PubMed), $-0.7408$ (legal), and $-0.7472$ (code), confirming that high-CR chunks ($C(d)>C(v)$, 30--63\% of chunks) are systematically penalized by the denominator.
+
+\paragraph{DEFLATE Huffman vs.\ LZ77 breakdown.} Separating DEFLATE~\citep{deutsch1996deflate} into \texttt{zlib.Z\_HUFFMAN\_ONLY} (zero substring matching) vs.\ full LZ77+Huffman shows that \textbf{64.7\%--71.7\% of compression savings $I_C$ come from shared single-byte Huffman frequencies}, with only 28.3\%--35.3\% from LZ77 substring matches (Figure~\ref{fig:mech}a). Interestingly, our pre-registered sub-hypothesis T2 (that Huffman-only coding creates the B4--B5 $>$ B6--B7 slope on equal-token chunks) was \emph{refuted}: \texttt{Z\_HUFFMAN\_ONLY} produces a negative B4--B5 $-$ B6--B7 gap ($-0.0020$ to $-0.0056$), whereas full DEFLATE ($+0.0018$ to $+0.0047$), \texttt{bz2} ($+0.0020$ to $+0.0111$), and \texttt{lzma} ($+0.0018$ to $+0.0027$) are positive and rank-correlate strongly with gzip ($\rho=0.69\text{--}0.84$). Thus the weak prose-bin slope reflects generic LZ77/dictionary reuse on typical web text (consistent with Exp.~10's 52\% untargeted-web reproduction), not target-specific compression quality.
+
+\paragraph{Two confounds exposed.} Exp.~18 uncovered two methodological confounds in earlier document-prefix comparisons (Exps.~09--16): (i)~within-domain Spearman correlation between 1,024-byte parent-document prefix gzip (\texttt{doc\_gzip\_max}) and exact 128-token chunk gzip (\texttt{chunk\_gzip\_max}) is only $0.3214$ (PubMed), $0.2322$ (legal), and $0.1387$ (code); and (ii)~on legal text (39.5\% FreeLaw / 60.5\% USPTO base), single-centroid TF-IDF places 81.8\% of its top decile in FreeLaw ($6.90\times$ enrichment ratio), whereas max-pooled TF-IDF cuts this to $2.69\times$, matching \texttt{chunk\_gzip\_max} ($2.30\times$) and \texttt{DSIR} ($2.36\times$; Figure~\ref{fig:mech}b).
+
+\section{Compact and Matched-Granularity Results}
+\label{sec:compact}
+
+\subsection{Baseline Refutations and Capacity Checks (Exps.~02, 04, 08--16; 875 Runs)}
+Across 707 runs at 5.29M parameters and 168 capacity-check runs at 29.5M parameters (summarized in Table~\ref{tab:summary_old}), three claims fail decisively: (i)~\emph{CR bins add nothing beyond domain matching}: CR-bin minus domain-matched Zip-Mix is $+0.0002$ (PubMed, two-way $[-0.0047,+0.0052]$), $+0.0019$ (legal, $[-0.0068,+0.0102]$), and $+0.0100$ (code, seed $[+0.0041,+0.0157]$, two-way $[-0.0009,+0.0217]$); (ii)~\emph{No Goldilocks band}: across 195,000 scored windows (Exp.~02), Spearman correlation across B1--B7 spans $-0.728$ to $+0.161$ with no consistent interior peak, and untargeted web text reproduces a median 52\% of the B4--B5 $>$ B6--B7 gap (FineWeb-Edu 96\%, DCLM 42\%, Pile 41\%; 107\% under Zip-Max; Exp.~10); (iii)~\emph{Document-prefix Zip-Mix loses to or ties chunk TF-IDF}: on DoGE, Zip-Mix minus TF-IDF is $+0.0126$ (PubMed, 3/29 seeds, Exp.~13) and $+0.0235$ (legal, 1/11, FreeLaw-driven, Exp.~11), widening at 29.5M to $+0.0169$ (PubMed, 0/12, Exp.~15) and $+0.0343$ (legal, 0/8, Exp.~16), while code is inconclusive ($-0.0027$ at 5.29M; $+0.0057$ at 29.5M).
+
+What survives is \emph{generic within-domain alignment}: a $4\times$ within-domain rank tilt lowers target NLL by $0.030\text{--}0.037$ vs.\ token-proportional sampling at 5.29M (60/60 seeds) and $0.035\text{--}0.046$ at 29.5M (28/28 seeds), and improves DoGE by $0.013\text{--}0.034$ at 5.29M (71/72 seed comparisons) while shuffled ranks lose the gain ($-0.017$ to $-0.039$).
+
+\begin{table}[t]\centering\scriptsize
+\caption{Summary of repeating-pool baselines (Exps.~09, 11, 13, 15, 16; fresh target NLL, negative favors first arm).}\label{tab:summary_old}
+\resizebox{\linewidth}{!}{\begin{tabular}{llrrr}\toprule
+Target (size, seeds) & Contrast & Mean & Two-way 95\% CI & n/p\\\midrule
+PubMed (5.3M, 32) & DocZip$-$TFIDF (DoGE) & $+0.0126$ & $[+0.0057,+0.0197]$ & 3/29\\
+Legal (5.3M, 12) & DocZip$-$TFIDF (DoGE) & $+0.0235$ & $[+0.0048,+0.0421]$ & 1/11\\
+Code (5.3M, 12) & DocZip$-$TFIDF (DoGE) & $-0.0027$ & $[-0.0226,+0.0140]$ & 8/4\\
+PubMed (29.5M, 12) & DocZip$-$TFIDF (DoGE) & $+0.0169$ & $[+0.0069,+0.0271]$ & 0/12\\
+Legal (29.5M, 8) & DocZip$-$TFIDF (DoGE) & $+0.0343$ & $[+0.0141,+0.0548]$ & 0/8\\
+Code (29.5M, 8) & DocZip$-$TFIDF (DoGE) & $+0.0057$ & $[-0.0128,+0.0235]$ & 3/5\\\midrule
+PubMed (29.5M, 12) & Within-tilt$-$TokProp & $-0.0367$ & $[-0.0492,-0.0222]$ & 12/0\\
+Legal (29.5M, 8) & Within-tilt$-$TokProp & $-0.0459$ & $[-0.0603,-0.0328]$ & 8/0\\
+Code (29.5M, 8) & Within-tilt$-$TokProp & $-0.0346$ & $[-0.0517,-0.0161]$ & 8/0\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Matched-Granularity Factorial and Modern Baselines (Exp.~17; 240 Runs)}
+To eliminate the prefix-vs-chunk and max-vs-centroid confounds completely, Exp.~17 evaluates 10 arms (DoGE plus 9 DoGE-stacked $4\times$ tilts) across 8 strictly fresh seeds ($106\text{--}113$) on all three targets (240/240 complete, 0 failed), where every matched scorer consumes the \emph{exact same 128-token chunks and 64 development blocks}. Figure~\ref{fig:exp17} and Table~\ref{tab:exp17} report the full results.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/fig2_matched_factorial.pdf}
+\caption{\textbf{Matched-granularity, matched-aggregation factorial across all three targets (Exp.~17, 240 runs, 8 fresh seeds each).} Bars show $\Delta$ fresh target NLL relative to DoGE (lower is better; error bars are two-way seed$\times$block 95\% CIs where pre-registered). \textbf{Chunk DSIR (green) ranks first on all three targets.} Fixing gzip from 1,024-byte doc prefixes (\texttt{Doc-prefix gzip max}) to matched 128-token chunks (\texttt{Chunk gzip max}) recovers $-0.0443$ nats/token on Legal (8/8 seeds), eliminating the earlier prefix confound, yet compression still never outperforms lexical DSIR.}
+\label{fig:exp17}
+\end{figure*}
+
+\begin{table*}[t]\centering\scriptsize
+\caption{Experiment 17 pre-registered primary contrasts (M1--M7, 8 fresh seeds per target, fresh \texttt{eval\_window2} target NLL $A-B$ in nats/token; negative favors A). Bold highlights contrasts where the two-way 95\% CI excludes zero or unanimous 8/8 seed splits.}\label{tab:exp17}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrrrrrrr}\toprule
+& & \multicolumn{3}{c}{\textbf{PubMed (122 blocks)}} & \multicolumn{3}{c}{\textbf{Legal (125 blocks)}} & \multicolumn{3}{c}{\textbf{Code (127 blocks)}}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}
+ID & Contrast ($A - B$) & Mean & Two-way 95\% CI & n/p & Mean & Two-way 95\% CI & n/p & Mean & Two-way 95\% CI & n/p\\\midrule
+M1 & \texttt{chunk\_gzip\_max} $-$ \texttt{tfidf\_max} & $-0.0028$ & $[-0.0134,+0.0081]$ & 4/4 & $-0.0071$ & $[-0.0193,+0.0050]$ & 5/3 & $-0.0087$ & $[-0.0294,+0.0099]$ & 7/1\\
+M2 & \texttt{chunk\_gzip\_max} $-$ \texttt{dsir} & $\mathbf{+0.0214}$ & $[+0.0071,+0.0388]$ & \textbf{0/8} & $+0.0009$ & $[-0.0091,+0.0114]$ & 5/3 & $+0.0149$ & $[-0.0038,+0.0343]$ & 1/7\\
+M3 & \texttt{chunk\_gzip\_max} $-$ \texttt{doc\_gzip} & $-0.0030$ & $[-0.0130,+0.0067]$ & 5/3 & $\mathbf{-0.0443}$ & $[-0.0630,-0.0260]$ & \textbf{8/0} & $-0.0047$ & $[-0.0212,+0.0131]$ & 6/2\\
+M4 & \texttt{tfidf\_max} $-$ \texttt{tfidf\_cent} & $\mathbf{+0.0134}$ & $[+0.0045,+0.0218]$ & \textbf{0/8} & $-0.0041$ & $[-0.0142,+0.0057]$ & 4/4 & $+0.0032$ & $[-0.0144,+0.0201]$ & 3/5\\
+M5 & \texttt{zstd\_max} $-$ \texttt{gzip\_max} & $+0.0005$ & $[-0.0081,+0.0089]$ & 4/4 & $+0.0097$ & $[-0.0011,+0.0205]$ & 2/6 & $\mathbf{+0.0164}$ & $[+0.0035,+0.0305]$ & \textbf{0/8}\\
+M6 & \texttt{mi\_gzip\_max} $-$ \texttt{gzip\_max} & $-0.0052$ & $[-0.0155,+0.0055]$ & 6/2 & $\mathbf{+0.0177}$ & $[+0.0054,+0.0313]$ & \textbf{0/8} & $-0.0083$ & $[-0.0218,+0.0058]$ & 7/1\\
+M7 & \texttt{gzip\_max} $-$ \texttt{dense\_cent} & $+0.0109$ & $[-0.0051,+0.0296]$ & 2/6 & $\mathbf{-0.0435}$ & $[-0.0599,-0.0281]$ & \textbf{8/0} & $\mathbf{-0.0155}$ & $[-0.0317,+0.0019]$ & \textbf{8/0}\\\bottomrule
+\end{tabular}
+\end{table*}
+
+Five decisive findings emerge from Exp.~17:
+\begin{itemize}[leftmargin=1.2em,itemsep=1.5pt,topsep=2pt]
+    \item \textbf{Prefix confound resolved (M3):} Scoring gzip on 128-token chunks instead of 1,024-byte prefixes yields a massive $-0.0443$ gain on legal (8/8 seeds; FreeLaw $-0.0996$, 8/8), erasing Exps.~11/16's apparent TF-IDF superiority on legal.
+    \item \textbf{DSIR dominates across all three targets (M2):} Purely lexical hashed 1+2-gram DSIR ranks \textbf{first overall on 3/3 targets} (PubMed $4.7912$, $-0.0388$ vs.\ DoGE; legal $4.6095$, $-0.0685$; code $4.8821$, $-0.0508$), beating \texttt{chunk\_gzip\_max} by $+0.0214$ on PubMed (8/8 seeds, two-way CI excludes 0) and $+0.0149$ on code (7/8 seeds, seed CI $[+0.0076,+0.0214]$) while tying on legal ($+0.0009$), and keeping broad NLL well inside the $+0.010$ guard ($+0.0029$, $+0.0059$, $-0.0020$; Figure~\ref{fig:pareto}a).
+    \item \textbf{Matched max-to-max tie (M1):} When both use chunk granularity and max pooling, \texttt{chunk\_gzip\_max} vs.\ \texttt{chunk\_tfidf\_max} is a statistical tie on all three targets (all two-way CIs cross zero).
+    \item \textbf{Causal test of Theorem~\ref{thm:denom} (M6):} Dropping the $\NCD$ denominator (\texttt{mi\_gzip\_max} $= I_C$) improves gzip on PubMed ($-0.0052$, 6/2) and code ($-0.0083$, 7/1, seed CI $[-0.0140,-0.0010]$, cutting code broad delta from $+0.0070$ to $-0.0075$), while hurting on legal ($+0.0177$, 0/8; FreeLaw $+0.0525$, USPTO $-0.0165$), showing that denominator normalization is target-dependent rather than universally helpful.
+    \item \textbf{Compressor and dense-embedding baselines (M5, M7):} \texttt{zstd} ties gzip on PubMed ($+0.0005$) but trails on legal ($+0.0097$) and code ($+0.0164$, 0/8). General-purpose dense embeddings (\texttt{bge-small-en-v1.5}) outperform gzip on PubMed ($+0.0109$, 2/6, with $+0.0155$ broad cost) but fail sharply on legal ($-0.0435$, 8/0) and code ($-0.0155$, 8/0), where surface-form lexical/byte overlap matters more than general English semantics.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_pareto_frontier.pdf}
+\caption{\textbf{Target--broad Pareto frontier and repetition effect.} (a)~On Exp.~17 PubMed, lexical DSIR dominates the Pareto frontier ($-0.0388$ target, $+0.0029$ broad). (b)~Across scales on PubMed, the broad-NLL penalty seen in repeating-pool runs (Exps.~13, 15) turns into a broad-NLL \emph{improvement} ($-0.0045$ to $-0.0069$) once chunk repetition is eliminated (Exp.~19, 0.0\% repetition).}
+\label{fig:pareto}
+\end{figure}
+
+\section{Zero-Repetition 124M Scale-Up and 0.5B Continual Pretraining}
+\label{sec:scale}
+
+\subsection{Non-Repeating 124.0M Pretraining (Exp.~19; 15 Runs, 3.0B Unique Tokens)}
+Every run in Exps.~04--17 sampled with replacement from a 13.2M-token pool, leaving open whether within-domain tilting merely memorizes repeated high-scoring chunks. Exp.~19 trains 124.0M-parameter GPT-2 models (exact 123,963,648 params, $\text{seq\_len}=512$) on \textbf{200.0M strictly unique tokens per run} (0.0\% repetition verified on all 15 runs across 3 fresh seeds $200\text{--}202$), evaluated on 1,024 PubMed target blocks and 2,048 broad blocks (Table~\ref{tab:exp19} and Figure~\ref{fig:scale}a).
+
+\begin{table}[t]\centering\scriptsize
+\caption{Exp.~19 (124.0M GPT-2, 200.0M unique tokens/run, 0.0\% repetition, 3 seeds, 1,024 target / 2,048 broad blocks). Scoring cost is measured CPU core-seconds on 600,000 512-token chunks.}\label{tab:exp19}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrr}\toprule
+Contrast ($A-B$) & Target $\Delta$ & 2-way 95\% CI & Broad $\Delta$ & n/p\\\midrule
+\texttt{tfidf} $-$ \texttt{doge} (S1) & $\mathbf{-0.0039}$ & $[-0.0067,-0.0012]$ & $\mathbf{-0.0069}$ & 3/0\\
+\texttt{gzip} $-$ \texttt{doge} (S2) & $\mathbf{-0.0092}$ & $[-0.0139,-0.0052]$ & $\mathbf{-0.0045}$ & 3/0\\
+\texttt{dsir} $-$ \texttt{doge} (S2b) & $-0.0024$ & $[-0.0057,+0.0011]$ & $-0.0010$ & 2/1\\\midrule
+\texttt{gzip} $-$ \texttt{tfidf} (S3) & $\mathbf{-0.0052}$ & $[-0.0080,-0.0026]$ & $+0.0024$ & 3/0\\
+\texttt{gzip} $-$ \texttt{dsir} (S4) & $\mathbf{-0.0067}$ & $[-0.0093,-0.0042]$ & $-0.0035$ & 3/0\\
+\texttt{doge} $-$ \texttt{tokprop} (S5) & $\mathbf{-0.0653}$ & $[-0.0680,-0.0626]$ & $+0.0053$ & 3/0\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Two key findings and an honest nuance.} First, \textbf{generic within-domain tilting survives 0.0\% chunk repetition} (3/3 seeds for both TF-IDF and gzip, two-way CIs excluding zero) and \textbf{improves broad NLL too} ($-0.0069$ for TF-IDF, $-0.0045$ for gzip; Figure~\ref{fig:pareto}b), demonstrating that the broad-NLL cost in earlier compact runs was largely an artifact of repeating chunks rather than an inherent penalty of validation tilting. Second, unlike the compact 128-token regime, on packed 512-token non-repeating chunks \texttt{chunk\_gzip\_max} edges out \texttt{chunk\_tfidf\_centroid} ($-0.0052$, 3/0, with $+0.0024$ higher broad NLL) and \texttt{chunk\_dsir} ($-0.0067$, 3/0). Three facts place this small advantage in perspective: (i)~it is \textbf{$12\times$ smaller than DoGE domain reweighting} ($-0.0653$); (ii)~Exp.~19 paired max-pooled gzip against centroid-pooled TF-IDF (which Exp.~18 showed concentrates on a single sub-domain); and (iii)~scoring 600,000 512-token chunks took \textbf{6,963 CPU core-seconds for gzip} (435.2s on 16 cores) versus \textbf{35 core-seconds for TF-IDF} and \textbf{20 core-seconds for DSIR}---a \textbf{$200\text{--}350\times$ scoring-cost penalty} for a $0.005$ nat/token target gain.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_scaleup_and_cpt.pdf}
+\caption{\textbf{Zero-repetition 124.0M scale-up (Exp.~19) and 0.5B continual pretraining (Exp.~20).} (a)~Held-out PubMed NLL over 200M unique tokens (3-seed mean); DoGE provides $-0.0653$ nats/token while within-domain tilts add $-0.0039$ to $-0.0092$ with zero broad degradation, and gzip requires $200\text{--}350\times$ more CPU core-seconds than TF-IDF/DSIR. (b)~On Qwen2.5-0.5B CPT (50M unique tokens), all CPT arms improve biomedical accuracy over \texttt{Base} ($+0.83$ pp macro), while DoGE, gzip, TF-IDF, and DSIR are statistically indistinguishable.}
+\label{fig:scale}
+\end{figure}
+
+\subsection{Continual Pretraining and Real Downstream Benchmarks (Exp.~20; 15 Runs + Base)}
+To test whether NLL differences translate into downstream task accuracy on a capable pretrained model, Exp.~20 continually pretrains \texttt{Qwen/Qwen2.5-0.5B} on 50.0M strictly unique tokens (0.0\% repetition, 3 fresh seeds $300\text{--}302$) and evaluates held-out NLL alongside five deterministic multiple-choice benchmarks totaling 5,261 items: \textbf{Biomedical target} (PubMedQA~\citep{jin2019pubmedqa}, 1,000; MedMCQA~\citep{pal2022medmcqa}, 1,000; MMLU-Biomedical~\citep{hendrycks2021mmlu}, 6 subjects, 1,089) and \textbf{General retention} (ARC-Challenge~\citep{clark2018arc}, 1,172; HellaSwag~\citep{zellers2019hellaswag}, 1,000).
+
+\begin{table}[t]\centering\scriptsize
+\caption{Exp.~20 (\texttt{Qwen/Qwen2.5-0.5B}, 50.0M unique tokens, 0.0\% repetition, 3 seeds). Accuracy is in percentage points (pp, higher is better); two-way 95\% CIs resample seeds and items.}\label{tab:exp20}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrr}\toprule
+Arm / Contrast & Tgt NLL ($\downarrow$) & Bio (\%) & Gen (\%) & 2-way Bio CI\\\midrule
+\texttt{base\_unmodified} & $2.3363$ & $39.94$ & $37.85$ & --\\
+\texttt{token\_proportional} & $2.2749$ & $40.69$ & $38.12$ & --\\
+\texttt{doge} & $2.2699$ & $40.77$ & $38.08$ & --\\
+\texttt{doge\_chunk\_gzip} & $2.2695$ & $40.77$ & $37.73$ & --\\
+\texttt{doge\_chunk\_tfidf} & $2.2696$ & $40.78$ & $37.99$ & --\\
+\texttt{doge\_chunk\_dsir} & $2.2695$ & $40.76$ & $37.84$ & --\\\midrule
+\texttt{gzip} $-$ \texttt{tfidf} (D1) & $-0.00006$ & $+0.00$ & $-0.26$ & $[-0.56,+0.55]$\\
+\texttt{gzip} $-$ \texttt{dsir} (D2) & $+0.00001$ & $+0.02$ & $-0.12$ & $[-0.65,+0.71]$\\
+\texttt{gzip} $-$ \texttt{doge} (D3b) & $-0.00041$ & $+0.01$ & $-0.35$ & $[-0.49,+0.52]$\\
+\texttt{doge} $-$ \texttt{tokprop} (D4) & $-0.00501$ & $+0.08$ & $-0.05$ & $[-0.42,+0.56]$\\\bottomrule
+\end{tabular}}
+\end{table}
+
+As Table~\ref{tab:exp20} and Figure~\ref{fig:scale}b show, continual pretraining itself works cleanly: relative to \texttt{base\_unmodified}, DoGE reduces PubMed NLL from $2.3363$ to $2.2699$ ($-0.0663$) and raises biomedical macro accuracy from $39.94\%$ to $40.77\%$ ($+0.83$ pp; MedMCQA $+1.37$ pp, MMLU-Biomedical $+1.23$ pp) with no general-capability loss ($37.85\%\to 38.08\%$). However, across the three within-domain scorers on top of DoGE, target NLL improves by only $-0.00035$ to $-0.00043$ nats/token (statistically nonzero, two-way CIs excluding zero), \textbf{gzip, TF-IDF, and DSIR are identical to $0.00006$ nats/token}, and \textbf{downstream biomedical accuracy shows zero detectable difference} ($+0.00$ pp $[-0.56,+0.55]$ for gzip vs.\ TF-IDF; $+0.02$ pp $[-0.65,+0.71]$ vs.\ DSIR; general retention $-0.26$ pp $[-0.78,+0.26]$).
+
+\section{Discussion, Practical Guidance, and Limitations}
+\label{sec:discussion}
+\paragraph{What practitioners should do.} (1)~Prioritize learned domain-level reweighting (e.g., DoGE), which accounts for an order of magnitude more target gain than within-domain ranking ($-0.0653$ vs.\ $-0.0039\text{ to }-0.0092$ at 124.0M). (2)~When a small target validation set is available, adding a gentle within-domain rank tilt ($2\times\text{--}4\times$) is a cheap, model-free refinement that survives 0\% chunk repetition and avoids broad degradation when pools do not repeat. (3)~Use \textbf{DSIR or TF-IDF} rather than gzip $\NCD$: lexical scorers dominate at matched 128-token scale across all three targets, tie gzip to $0.00006$ nats/token and $0.00$ pp in 0.5B continual pretraining, and run \textbf{$200\text{--}350\times$ faster in CPU core-seconds} than gzip $\NCD$. (4)~Do not bin by compression ratio or assume a mid-CR \q{Goldilocks} zone.
+\paragraph{Limitations.} Our non-repeating scale-up (Exp.~19) trained 124.0M models to 200M unique tokens (1.6 tokens/parameter, below Chinchilla-optimal 20 tokens/parameter) on one target (PubMed) with 3 seeds and paired gzip max against TF-IDF centroid; testing matched TF-IDF max at $\ge 1$B parameters and $\ge 10$B tokens remains future work. In Exp.~20, 50M CPT tokens on Qwen2.5-0.5B gave $\pm 0.5$ pp two-way CI widths on 3,089 biomedical items, so sub-0.5 pp downstream effects cannot be ruled out. Earlier SFT selection studies (Exps.~05--07) yielded $+0.8\text{ to }+1.3$ pp (below our pre-set 2 pp bar) and are documented in the repository.
+
+\section*{Impact Statement}
+This work presents a negative and clarifying empirical and mechanistic study of data-selection metrics for language model pretraining. Its primary broader impact is positive: by demonstrating that expensive compression-distance scoring ($200\text{--}350\times$ higher CPU cost than hashed $n$-gram or TF-IDF scoring) offers no consistent practical advantage over simpler lexical methods, it helps practitioners reduce preprocessing compute and energy consumption without sacrificing model quality. No new datasets, sensitive personal data, or dual-use capabilities are introduced.
+
+\ifanon
+\section*{Reproducibility Statement}
+All code, pre-registrations, frozen configurations, unit tests, receipt JSONs, figure-generation scripts, and automated receipt-to-manuscript verification scripts are included in the supplementary material and will be released publicly upon acceptance.
+\else
+\section*{Reproducibility}
+All code, pre-registrations, frozen configurations, per-run receipts, unit tests, figure-generation scripts, automated number-verification scripts, and external-review transcripts are available at \url{https://github.com/brando90/zip-mix} under \texttt{experiments/} and \texttt{paper\_latex\_and\_notes/icml\_2027\_compression\_not\_special/}.
+\fi
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\clearpage
+\appendix
+\onecolumn
+\section{Proof of Theorem~\ref{thm:denom} and Mechanistic Details}
+\label{app:proof}
+\begin{proof}[Proof of Theorem~\ref{thm:denom}]
+By definition of normalized compression distance~\citep{cilibrasi2005clustering},
+\[
+\NCD_C(d,v) = \frac{C(d\mathbin{\|}v) - \min\!\big(C(d),C(v)\big)}{\max\!\big(C(d),C(v)\big)}.
+\]
+Using the identity $\min(a,b)+\max(a,b)=a+b$ for all real $a,b$, we substitute $\min(C(d),C(v)) = C(d)+C(v)-\max(C(d),C(v))$:
+\[
+1 - \NCD_C(d,v) = \frac{\max(C(d),C(v)) - C(d\mathbin{\|}v) + C(d) + C(v) - \max(C(d),C(v))}{\max(C(d),C(v))} = \frac{C(d)+C(v)-C(d\mathbin{\|}v)}{\max(C(d),C(v))} = \frac{I_C(d;v)}{\max(C(d),C(v))}.
+\]
+When $C(d)>C(v)$, the denominator equals $C(d)$, so $\partial [1-\NCD_C(d,v)]/\partial C(d) = -I_C(d;v)/C(d)^2 < 0$ whenever $I_C(d;v)>0$.
+\end{proof}
+
+\paragraph{Exp.~18 full mechanistic summary.} Table~\ref{tab:app_exp18} reports the complete mechanistic metrics across all three targets ($n=2,449$ stratified chunks $\times$ 64 dev blocks $= 156,736$ pairs per target; 470,208 pairs total).
+
+\begin{table}[h]\centering\small
+\caption{Exp.~18 mechanistic decomposition across all three Pile targets.}\label{tab:app_exp18}
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrrr}\toprule
+Target & Max Thm.~1 err & Partial $\rho(1{-}\NCD, C(d)\mid I_C)$ & Huffman frac & LZ77 frac & $\rho(\text{doc}, \text{chunk})$ & $\rho(\text{bz2},\text{gzip})$ & $\rho(\text{lzma},\text{gzip})$\\\midrule
+PubMed & $1.11\times 10^{-16}$ & $-0.6590$ & $0.7167$ & $0.2833$ & $0.3214$ & $0.8397$ & $0.8427$\\
+Legal & $1.11\times 10^{-16}$ & $-0.7408$ & $0.6472$ & $0.3528$ & $0.2322$ & $0.7412$ & $0.7768$\\
+Code & $1.11\times 10^{-16}$ & $-0.7472$ & $0.6861$ & $0.3139$ & $0.1387$ & $0.6939$ & $0.7717$\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Experiment 17 Complete Arm Means and Sub-Domain Breakdown}
+\label{app:exp17}
+Table~\ref{tab:app_exp17_arms} lists all 10 arm means (8 strictly fresh seeds $106\text{--}113$ per target; 240/240 completed cells, 0 failed) on fresh \texttt{eval\_window2} target and broad splits.
+
+\begin{table}[h]\centering\small
+\caption{Exp.~17 arm means (nats/token, lower is better, 8 fresh seeds per target).}\label{tab:app_exp17_arms}
+\begin{tabular}{lrrrrrr}\toprule
+Arm & PubMed Tgt & PubMed Brd & Legal Tgt & Legal Brd & Code Tgt & Code Brd\\\midrule
+\texttt{doge\_chunk\_dsir} & \textbf{4.79122} & 4.88932 & \textbf{4.60945} & 4.90573 & \textbf{4.88206} & 4.88592\\
+\texttt{doge\_chunk\_mi\_gzip\_max} & 4.80738 & 4.89593 & 4.62806 & 4.89612 & 4.88861 & 4.88044\\
+\texttt{doge\_chunk\_gzip\_max} & 4.81261 & 4.89055 & 4.61034 & 4.90352 & 4.89692 & 4.89491\\
+\texttt{doge\_chunk\_tfidf\_centroid} & 4.80196 & 4.89732 & 4.62153 & 4.90538 & 4.90249 & 4.88128\\
+\texttt{doge\_chunk\_tfidf\_max} & 4.81537 & 4.89436 & 4.61743 & 4.91019 & 4.90565 & 4.89541\\
+\texttt{doge\_chunk\_gzip\_mean} & 4.81801 & 4.89546 & 4.62550 & 4.90030 & 4.89424 & 4.88354\\
+\texttt{doge\_chunk\_zstd\_max} & 4.81316 & 4.89022 & 4.62002 & 4.89951 & 4.91336 & 4.89227\\
+\texttt{doge\_chunk\_dense\_centroid} & 4.80168 & 4.90198 & 4.65387 & 4.90883 & 4.91239 & 4.90152\\
+\texttt{doge\_doc\_gzip\_max} (anchor) & 4.81562 & 4.89669 & 4.65466 & 4.90571 & 4.90160 & 4.88171\\
+\texttt{doge} (baseline) & 4.82997 & 4.88644 & 4.67794 & 4.89987 & 4.93288 & 4.88796\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experiment 19 and Experiment 20 Detailed Receipts and Compute Accounting}
+\label{app:exp19_20}
+\paragraph{Total run accounting (1,145 training runs).} Exps.~04 (123), 08 (96), 09 (144), 11 (216), 13 (128), 15 (72), 16 (96) total 875 runs; Exp.~17 adds 240 runs; Exp.~19 adds 15 runs (124.0M params $\times$ 200.0M unique tokens $= 3.00$B unique tokens); Exp.~20 adds 15 CPT runs (Qwen2.5-0.5B $\times$ 50.0M unique tokens $= 0.75$B unique tokens) plus 1 unmodified base evaluation, totaling $875+240+15+15=1{,}145$ training runs. Every run in Exps.~19 and 20 passed the hard assertion \texttt{repetition\_rate == 0.0}.
+
+\paragraph{Compute budget.} Exps.~04--16 used $\approx 15$ A100 GPU-hours total; Exp.~17 ran 240 compact runs on local Apple Silicon MPS ($\approx 14$ hours wall clock, \$0); Exp.~19 used $\approx 6.6$ L40S GPU-hours (15 runs $\times$ 26.3 min) plus 31.5 min on 16 CPUs for streaming/scoring; Exp.~20 used $\approx 9.7$ L40S GPU-hours (15 runs $\times$ 38.7 min). Total project compute is $\approx 31$ GPU-hours on university clusters plus local workstation time, with zero paid API calls.
+
+\begin{table}[h]\centering\small
+\caption{Exp.~20 per-benchmark accuracy (\%, 3-seed means) across all five benchmarks (5,261 items total).}\label{tab:app_exp20_full}
+\begin{tabular}{lrrrrrrr}\toprule
+Arm & PubMedQA & MedMCQA & MMLU-Bio & Bio Macro & ARC-C & HellaSwag & Gen Macro\\\midrule
+\texttt{base\_unmodified} & 58.70 & 28.90 & 32.23 & 39.94 & 32.00 & 43.70 & 37.85\\
+\texttt{token\_proportional} & 58.60 & 29.97 & 33.52 & 40.69 & 31.80 & 44.43 & 38.12\\
+\texttt{doge} & 58.60 & 30.27 & 33.46 & 40.77 & 31.63 & 44.53 & 38.08\\
+\texttt{doge\_chunk\_gzip\_tilt4x} & 58.53 & 29.87 & 33.91 & 40.77 & 31.23 & 44.23 & 37.73\\
+\texttt{doge\_chunk\_tfidf\_tilt4x} & 58.43 & 30.30 & 33.61 & 40.78 & 31.54 & 44.43 & 37.99\\
+\texttt{doge\_chunk\_dsir\_tilt4x} & 58.10 & 30.53 & 33.64 & 40.76 & 31.51 & 44.17 & 37.84\\\bottomrule
+\end{tabular}
+\end{table}

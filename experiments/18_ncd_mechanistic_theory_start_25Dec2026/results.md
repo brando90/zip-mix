@@ -18,7 +18,7 @@ For every compressor $C$ with compressed byte size $C(\cdot)$ and compression mu
 $$1 - \mathrm{NCD}_C(d, v) = \frac{I_C(d; v)}{\max(C(d), C(v))}$$
 holds algebraically to machine precision (`1.11e-16` across `2,449 × 64 = 156,736` pairs per target; `470,208` pairs total).
 
-| Target | Mean $C(v)$ (bytes) | Frac $C(d) > \overline{C(v)}$ | Partial $\rho(1{-}\mathrm{NCD}, C(d) \mid I_C)$ | Median LZ77 frac of $I_C$ | Mean Huffman frac of $I_C$ | $\rho(\text{bz2}, \text{gzip})$ | $\rho(\text{lzma}, \text{gzip})$ |
+| Target | Mean $C(v)$ (bytes) | Frac $C(d) > \overline{C(v)}$ | Partial $\rho(1{-}\mathrm{NCD}, C(d) \mid I_C)$ | Median LZ77 frac of $I_C$ | Median Huffman frac ($1{-}\text{LZ77}$) | $\rho(\text{bz2}, \text{gzip})$ | $\rho(\text{lzma}, \text{gzip})$ |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | PubMed | 293.4 | 0.300 | **−0.6590** | 0.2833 | 0.7167 | 0.8397 | 0.8427 |
 | Legal | 262.7 | 0.555 | **−0.7408** | 0.3528 | 0.6472 | 0.7412 | 0.7768 |
