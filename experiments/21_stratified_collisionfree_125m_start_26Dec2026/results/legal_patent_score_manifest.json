@@ -1,0 +1,30 @@
+{
+  "target": "legal_patent",
+  "n_chunks": 1500000,
+  "n_dev_blocks": 64,
+  "vocab_size": 50257,
+  "dsir_unigram_buckets": 50257,
+  "dsir_bigram_buckets": 131072,
+  "workers_gzip": 32,
+  "timing_sec": {
+    "tfidf_max_and_cent_wall_sec": 80.01,
+    "dsir_wall_sec": 26.82,
+    "gzip_max_wall_sec": 471.84,
+    "gzip_max_core_sec": 15098.8,
+    "gzip_over_tfidf_core_ratio": 188.7,
+    "gzip_over_dsir_core_ratio": 563.0,
+    "total_wall_sec": 580.12
+  },
+  "sha256": {
+    "chunk_gzip_max": "e7c5b640962f960156763bd3f2d6a3ba68142248f661765d2845d91f71cce9a9",
+    "chunk_tfidf_max": "508e77c13951e5540f498f49ff2d6ac0d5dbc3f4882e0b8e115600ffbc91656b",
+    "chunk_tfidf_centroid": "11cb7d7ebcf2b799b41380b0a56cbd4e399cb08abe73b69e363d60e22277c1a3",
+    "chunk_dsir": "0d300ad9b8f042ae63f8e4fb0d9c9af1c87c71cc9b7b81cc2496b8f7c5e08830"
+  },
+  "spearman_100k": {
+    "gzip_vs_tfidf_max": 0.3248,
+    "gzip_vs_tfidf_cent": 0.2817,
+    "gzip_vs_dsir": 0.644,
+    "tfidf_max_vs_dsir": 0.6469
+  }
+}

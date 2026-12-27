@@ -1,0 +1,30 @@
+{
+  "target": "pubmed",
+  "n_chunks": 1500000,
+  "n_dev_blocks": 64,
+  "vocab_size": 50257,
+  "dsir_unigram_buckets": 50257,
+  "dsir_bigram_buckets": 131072,
+  "workers_gzip": 32,
+  "timing_sec": {
+    "tfidf_max_and_cent_wall_sec": 114.36,
+    "dsir_wall_sec": 32.94,
+    "gzip_max_wall_sec": 729.26,
+    "gzip_max_core_sec": 23336.4,
+    "gzip_over_tfidf_core_ratio": 204.1,
+    "gzip_over_dsir_core_ratio": 708.4,
+    "total_wall_sec": 878.39
+  },
+  "sha256": {
+    "chunk_gzip_max": "f6f4d78d1588cee03678888bcf73ef654a39ece01ed8133d6db7c8e43a59a637",
+    "chunk_tfidf_max": "c6ba85e3ee4d09f1d26c8ba748c36a1763d7544c961023e788b45ab14c300cd8",
+    "chunk_tfidf_centroid": "04be30624e97e0edb2394f207b0e43723c2dff2c9525b43c320fd0a05f0dc10c",
+    "chunk_dsir": "2ddb5459bb1ade5123f1e3d85cc26ce5b66d0c1b3740b34052bccc7d0887a9fe"
+  },
+  "spearman_100k": {
+    "gzip_vs_tfidf_max": 0.1876,
+    "gzip_vs_tfidf_cent": 0.7695,
+    "gzip_vs_dsir": 0.8726,
+    "tfidf_max_vs_dsir": 0.1385
+  }
+}

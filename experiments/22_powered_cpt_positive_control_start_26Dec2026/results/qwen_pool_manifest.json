@@ -1,0 +1,29 @@
+{
+  "model_id": "Qwen/Qwen2.5-0.5B",
+  "qwen_vocab_size": 151665,
+  "seq_len": 512,
+  "n_pubmed_chunks": 294420,
+  "n_pubmed_abstracts_chunks": 152144,
+  "n_pubmed_central_chunks": 142276,
+  "n_broad_chunks": 198721,
+  "n_dev_blocks": 64,
+  "n_eval_target_blocks": 1024,
+  "n_eval_broad_blocks": 1913,
+  "timing_sec": {
+    "tfidf_max_wall_sec": 23.99,
+    "dsir_wall_sec": 6.08,
+    "gzip_max_wall_sec": 157.61,
+    "gzip_max_core_sec": 5043.6,
+    "total_wall_sec": 904.81
+  },
+  "sha256": {
+    "chunk_gzip_max": "43d70046422221fbfe96a934b2dd5264c10dbd5fb0aea96f41b8f99ddaea87d0",
+    "chunk_tfidf_max": "c4fe2ce7bad2ad6f4a12470552304c3597b559cfd20d00c35e688827538083ba",
+    "chunk_dsir": "07eac3083163f9d2f7fd8c5f12f6268f48a573d4cedf1a2fdb0f4d63754acb83"
+  },
+  "spearman_pubmed": {
+    "gzip_vs_tfidf_max": 0.1017,
+    "gzip_vs_dsir": 0.2951,
+    "tfidf_max_vs_dsir": 0.455
+  }
+}
