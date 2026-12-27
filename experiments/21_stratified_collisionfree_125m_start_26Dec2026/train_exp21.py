@@ -152,6 +152,7 @@ def train_one_arm(
     batch_size: int,
     out_dir: Path,
     doge_weights: list[float],
+    grad_accum: int = 1,
 ) -> dict:
     cell_dir = out_dir / f"{arm}_seed{seed}"
     cell_dir.mkdir(parents=True, exist_ok=True)
@@ -197,6 +198,8 @@ def train_one_arm(
     compiled = torch.compile(model)
     opt = torch.optim.AdamW(model.parameters(), lr=6e-4, betas=(0.9, 0.95), weight_decay=0.1)
 
+    assert batch_size % grad_accum == 0, f"batch_size={batch_size} not divisible by grad_accum={grad_accum}"
+    micro_batch = batch_size // grad_accum
     warmup = max(100, int(0.05 * n_steps))
     curve = []
     eval_every = max(1, n_steps // 4)
@@ -210,11 +213,14 @@ def train_one_arm(
             pg["lr"] = lr
 
         bi = used_idx[step * batch_size : (step + 1) * batch_size]
-        xb = torch.tensor(train_tokens[bi], dtype=torch.long, device=device)
         opt.zero_grad(set_to_none=True)
-        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
-            _, loss = compiled(xb[:, :-1], xb[:, 1:])
-        loss.backward()
+        for acc in range(grad_accum):
+            mbi = bi[acc * micro_batch : (acc + 1) * micro_batch]
+            xb = torch.tensor(train_tokens[mbi], dtype=torch.long, device=device)
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                _, loss = compiled(xb[:, :-1], xb[:, 1:])
+                loss = loss / grad_accum
+            loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
 
@@ -241,6 +247,9 @@ def train_one_arm(
         "seed": seed,
         "n_params": int(n_params),
         "n_steps": int(n_steps),
+        "batch_size": int(batch_size),
+        "grad_accum": int(grad_accum),
+        "micro_batch": int(micro_batch),
         "tokens_trained": int(used_total * train_tokens.shape[1]),
         "repetition_rate": 0.0,
         "target_nll_mean": float(t_nll.mean()),
@@ -262,6 +271,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--tokens", type=int, default=200_000_000)
     ap.add_argument("--batch-size", type=int, default=64)
+    ap.add_argument("--grad-accum", type=int, default=1)
     ap.add_argument("--proxy-steps", type=int, default=800)
     ap.add_argument("--arms", nargs="+", default=list(ARMS))
     args = ap.parse_args()
@@ -309,6 +319,7 @@ def main() -> None:
             batch_size=args.batch_size,
             out_dir=args.out_dir,
             doge_weights=doge_weights,
+            grad_accum=args.grad_accum,
         )
         cur_counts = json.loads((args.out_dir / f"{arm}_seed{args.seed}" / "mixture.json").read_text())["domain_counts_trained"]
         if ref_counts is None:
