@@ -84,22 +84,20 @@ for arm in e17_all["pubmed"]["arm_means"]:
         tokens.extend([f"{v['target_nll_mean']:.5f}", f"{v['broad_nll_mean']:.5f}"])
     check_row(f"exp17:arm:{arm}", f"\\texttt{{{tex_arm}}}", tokens)
 
-# 3. Exp 19 (Table 3: two-way CI + paired t_2 CI + broad delta + seed counts)
-e19 = json.loads((REPO / "experiments/19_nonrepeating_scaleup_125m_start_25Dec2026/results/analysis.json").read_text())
-e19_anchors = {
-    "S1_tfidf_vs_doge": "(S1)",
-    "S2_gzip_vs_doge": "(S2)",
-    "S2b_dsir_vs_doge": "(S2b)",
-    "S3_gzip_vs_tfidf": "(S3)",
-    "S4_gzip_vs_dsir": "(S4)",
-    "S5_doge_vs_tokprop": "(S5)",
+# 3. Exp 21 PubMed (Table 3: two-way CI + paired t_4 CI + broad delta + seed counts)
+e21 = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/pubmed_analysis.json").read_text())
+e21_anchors = {
+    "U6_dsir_vs_doge": "(U6)",
+    "U4_gzip_vs_doge": "(U4)",
+    "U7_tfidf_cent_vs_doge": "(U7)",
+    "U5_tfidf_max_vs_doge": "(U5)",
+    "U3_gzip_vs_dsir": "(U3)",
+    "U2_gzip_vs_tfidf_cent": "(U2)",
+    "U1_gzip_vs_tfidf_max": "(U1)",
 }
-for c in e19["contrasts"]:
-    ps = [float(x) for x in c["target"]["per_seed"]]
-    m = float(np.mean(ps))
-    se = float(np.std(ps, ddof=1) / np.sqrt(len(ps)))
-    tlo, thi = stats.t.interval(0.95, df=len(ps) - 1, loc=m, scale=se)
-    check_row(f"exp19:{c['id']}", e19_anchors[c["id"]], [
+for c in e21["contrasts"]:
+    tlo, thi = c["target"]["paired_t_ci95"]
+    check_row(f"exp21:pubmed:{c['id']}", e21_anchors[c["id"]], [
         f"{c['target']['mean']:+.4f}",
         f"[{c['target']['twoway_ci95'][0]:+.4f},{c['target']['twoway_ci95'][1]:+.4f}]",
         f"[{tlo:+.4f},{thi:+.4f}]",
@@ -172,4 +170,4 @@ if errors:
     for e in errors[:30]:
         print(" ", e)
     sys.exit(1)
-print("PASS: 100% of context-aligned Exp 17-20 table rows, framing controls, paired t2 CIs, and regression guards verified!")
+print("PASS: 100% of context-aligned Exp 17-21 table rows, framing controls, paired t4 CIs, and regression guards verified!")
