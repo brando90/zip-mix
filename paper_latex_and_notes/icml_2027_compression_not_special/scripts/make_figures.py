@@ -97,12 +97,13 @@ def make_fig1() -> None:
     ax2.set_yticklabels([s[1] for s in scorers], fontsize=7.2)
     ax2.invert_yaxis()
     ax2.set_xlim(0, 114)
+    ax2.set_ylim(len(scorers) - 0.45, -0.85)
     ax2.set_xlabel("Top-decile FreeLaw share (%) on Legal")
     ax2.set_title("(b) Legal Sub-Domain Concentration")
     ax2.grid(True, axis="x", linestyle="--", alpha=0.45)
-    ax2.legend(loc="lower right", frameon=True, framealpha=0.92, fontsize=6.8)
+    ax2.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=6.8)
 
-    fig.tight_layout(w_pad=1.5)
+    fig.tight_layout(w_pad=1.6)
     fig.savefig(FIG_DIR / "fig1_mechanistic.pdf")
     plt.close(fig)
 
@@ -202,7 +203,7 @@ def make_fig3() -> None:
     ax1.set_xlim(-0.002, 0.0185)
     ax1.set_ylim(-0.0445, -0.002)
     ax1.grid(True, linestyle="--", alpha=0.45)
-    ax1.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=6.6)
+    ax1.legend(loc="lower right", frameon=True, framealpha=0.92, fontsize=6.5)
 
     # Panel (b): Receipt-backed broad NLL vs DoGE across regimes (including Exp 20!)
     e13_z = get_sec(d_13, "doge_tilt4x", "doge", "fresh_broad")
@@ -224,7 +225,7 @@ def make_fig3() -> None:
              max(0.0, c20["D3a_tfidf_vs_doge"]["mean"] - c20["D3a_tfidf_vs_doge"]["twoway_ci95"][0]),
              max(0.0, c20["D3a_tfidf_vs_doge"]["twoway_ci95"][1] - c20["D3a_tfidf_vs_doge"]["mean"]))
 
-    regimes = ["5.29M rep.\n(doc gzip)", "29.5M rep.\n(doc gzip)", "124M 0% rep.\n(chunk, PT)", "0.5B 0% rep.\n(chunk, CPT)"]
+    regimes = ["5.3M rep\n(doc gz)", "29.5M rep\n(doc gz)", "124M 0%\n(Exp 19)", "0.5B 0%\n(Exp 20)"]
     x = np.arange(len(regimes))
     z_vals = [e13_z[0], e15_z[0], e19_z[0], e20_z[0]]
     z_err = [[e13_z[1], e15_z[1], e19_z[1], e20_z[1]], [e13_z[2], e15_z[2], e19_z[2], e20_z[2]]]
@@ -239,14 +240,14 @@ def make_fig3() -> None:
     ax2.axhline(0.010, color=OI["vermillion"], linestyle="--", linewidth=0.9, label="Guard (+0.010)")
     ax2.axhline(0.0, color=OI["black"], linewidth=0.8)
     ax2.set_xticks(x)
-    ax2.set_xticklabels(regimes, fontsize=7.0)
+    ax2.set_xticklabels(regimes, fontsize=6.8)
     ax2.set_ylabel("$\\Delta$ Broad NLL vs. DoGE (nats/tok, $\\downarrow$ better)")
     ax2.set_title("(b) Broad NLL Across Scales & Regimes")
-    ax2.set_ylim(-0.011, 0.0175)
+    ax2.set_ylim(-0.011, 0.0195)
     ax2.grid(True, axis="y", linestyle="--", alpha=0.45)
-    ax2.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=6.6)
+    ax2.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=6.3)
 
-    fig.tight_layout(w_pad=1.4)
+    fig.tight_layout(w_pad=1.6)
     fig.savefig(FIG_DIR / "fig3_pareto_frontier.pdf")
     plt.close(fig)
 
@@ -256,15 +257,15 @@ def make_fig4() -> None:
     d21_lg = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/legal_patent_analysis.json").read_text())
     d22 = json.loads((REPO / "experiments/22_powered_cpt_positive_control_start_26Dec2026/results/analysis.json").read_text())
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.95), gridspec_kw={"width_ratios": [1.14, 1.05]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.15), gridspec_kw={"width_ratios": [1.12, 1.05]})
 
     # Panel (a): Exp 21 PubMed + Legal 5-seed stratified collision-free 124M Target Delta NLL vs DoGE (paired t_4 95% CIs)
     c_pm = {c["id"]: c["target"] for c in d21_pm["contrasts"]}
     c_lg = {c["id"]: c["target"] for c in d21_lg["contrasts"]}
     bars21 = [
-        ("U6_dsir_vs_doge", "DSIR 50k+131k\n(24–33 s, 1×)", OI["green"]),
-        ("U4_gzip_vs_doge", "Chunk gzip max\n(15–23k core-s, 563–877×)", OI["vermillion"]),
-        ("U7_tfidf_cent_vs_doge", "TF-IDF centroid\n(80–114 s, ~200× faster)", OI["blue"]),
+        ("U6_dsir_vs_doge", "DSIR 50k+131k\n(27–33 s, 1×)", OI["green"]),
+        ("U4_gzip_vs_doge", "Chunk gzip max\n(15–23k core-s, 563–708×)", OI["vermillion"]),
+        ("U7_tfidf_cent_vs_doge", "TF-IDF centroid\n(80–114 s, 189–204×)", OI["blue"]),
         ("U5_tfidf_max_vs_doge", "TF-IDF max\n(50k vocab sparse)", OI["sky"]),
     ]
     y1 = np.arange(len(bars21))
@@ -283,17 +284,17 @@ def make_fig4() -> None:
 
     ax1.axvline(0.0, color=OI["black"], linewidth=0.9)
     ax1.set_yticks(y1)
-    ax1.set_yticklabels([b[1] for b in bars21], fontsize=6.9)
+    ax1.set_yticklabels([b[1] for b in bars21], fontsize=6.8)
     ax1.invert_yaxis()
     ax1.set_xlim(-0.0285, 0.0085)
-    ax1.set_xlabel("Target $\\Delta$ NLL vs. DoGE (nats/tok, paired $t_4$ 95% CI, $\\leftarrow$ better)")
-    ax1.set_title("(a) Exp. 21: Stratified 124M (50/50 runs)")
+    ax1.set_xlabel("Target $\\Delta$ NLL vs. DoGE (paired $t_4$, $\\leftarrow$ better)", fontsize=7.6)
+    ax1.set_title("(a) Exp. 21: Stratified 124M (50/50)", pad=18)
     ax1.grid(True, axis="x", linestyle="--", alpha=0.45)
-    ax1.legend(loc="lower left", frameon=True, framealpha=0.92, fontsize=6.5)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=True, framealpha=0.95, fontsize=6.4)
 
-    # Panel (b): Exp 22 Contrast forest plot (Biomedical & General pooled accuracy, 2-way 95% CIs)
+    # Panel (b): Exp 22 Pre-registered Macro-Averaged Contrast forest plot (paired t_2 95% CIs)
     c_ids = [
-        ("P0_target_only_vs_tokprop", "100% vs. 20% PM\n(P0 positive ctrl)"),
+        ("P0_target_only_vs_tokprop", "100% vs. 20% PM\n(P0 ctrl)"),
         ("P3b_gzip_vs_flat", "Gzip $-$ Flat (P3b)"),
         ("P1_gzip_vs_tfidf_max", "Gzip $-$ TF-IDF (P1)"),
         ("P2_gzip_vs_dsir", "Gzip $-$ DSIR (P2)"),
@@ -303,29 +304,29 @@ def make_fig4() -> None:
     off = 0.14
     for i, (cid, _) in enumerate(c_ids):
         c = cmap[cid]
-        bm = c["biomedical_pooled_pp"]["mean"]
-        blo, bhi = c["biomedical_pooled_pp"]["twoway_ci95"]
-        gm = c["general_pooled_pp"]["mean"]
-        glo, ghi = c["general_pooled_pp"]["twoway_ci95"]
+        bm = c["biomedical_macro_pp"]["mean"]
+        blo, bhi = c["biomedical_macro_pp"]["paired_t_ci95"]
+        gm = c["general_macro_pp"]["mean"]
+        glo, ghi = c["general_macro_pp"]["paired_t_ci95"]
         ax2.errorbar(bm, i - off, xerr=[[max(0.0, bm - blo)], [max(0.0, bhi - bm)]], fmt="o", color=OI["blue"],
-                     ecolor=OI["blue"], elinewidth=1.2, capsize=2.8, markersize=4.8,
-                     label="Biomedical (3,089 items)" if i == 0 else None)
+                     ecolor=OI["blue"], elinewidth=1.2, capsize=2.8, markersize=4.6,
+                     label="Bio Macro (3,089)" if i == 0 else None)
         ax2.errorbar(gm, i + off, xerr=[[max(0.0, gm - glo)], [max(0.0, ghi - gm)]], fmt="s", color=OI["orange"],
-                     ecolor=OI["orange"], elinewidth=1.2, capsize=2.8, markersize=4.5,
-                     label="General (2,172 items)" if i == 0 else None)
+                     ecolor=OI["orange"], elinewidth=1.2, capsize=2.8, markersize=4.4,
+                     label="Gen Macro (2,172)" if i == 0 else None)
 
     ax2.axvline(0.0, color=OI["black"], linestyle="--", linewidth=0.9)
     ax2.set_yticks(y)
-    ax2.set_yticklabels([lbl for _, lbl in c_ids], fontsize=7.2)
+    ax2.set_yticklabels([lbl for _, lbl in c_ids], fontsize=7.0)
     ax2.invert_yaxis()
-    ax2.set_xlim(-2.05, 1.45)
-    ax2.set_xlabel("$\\Delta$ Pooled Accuracy (pp, 2-way 95% CI, $\\rightarrow$ favors A)")
-    ax2.set_title("(b) Exp. 22: Native Qwen2.5-0.5B CPT")
+    ax2.set_xlim(-3.2, 1.75)
+    ax2.set_xlabel("$\\Delta$ Macro Acc. (pp, paired $t_2$, $\\rightarrow$ favors A)", fontsize=7.6)
+    ax2.set_title("(b) Exp. 22: Native Qwen2.5-0.5B CPT", pad=18)
     ax2.grid(True, axis="x", linestyle="--", alpha=0.45)
-    ax2.legend(loc="lower left", frameon=True, framealpha=0.92, fontsize=6.6)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=True, framealpha=0.95, fontsize=6.4)
 
-    fig.tight_layout(w_pad=1.4)
-    fig.savefig(FIG_DIR / "fig4_scaleup_and_cpt.pdf")
+    fig.tight_layout(w_pad=2.0)
+    fig.savefig(FIG_DIR / "fig4_scaleup_and_cpt.pdf", bbox_inches="tight", pad_inches=0.04)
     plt.close(fig)
 
 

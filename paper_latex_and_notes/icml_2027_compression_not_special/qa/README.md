@@ -29,3 +29,16 @@ This folder preserves the full read-only adversarial Area Chair QA transcripts r
 To push ICML 2027 Main Track competitiveness from `5/10` (borderline) to `6–8/10` (solid accept), both reviewers converged on two follow-up GPU studies (~22–40 L40S GPU-hours):
 1. **Exp. 19 v2:** $\ge 5$ seeds, $\ge 2$ targets (PubMed + Legal or Code), $\ge 1.5$M-chunk pool (`<= 25%` sampling fraction), per-domain stratified ES without replacement, matched `chunk_gzip_max`, `chunk_tfidf_max`, `chunk_tfidf_centroid`, and collision-free DSIR ($\ge 100$k hash buckets).
 2. **Exp. 20 v2:** Native-tokenized `200–500M` token CPT on a domain shift where `DoGE - tokprop` clears a powered positive control ($\ge +1.5$ pp, CI $> 0$).
+
+
+## Round 3 (Post-Exp. 21 50/50 & Exp. 22 15/15+Base Adversarial Audit on Commit `462efc5`, `12-28-2026`)
+
+- **Reviewer 1 (`gemini-4-neon-xhigh`):** [`qa_agy_round3_gemini_neon_xhigh.txt`](qa_agy_round3_gemini_neon_xhigh.txt) — Exhaustive 138-line audit; scored **4.5/10** as-is due to 4 P0 defects and **6.0–6.5/10 (35–45% ICML Main Track, 92–95% TMLR, <0.5% Outstanding Paper)** after P0+P1 fixes.
+- **Reviewer 2 (`claude-opus-5-5-high`):** Blocked by third-party quota (`RESOURCE_EXHAUSTED 429`, resets in 108h); Round 2 preserves the full `claude-opus-5-5-high` cross-family review.
+
+### Every Round-3 P0/P1/P2 Item Resolved
+1. **[P0-1] Anonymity leak fixed:** Removed `Sherlock` and `mercury2` from Appendix C (replaced with anonymous GPU hardware descriptors) and added both to `verify_numbers.py` regression guards + `icml2027_anon.pdf` `pdftotext` checks.
+2. **[P0-2] Occluded legends & clipped labels fixed:** Moved Fig. 1(b), Fig. 3(a)–(b), and Fig. 4(a)–(b) legends clear of data/text (`bbox_to_anchor` above Fig. 4 panels), shortened axis labels, widened `w_pad`, and visually verified every rendered page via `pdftoppm`.
+3. **[P0-3] Timing receipts reconciled:** Removed unbacked `877×` / `20,716.7` numbers; anchored all text/figures/README strictly to committed JSON receipts (`563–830×` vs. DSIR, `189–204×` vs. TF-IDF) and explicitly disclosed `wall × 32` decode/dispatch inclusion and naive per-pair `zlib` without `compressobj.copy()` caching.
+4. **[P0-4 & P1-2] Exp. 22 disclosure & pre-registered macro $t_2$ CIs:** Switched Table 4 & Fig. 4(b) to pre-registered macro-averaged contrasts + paired $t_2$ 95% CIs (including NLL $t_2$ CIs), disclosed Seed 311's mid-seed `transformers` switch (`5.27.1 → 4.51.3`, `0.000000` 0-step NLL parity), updated Table 8 to `Mixed (NLL ok; MCQ inverted/null)` with all Exp. 22 deviations (`1,913` broad blocks, `151,665` vocab, no `tfidf_centroid`).
+5. **[P1-1, P1-3, P1-4, P1-5, P2]:** Fixed all 10/14 Table 3 broad-NLL bolding cells, explicitly noted gzip's `-0.0066` PubMed broad edge and `-0.0107` Legal centroid-TF-IDF edge, softened Exp. 19→21 causal wording (disclosing DSIR `alpha: 1.0 → 0.01`), qualified Exp. 18's framing null with $-\mathrm{JS}(P_x\|P_y)$, hardened `verify_numbers.py`, fixed `+0.0101` / `-0.0345` 1-ULP roundings, updated `main.tex` date to `December 28, 2026`, and trimmed the Abstract.

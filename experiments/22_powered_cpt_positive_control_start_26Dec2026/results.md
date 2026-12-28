@@ -14,7 +14,7 @@
    - On **biomedical MCQ accuracy (`3,089` items)**, **`target_only_gzip_max_tilt4x` (`39.47%`) ranks LAST of all 5 arms** (`-0.79` pp vs `target_only_flat` `[-1.83, +0.06]`; `-0.35` pp vs `dsir` `[-1.01, +0.32]`; `-0.33` pp vs `tfidf_max` `[-1.04, +0.31]`), while **collision-free DSIR (`39.82%`) and TF-IDF max (`39.81%`) both numerically edge out gzip at `830×` and `210×` lower CPU core-second scoring cost** (`6.08s` / `23.99s` vs `5,043.6` core-s on `294,420` native Qwen PubMed chunks).
    - On **general retention (`2,172` items: ARC-Challenge + HellaSwag)**, all scorer contrasts straddle zero within `±0.3` pp.
 
-## 2. Arm Means (`3` Fresh Seeds `310–312`, `1,024` Target / `2,048` Broad Native Qwen Blocks; Accuracy in %, ↑ Better; NLL in nats/token, ↓ Better)
+## 2. Arm Means (`3` Fresh Seeds `310–312`, `1,024` Target / `1,913` Broad Native Qwen Blocks; Accuracy in %, ↑ Better; NLL in nats/token, ↓ Better)
 
 | Arm (`59,998,208` exact native Qwen2.5 tokens, `0.0%` rep.) | Tgt NLL | Brd NLL | PubMedQA | MedMCQA | MMLU-Bio | **Bio Macro** | ARC-C | HellaSwag | **Gen Macro** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

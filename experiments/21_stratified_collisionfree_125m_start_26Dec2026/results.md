@@ -9,7 +9,7 @@
 
 1. **Pre-registered `2/2`-target decision rule decisively falsifies compression (`0/2` targets clear the paired-$t_4$ bar vs collision-free DSIR):**
    - **PubMed (`U3 = gzip_max − dsir`):** **`+0.00092`** (collision-free DSIR ranks **#1 overall** at `3.07347` vs `3.07439` gzip; two-way 95% CI `[-0.0019, +0.0039]`, paired $t_4$ `[-0.0032, +0.0050]`, `3/2`) at **`708.4×` lower CPU core-second cost** (`32.94s` wall vs `23,336.4` core-s).
-   - **Legal (`U3 = gzip_max − dsir`):** **`-0.00335`** (`4/1` seeds; two-way 95% CI `[-0.0061, -0.0007]`, **paired $t_4$ 95% CI `[-0.0068, +0.0001]` crosses zero**) at **`563.0×–877.3×` higher CPU core-second cost** (`26.82s` Sherlock / `23.61s` mercury2 wall vs `15,098.8` / `20,716.7` core-s).
+   - **Legal (`U3 = gzip_max − dsir`):** **`-0.00335`** (`4/1` seeds; two-way 95% CI `[-0.0061, -0.0007]`, **paired $t_4$ 95% CI `[-0.0068, +0.0001]` crosses zero**) at **`563.0×` higher CPU core-second cost** (`26.82s` wall vs `15,098.8` core-s in committed `legal_patent_score_manifest.json`).
    - Across both targets, Exp. 19's apparent `-0.0067` gzip win over DSIR was a **10k-bucket hash-collision artifact**: once DSIR uses exact `50,257` unigrams + `131,072` separate bigrams, the mean target-NLL difference between gzip and DSIR across PubMed and Legal is a negligible `-0.0012` nats/token.
 2. **Within-domain tilting survives `0%` repetition decisively on `2/2` targets (`5/0` seeds each):**
    - **PubMed:** `dsir − doge = -0.02232` (`5/0`, $t_4$ `[-0.0258, -0.0189]`), `gzip − doge = -0.02140` (`5/0`, $t_4$ `[-0.0261, -0.0167]`), `tfidf_cent − doge = -0.01889` (`5/0`, $t_4$ `[-0.0225, -0.0153]`).
@@ -48,10 +48,10 @@
 
 | Arm (exact DoGE `domain_counts_trained`, `0.0%` rep.) | Target NLL (Δ DoGE) | Broad NLL (Δ DoGE) | Scoring Cost (1.5M chunks, Sherlock / mercury2) |
 |---|---:|---:|---:|
-| **`doge_chunk_gzip_max_tilt4x`** | **2.85380 (−0.01932)** | 3.11136 (+0.00684) | 15,098.8 / 20,716.7 core-s (**`563×–877×`**) |
-| `doge_chunk_dsir_tilt4x` (50k uni + 131k bi) | 2.85714 (−0.01598) | 3.11263 (+0.00810) | **26.8 / 23.6 s** (`1×`) |
-| `doge_chunk_tfidf_centroid_tilt4x` | 2.86452 (−0.00860) | **3.10432 (−0.00020)** | 80.0 / 93.4 s (`189×–222×` cheaper than gzip) |
-| `doge_chunk_tfidf_max_tilt4x` | 2.86780 (−0.00532) | 3.10986 (+0.00534) | 80.0 / 93.4 s |
+| **`doge_chunk_gzip_max_tilt4x`** | **2.85380 (−0.01932)** | 3.11136 (+0.00684) | 15,098.8 core-s (**`563.0×`**) |
+| `doge_chunk_dsir_tilt4x` (50k uni + 131k bi) | 2.85714 (−0.01598) | 3.11263 (+0.00810) | **26.8 s** (`1×`) |
+| `doge_chunk_tfidf_centroid_tilt4x` | 2.86452 (−0.00860) | **3.10432 (−0.00020)** | 80.0 s (`188.7×` cheaper than gzip) |
+| `doge_chunk_tfidf_max_tilt4x` | 2.86780 (−0.00532) | 3.10986 (+0.00534) | 80.0 s |
 | `doge` (flat per-domain stratified) | 2.87312 (+0.00000) | 3.10452 (+0.00000) | 0 s |
 
 ### Pre-Registered Contrasts (`U1–U7`, `A − B` in nats/token, Negative Favors A)
