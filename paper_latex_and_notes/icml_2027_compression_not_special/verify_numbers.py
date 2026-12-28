@@ -64,6 +64,18 @@ for t, name in [("pubmed", "PubMed"), ("legal_patent", "Legal"), ("code_qa", "Co
         f"{r['lzma_vs_gzip_spearman']:.4f}",
     ])
 
+# 2b. Exp 18 controlled single-threaded OS CPU microbenchmark (128-tok)
+mb128 = json.loads((REPO / "experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/cpu_timing_microbench_128tok.json").read_text())
+for tok in [
+    f"{mb128['pure_cpu_ratios_excluding_decode']['gzip_naive_over_dsir']:.1f}\\times",
+    f"{mb128['pure_cpu_ratios_excluding_decode']['gzip_state_cached_over_dsir']:.1f}\\times",
+    f"{mb128['pure_cpu_ratios_excluding_decode']['gzip_naive_over_tfidf']:.1f}\\times",
+    f"{mb128['os_cpu_sec_per_10k_chunks']['gzip_naive_pure']:.3f}",
+    f"{mb128['os_cpu_sec_per_10k_chunks']['dsir_collisionfree']:.3f}",
+]:
+    if tok not in TEX:
+        errors.append(f"[TIMING MISMATCH] exp18_microbench: expected '{tok}' in body.tex")
+
 # 3. Exp 17 (all 3 targets: Table 2 M1-M7 rows + Appendix Table arm means)
 e17_all = {
     t: json.loads((REPO / f"experiments/17_matched_granularity_and_baselines_start_25Dec2026/results/{t}_analysis.json").read_text())
@@ -91,6 +103,11 @@ for arm in e17_all["pubmed"]["arm_means"]:
 # 4. Exp 21 PubMed + Legal (Table 3: two-way CI + paired t_4 CI + broad delta + bolding + timing manifests)
 e21_pm = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/pubmed_analysis.json").read_text())
 e21_lg = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/legal_patent_analysis.json").read_text())
+e21_lg_sh = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/legal_patent_analysis_sherlock.json").read_text())
+u3_sh = next(x for x in e21_lg_sh["contrasts"] if x["id"] == "U3_gzip_vs_dsir")["target"]
+for tok in [f"{u3_sh['mean']:+.5f}", f"[{u3_sh['paired_t_ci95'][0]:+.4f},{u3_sh['paired_t_ci95'][1]:+.4f}]"]:
+    if tok not in TEX:
+        errors.append(f"[CELL MISMATCH] exp21_lg_sherlock_rep expected '{tok}' in body.tex")
 e21_pm_sc = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/pubmed_score_manifest.json").read_text())
 e21_lg_sc = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/legal_patent_score_manifest.json").read_text())
 for tok in [

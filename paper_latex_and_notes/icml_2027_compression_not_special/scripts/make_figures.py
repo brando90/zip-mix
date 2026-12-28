@@ -161,7 +161,8 @@ def make_fig3() -> None:
     d_pm = json.loads((REPO / "experiments/17_matched_granularity_and_baselines_start_25Dec2026/results/pubmed_analysis.json").read_text())
     d_13 = json.loads((REPO / "experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/results/measured/analysis.json").read_text())
     d_15 = json.loads((REPO / "experiments/15_capacity_check_30m_pubmed_start_14Dec2026/results/measured/analysis.json").read_text())
-    d_19 = json.loads((REPO / "experiments/19_nonrepeating_scaleup_125m_start_25Dec2026/results/analysis.json").read_text())
+    d_21_pm = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/pubmed_analysis.json").read_text())
+    d_21_lg = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/legal_patent_analysis.json").read_text())
     d_20 = json.loads((REPO / "experiments/20_continual_pretraining_downstream_start_25Dec2026/results/analysis.json").read_text())
 
     def get_sec(doc: dict, a: str, b: str, split: str) -> tuple[float, float, float]:
@@ -175,7 +176,7 @@ def make_fig3() -> None:
     doge_t = d_pm["arm_means"]["doge"]["target_nll_mean"]
     doge_b = d_pm["arm_means"]["doge"]["broad_nll_mean"]
     pts = [
-        ("doge_chunk_dsir", "DSIR-style", OI["green"], "D", (0.0055, -0.0410)),
+        ("doge_chunk_dsir", "DSIR-style", OI["green"], "D", (0.0053, -0.0352)),
         ("doge_chunk_dense_centroid", "Dense (BGE)", OI["purple"], "s", (0.0110, -0.0365)),
         ("doge_chunk_tfidf_centroid", "TF-IDF cent.", OI["blue"], "o", (0.0125, -0.0255)),
         ("doge_chunk_mi_gzip_max", "MI gzip", OI["orange"], "^", (0.0115, -0.0205)),
@@ -205,18 +206,22 @@ def make_fig3() -> None:
     ax1.grid(True, linestyle="--", alpha=0.45)
     ax1.legend(loc="lower right", frameon=True, framealpha=0.92, fontsize=6.5)
 
-    # Panel (b): Receipt-backed broad NLL vs DoGE across regimes (including Exp 20!)
+    # Panel (b): Receipt-backed broad NLL vs DoGE across regimes (Exps 13, 15, 21 PubMed & Legal, 20)
     e13_z = get_sec(d_13, "doge_tilt4x", "doge", "fresh_broad")
     e13_t = get_sec(d_13, "doge_tfidf_tilt4x", "doge", "fresh_broad")
     e15_z = get_sec(d_15, "doge_tilt4x", "doge", "fresh_broad")
     e15_t = get_sec(d_15, "doge_tfidf_tilt4x", "doge", "fresh_broad")
-    c19 = {c["id"]: c["broad"] for c in d_19["contrasts"]}
-    e19_z = (c19["S2_gzip_vs_doge"]["mean"],
-             max(0.0, c19["S2_gzip_vs_doge"]["mean"] - c19["S2_gzip_vs_doge"]["twoway_ci95"][0]),
-             max(0.0, c19["S2_gzip_vs_doge"]["twoway_ci95"][1] - c19["S2_gzip_vs_doge"]["mean"]))
-    e19_t = (c19["S1_tfidf_vs_doge"]["mean"],
-             max(0.0, c19["S1_tfidf_vs_doge"]["mean"] - c19["S1_tfidf_vs_doge"]["twoway_ci95"][0]),
-             max(0.0, c19["S1_tfidf_vs_doge"]["twoway_ci95"][1] - c19["S1_tfidf_vs_doge"]["mean"]))
+
+    def get_e21_b(doc: dict, cid: str) -> tuple[float, float, float]:
+        b = next(x for x in doc["contrasts"] if x["id"] == cid)["broad"]
+        m = b["mean"]
+        lo, hi = b["paired_t_ci95"]
+        return m, max(0.0, m - lo), max(0.0, hi - m)
+
+    e21p_z = get_e21_b(d_21_pm, "U4_gzip_vs_doge")
+    e21p_t = get_e21_b(d_21_pm, "U7_tfidf_cent_vs_doge")
+    e21l_z = get_e21_b(d_21_lg, "U4_gzip_vs_doge")
+    e21l_t = get_e21_b(d_21_lg, "U7_tfidf_cent_vs_doge")
     c20 = {c["id"]: c["broad_nll"] for c in d_20["contrasts"]}
     e20_z = (c20["D3b_gzip_vs_doge"]["mean"],
              max(0.0, c20["D3b_gzip_vs_doge"]["mean"] - c20["D3b_gzip_vs_doge"]["twoway_ci95"][0]),
@@ -225,27 +230,27 @@ def make_fig3() -> None:
              max(0.0, c20["D3a_tfidf_vs_doge"]["mean"] - c20["D3a_tfidf_vs_doge"]["twoway_ci95"][0]),
              max(0.0, c20["D3a_tfidf_vs_doge"]["twoway_ci95"][1] - c20["D3a_tfidf_vs_doge"]["mean"]))
 
-    regimes = ["5.3M rep\n(doc gz)", "29.5M rep\n(doc gz)", "124M 0%\n(Exp 19)", "0.5B 0%\n(Exp 20)"]
+    regimes = ["5.3M rep\n(Exp 13)", "29.5M rep\n(Exp 15)", "124M PM\n(Exp 21)", "124M Leg\n(Exp 21)", "0.5B CPT\n(Exp 20)"]
     x = np.arange(len(regimes))
-    z_vals = [e13_z[0], e15_z[0], e19_z[0], e20_z[0]]
-    z_err = [[e13_z[1], e15_z[1], e19_z[1], e20_z[1]], [e13_z[2], e15_z[2], e19_z[2], e20_z[2]]]
-    t_vals = [e13_t[0], e15_t[0], e19_t[0], e20_t[0]]
-    t_err = [[e13_t[1], e15_t[1], e19_t[1], e20_t[1]], [e13_t[2], e15_t[2], e19_t[2], e20_t[2]]]
+    z_vals = [e13_z[0], e15_z[0], e21p_z[0], e21l_z[0], e20_z[0]]
+    z_err = [[e13_z[1], e15_z[1], e21p_z[1], e21l_z[1], e20_z[1]], [e13_z[2], e15_z[2], e21p_z[2], e21l_z[2], e20_z[2]]]
+    t_vals = [e13_t[0], e15_t[0], e21p_t[0], e21l_t[0], e20_t[0]]
+    t_err = [[e13_t[1], e15_t[1], e21p_t[1], e21l_t[1], e20_t[1]], [e13_t[2], e15_t[2], e21p_t[2], e21l_t[2], e20_t[2]]]
 
     w = 0.34
-    ax2.bar(x - w / 2, z_vals, width=w, yerr=z_err, capsize=2.0, color=OI["vermillion"],
+    ax2.bar(x - w / 2, z_vals, width=w, yerr=z_err, capsize=1.8, color=OI["vermillion"],
             edgecolor=OI["black"], linewidth=0.55, error_kw={"elinewidth": 0.8}, label="Gzip tilt $-$ DoGE")
-    ax2.bar(x + w / 2, t_vals, width=w, yerr=t_err, capsize=2.0, color=OI["blue"],
-            edgecolor=OI["black"], linewidth=0.55, error_kw={"elinewidth": 0.8}, label="TF-IDF tilt $-$ DoGE")
+    ax2.bar(x + w / 2, t_vals, width=w, yerr=t_err, capsize=1.8, color=OI["blue"],
+            edgecolor=OI["black"], linewidth=0.55, error_kw={"elinewidth": 0.8}, label="TF-IDF cent. $-$ DoGE")
     ax2.axhline(0.010, color=OI["vermillion"], linestyle="--", linewidth=0.9, label="Guard (+0.010)")
     ax2.axhline(0.0, color=OI["black"], linewidth=0.8)
     ax2.set_xticks(x)
-    ax2.set_xticklabels(regimes, fontsize=6.8)
+    ax2.set_xticklabels(regimes, fontsize=6.2)
     ax2.set_ylabel("$\\Delta$ Broad NLL vs. DoGE (nats/tok, $\\downarrow$ better)")
     ax2.set_title("(b) Broad NLL Across Scales & Regimes")
-    ax2.set_ylim(-0.011, 0.0195)
+    ax2.set_ylim(-0.0125, 0.0195)
     ax2.grid(True, axis="y", linestyle="--", alpha=0.45)
-    ax2.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=6.3)
+    ax2.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=6.1)
 
     fig.tight_layout(w_pad=1.6)
     fig.savefig(FIG_DIR / "fig3_pareto_frontier.pdf")

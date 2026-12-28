@@ -1,0 +1,11 @@
+%% title: Experiment 22: Native-tokenized Qwen2.5-0.5B continual pretraining positive control (15/15 runs + base)
+%% result-date: 12-28-2026
+%% result-time: 04:00
+%% experiment: experiments/22_powered_cpt_positive_control_start_26Dec2026
+%% headline: On 60.00M exact native Qwen2.5 tokens (5,261 MCQ items), 100\% vs. 20\% PubMed delivers a -0.02992 nats/token NLL positive control while inverting biomedical MCQ (-0.47 pp); within-domain tilts shift NLL <0.0007 with null MCQ diffs (p=0.26--0.39) at 830x gzip CPU cost.
+
+\section*{Experiment 22: Native-Tokenized Qwen2.5-0.5B Continual Pretraining (12-28-2026)}
+
+\paragraph{Bottom line.}
+Across $15/15$ runs + \texttt{base\_unmodified} ($3$ fresh seeds $310\text{--}312$, $59{,}998{,}208$ exact native Qwen2.5 tokens/run, $0.0\%$ repetition), \texttt{P0} ($100\%$ vs.\ $20\%$ PubMed) yields a massive held-out PubMed NLL positive control ($-0.02992$, $t_2\,[-0.03100, -0.02884]$) with heavy broad forgetting ($+0.18620$), yet inverts biomedical macro MCQ accuracy ($40.27\%$ vs.\ $40.74\%$, $-0.47$ pp, $t_2\,[-0.64, -0.30]$). Within $100\%$ PubMed, all tilts move NLL by $<0.0007$ nats/token ($46\times$ smaller than P0; \texttt{gzip}\,$-$\,\texttt{dsir} $= -0.00049$, $t_2\,[-0.00110, +0.00012]$) with null MCQ differences (\texttt{P1} $-0.34$ pp, \texttt{P2} $-0.34$ pp, \texttt{P3b} $-0.79$ pp, $p=0.26\text{--}0.39$) at $830\times$ higher CPU core-second cost for gzip ($5{,}043.6$ core-s vs.\ $6.08$ s DSIR). Disclosure: Seed 311's three tilted arms ran offline under \texttt{transformers==4.51.3} (0.000000 0-step base NLL parity vs.\ \texttt{5.27.1}).
+Source: \path{experiments/22_powered_cpt_positive_control_start_26Dec2026/results.md} and \path{results/analysis.json}.

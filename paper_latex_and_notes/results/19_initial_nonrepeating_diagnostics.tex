@@ -1,0 +1,11 @@
+%% title: Experiments 19--20: Initial 124.0M non-repeating pretraining and 0.5B CPT diagnostics (30 runs + base)
+%% result-date: 12-25-2026
+%% result-time: 22:00
+%% experiment: experiments/19_nonrepeating_scaleup_125m_start_25Dec2026
+%% headline: Exp. 19 (15 runs, 124.0M, 600k pool) shows DoGE -0.0653 vs. tokprop and an apparent -0.0067 gzip edge over 10k-bucket DSIR under 65.1\% pool saturation; Exp. 20 (15 CPT runs) yields null positive control (+0.08 pp) and 0.00008 NLL spread.
+
+\section*{Experiments 19--20: Initial Non-Repeating 124.0M and 0.5B CPT Diagnostics (12-25-2026)}
+
+\paragraph{Bottom line.}
+Exp.~19 ($15/15$ runs, $124.0\text{M}$ GPT-2, $200.0\text{M}$ non-repeating tokens/run from a $600\text{k}$ pool, 3 seeds $200\text{--}202$) establishes the DoGE domain-reweighting anchor ($-0.0653$, $t_2\,[-0.0703, -0.0603]$, $3/0$) and an apparent gzip edge over 10k-bucket DSIR ($-0.0067$) and centroid TF-IDF ($-0.0052$) under $65.1\%$ global ES saturation and $>5\times$ DSIR unigram collisions (resolved in Exp.~21). Exp.~20 ($15/15$ + base Qwen2.5-0.5B CPT runs, $50.0\text{M}$ GPT-2-chunk tokens) lifts biomedical macro accuracy $+0.83$ pp over base, with all three scorers within $0.00008$ nats/token and $+0.00$ pp $[-0.56, +0.55]$ while modestly worsening broad NLL ($+0.0009$ to $+0.0021$), but suffered an underpowered positive control (\texttt{DoGE}\,$-$\,\texttt{tokprop} $= +0.08$ pp $[-0.42, +0.56]$).
+Source: \path{experiments/19_nonrepeating_scaleup_125m_start_25Dec2026/results.md} and \path{experiments/20_continual_pretraining_downstream_start_25Dec2026/results.md}.

@@ -114,7 +114,7 @@ Five findings emerge from Exp.~17:
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig3_pareto_frontier.pdf}
-\caption{\textbf{Target--broad Pareto frontier and broad-NLL behavior across regimes.} (a)~Exp.~17 PubMed Pareto frontier (5.29M): DSIR-style scoring achieves the strongest target--broad tradeoff. (b)~Receipt-backed broad NLL $\Delta$ vs.\ DoGE (with 95\% CIs) across repeating-pool runs (Exps.~13, 15, doc-prefix gzip) and 0\%-repetition runs (Exp.~19 124M pretraining; Exp.~20 0.5B CPT). Broad NLL improves vs.\ DoGE in Exp.~19 but modestly worsens ($+0.0009$ to $+0.0019$) in Exp.~20, showing that 0\% repetition alone does not eliminate broad-NLL cost.}
+\caption{\textbf{Target--broad Pareto frontier and broad-NLL behavior across regimes.} (a)~Exp.~17 PubMed Pareto frontier (5.29M): DSIR-style scoring achieves the strongest target--broad tradeoff. (b)~Receipt-backed broad NLL $\Delta$ vs.\ DoGE (with 95\% CIs) across repeating-pool runs (Exps.~13, 15, doc-prefix gzip) and 0\%-repetition runs (Exp.~21 124M PubMed and Legal, 5 seeds each; Exp.~20 0.5B CPT). Broad NLL improves vs.\ DoGE on Exp.~21 PubMed ($-0.0038$ gzip, $-0.0085$ TF-IDF cent.) but modestly worsens on Exp.~21 Legal ($+0.0068$ gzip) and Exp.~20 ($+0.0009\text{--}0.0019$), showing that broad-NLL behavior at 0\% repetition is target-dependent.}
 \label{fig:pareto}
 \end{figure}
 
@@ -143,7 +143,7 @@ Contrast ($A-B$) & Tgt $\Delta$ & 2-way 95\% CI & Paired $t_4$ 95\% CI & Brd $\D
 \end{tabular}}
 \end{table*}
 
-Jointly removing Exp.~19's DSIR hash collisions, smoothing ($\alpha=1.0\to 0.01$), and 65\% pool saturation settles the 124.0M non-repeating regime across both targets: (1)~\textbf{within-domain tilting survives 0\% repetition decisively on 2/2 targets} (5/0 seeds each for DSIR, gzip, and TF-IDF centroid; both DSIR and gzip clear the pre-registered $-0.010$ bar on both targets); (2)~\textbf{collision-free DSIR practically matches gzip} ($0/2$ pre-registered paired-$t_4$ wins for gzip): on PubMed, DSIR ranks first on target ($3.07347$ vs.\ $3.07439$ gzip, U3 $=+0.0009$, $t_4$ $[-0.0032,+0.0050]$; though gzip has better broad NLL by $-0.0066$, 5/0), while on Legal, gzip edges DSIR by $-0.0033$ (two-way $[-0.0061,-0.0007]$, paired $t_4$ $[-0.0068,+0.0001]$, $p=0.054$, 4/1; cross-target mean $-0.0012$ nats/token); (3)~\textbf{TF-IDF centroid is target-dependent}: it ties gzip on PubMed target ($-0.0025$) with best broad NLL ($-0.0085$), but trails gzip substantially on Legal target ($-0.0107$, 5/0); sparse 50k-vocab \texttt{tfidf\_max} fails on PubMed ($+0.0004$) and weakens on Legal ($-0.0053$); (4)~\textbf{broad-NLL behavior at 0\% repetition is target-dependent} (improving on PubMed, modestly worsening on Legal for gzip/DSIR); and (5)~on 1.5M chunks, committed scoring receipts logged \textbf{23,336.4 / 15,098.8 CPU core-seconds for gzip} (PubMed / Legal; measured as $\text{wall}\times 32$ workers including single-threaded decode/dispatch and naive per-pair \texttt{zlib} without \texttt{compressobj.copy()} caching) vs.\ \textbf{32.9 / 26.8 s wall for collision-free DSIR} ($563.0\text{--}708.4\times$) and \textbf{114.4 / 80.0 s for TF-IDF} ($188.7\text{--}204.1\times$).
+Jointly removing Exp.~19's DSIR hash collisions, smoothing ($\alpha=1.0\to 0.01$), and 65\% pool saturation settles the 124.0M non-repeating regime across both targets: (1)~\textbf{within-domain tilting survives 0\% repetition decisively on 2/2 targets} (5/0 seeds each for DSIR, gzip, and TF-IDF centroid; both DSIR and gzip clear the pre-registered $-0.010$ bar on both targets); (2)~\textbf{collision-free DSIR practically matches gzip} ($0/2$ pre-registered paired-$t_4$ wins for gzip): on PubMed, DSIR ranks first on target ($3.07347$ vs.\ $3.07439$ gzip, U3 $=+0.0009$, $t_4$ $[-0.0032,+0.0050]$; though gzip has better broad NLL by $-0.0066$, 5/0), while on Legal, gzip edges DSIR by $-0.0033$ (two-way $[-0.0061,-0.0007]$, paired $t_4$ $[-0.0068,+0.0001]$, $p=0.054$, 4/1; cross-target mean $-0.0012$ nats/token); (3)~\textbf{TF-IDF centroid is target-dependent}: it ties gzip on PubMed target ($-0.0025$) with best broad NLL ($-0.0085$), but trails gzip substantially on Legal target ($-0.0107$, 5/0); sparse 50k-vocab \texttt{tfidf\_max} fails on PubMed ($+0.0004$) and weakens on Legal ($-0.0053$); (4)~\textbf{broad-NLL behavior at 0\% repetition is target-dependent} (improving on PubMed, modestly worsening on Legal for gzip/DSIR); and (5)~on 1.5M chunks, committed scoring receipts logged \textbf{23,336.4 / 15,098.8 CPU core-seconds for gzip} (PubMed / Legal; measured as $\text{wall}\times 32$ workers including single-threaded decode/dispatch and naive per-pair \texttt{zlib}) vs.\ \textbf{32.9 / 26.8 s wall for collision-free DSIR} ($563.0\text{--}708.4\times$) and \textbf{114.4 / 80.0 s for TF-IDF} ($188.7\text{--}204.1\times$). A controlled single-threaded OS CPU microbenchmark (\texttt{OMP\_NUM\_THREADS=1}, \texttt{resource.getrusage}, excluding decode) on 128-token PubMed chunks confirms pure gzip costs \textbf{$789.0\times$ more OS CPU seconds than DSIR} ($18.167$ vs.\ $0.023$ s/10k chunks; $107.2\times$ vs.\ TF-IDF), while \texttt{zlib.compressobj.copy()} state caching is $0.82\times$ \emph{slower} ($22.280$ s/10k, $967.6\times$ vs.\ DSIR, max diff $0.0$) because cloning zlib's $\sim 260$\,KB internal state $64\times$ per chunk exceeds re-compressing $\approx 446$ B. An independent cross-hardware Legal replication on 48\,GB GPUs (native batch 64, 25/25 runs) yields nearly identical results (\texttt{U3} $=-0.00333$, $t_4$ $[-0.0080,+0.0013]$, 4/1 seeds).
 
 \begin{figure}[t]
 \centering
@@ -247,7 +247,7 @@ Arm & PubMed Tgt & PubMed Brd & Legal Tgt & Legal Brd & Code Tgt & Code Brd\\\mi
 
 \begin{table}[h]\centering\small
 \caption{Exp.~20 and Exp.~22 per-benchmark accuracy (\%, 3-seed means) across all five benchmarks (5,261 items total).}\label{tab:app_exp20_full}
-\begin{tabular}{lrrrrrrr}\toprule
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrrrr}\toprule
 Arm & PubMedQA & MedMCQA & MMLU-Bio & Bio Macro & ARC-C & HellaSwag & Gen Macro\\\midrule
 \multicolumn{8}{l}{\textit{Exp.~20 (50.0M GPT-2-chunk tokens, DoGE-stacked, seeds 300--302):}}\\
 \texttt{base\_unmodified} & 58.70 & 28.90 & 32.23 & 39.94 & 32.00 & 43.70 & 37.85\\
@@ -263,7 +263,7 @@ Arm & PubMedQA & MedMCQA & MMLU-Bio & Bio Macro & ARC-C & HellaSwag & Gen Macro\
 \texttt{target\_only\_gzip\_max\_tilt4x} & 56.23 & 29.13 & 33.06 & 39.47 & 31.06 & 44.83 & 37.95\\
 \texttt{target\_only\_tfidf\_max\_tilt4x} & 56.87 & 29.23 & 33.33 & 39.81 & 30.69 & 44.67 & 37.68\\
 \texttt{target\_only\_dsir\_tilt4x} & 56.97 & 29.03 & 33.46 & 39.82 & 30.97 & 44.50 & 37.74\\\bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \section{Pre-Registered Predictions vs.\ Outcomes and Protocol Deviations}

@@ -1,0 +1,11 @@
+%% title: Experiment 18: Mechanistic decomposition, framing null control, and OS CPU microbenchmark
+%% result-date: 12-25-2026
+%% result-time: 14:00
+%% experiment: experiments/18_ncd_mechanistic_theory_start_25Dec2026
+%% headline: Proposition 1 verified to 1.11e-16 (partial rho -0.66 to -0.75); 27.4--27.7 B of raw zlib $I_C$ on 440 B chunks is header+Huffman-tree amortization; pure single-threaded OS CPU microbenchmark confirms 789x vs. DSIR (state caching slows gzip to 968x).
+
+\section*{Experiment 18: Mechanistic Decomposition, Framing Null Control, and CPU Microbenchmark (12-25-2026)}
+
+\paragraph{Bottom line.}
+Across $470{,}208$ pair checks ($2{,}449$ chunks $\times$ $64$ dev blocks $\times$ $3$ targets), Proposition~1 ($1-\mathrm{NCD}_C(d,v)=I_C(d;v)/\max(C(d),C(v))$) holds to $1.11\times 10^{-16}$, inducing strong negative compressibility bias (partial $\rho = -0.6590, -0.7408, -0.7472$). A $1{,}500$-pair framing null control proves that $27.4\text{--}27.7$ bytes of raw \texttt{zlib} (\texttt{wbits=15}) $I_C$ on $\approx 440$-byte chunks come from container ($6$ B) and dynamic Huffman-tree amortization even on zero-MI i.i.d.\ ASCII pairs; cross-text Jensen--Shannon divergence pulls real Huffman excess negative ($-1.66$ to $-9.38$ B) while net positive excess ($+3.02$ to $+10.17$ B) comes from LZ77 substring matching. Doc-prefix vs.\ chunk gzip within-domain $\rho$ is only $0.14\text{--}0.32$, and centroid TF-IDF concentrates $6.90\times$ on FreeLaw vs.\ $2.30\text{--}2.69\times$ for max/DSIR. A controlled single-threaded OS CPU microbenchmark (\texttt{OMP\_NUM\_THREADS=1}, \texttt{resource.getrusage}, excluding decode) on 128-token chunks confirms naive gzip costs $789.0\times$ more pure OS CPU seconds than DSIR ($18.167$ vs.\ $0.023$ s/10k chunks; $107.2\times$ vs.\ TF-IDF), while \texttt{zlib.compressobj.copy()} state caching is $0.82\times$ slower ($22.280$ s/10k, $967.6\times$ vs.\ DSIR, max diff $0.0$).
+Source: \path{experiments/18_ncd_mechanistic_theory_start_25Dec2026/results.md}, \path{results/framing_null_control.json}, and \path{results/cpu_timing_microbench_128tok.json}.

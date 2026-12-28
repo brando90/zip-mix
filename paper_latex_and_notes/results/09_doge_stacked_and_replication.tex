@@ -1,0 +1,11 @@
+%% title: Experiments 09--11: DoGE-stacked alignment controls, non-topical reference control, and legal/code replication (360 runs)
+%% result-date: 12-13-2026
+%% result-time: 18:00
+%% experiment: experiments/11_second_targets_replication_start_13Dec2026
+%% headline: Across 360 runs (PubMed, Legal, Code) and 45,000 non-topical windows, CR bins equal domain matching, untargeted web text reproduces a median 52\% of the B4--B5 slope, and chunk TF-IDF matches or beats doc-prefix gzip.
+
+\section*{Experiments 09--11: DoGE-Stacked Controls and Three-Target Replication (12-13-2026)}
+
+\paragraph{Bottom line.}
+Across $144/144$ PubMed runs (Exp.~09, 16 seeds $26\text{--}41$), $45{,}000$ non-topical reference windows (Exp.~10), and $216/216$ Legal/Code runs (Exp.~11, 12 seeds $42\text{--}53$ per target), within-domain tilting stacks on compact DoGE ($-0.01847$ PubMed, $-0.03042$ Legal, $-0.03437$ Code; shuffled ranks lose the gain), but compression-ratio bins add nothing over domain matching ($+0.0002$ to $+0.0100$), untargeted web text reproduces a median $52\%$ of the B4--B5 $>$ B6--B7 slope (FineWeb-Edu $96\%$, DCLM $42\%$, Pile $41\%$), and chunk TF-IDF ties or beats 1,024-byte doc-prefix gzip (Legal $+0.02351$, Code $-0.00269$).
+Source: \path{experiments/09_doge_stacked_alignment_controls_start_13Dec2026/results.md}, \path{experiments/10_nontopical_reference_control_start_13Dec2026/results.md}, \path{experiments/11_second_targets_replication_start_13Dec2026/results.md}.

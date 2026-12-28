@@ -1,0 +1,41 @@
+{
+  "regime": "exp17_128tok_pubmed",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "processor": "arm",
+  "omp_num_threads": 1,
+  "vocab_size": 8192,
+  "seq_len": 129,
+  "n_dev_blocks": 64,
+  "n_chunks_lexical": 10000,
+  "n_chunks_gzip": 2000,
+  "mean_chunk_bytes": 445.7,
+  "state_cached_vs_naive_max_abs_diff": 0.0,
+  "raw_os_cpu_sec": {
+    "decode_only": 0.0397,
+    "dsir_collisionfree": 0.023,
+    "tfidf_max_and_cent": 0.1695,
+    "gzip_naive_pure": 3.6334,
+    "gzip_state_cached_pure": 4.4559
+  },
+  "raw_wall_sec": {
+    "decode_only": 0.0449,
+    "dsir_collisionfree": 0.0252,
+    "tfidf_max_and_cent": 0.1809,
+    "gzip_naive_pure": 8.3234,
+    "gzip_state_cached_pure": 15.3245
+  },
+  "os_cpu_sec_per_10k_chunks": {
+    "decode_only": 0.199,
+    "dsir_collisionfree": 0.023,
+    "tfidf_max_and_cent": 0.17,
+    "gzip_naive_pure": 18.167,
+    "gzip_state_cached_pure": 22.28
+  },
+  "pure_cpu_ratios_excluding_decode": {
+    "gzip_naive_over_dsir": 789.0,
+    "gzip_state_cached_over_dsir": 967.6,
+    "gzip_naive_over_tfidf": 107.2,
+    "gzip_state_cached_over_tfidf": 131.4,
+    "state_cache_speedup_vs_naive": 0.82
+  }
+}
