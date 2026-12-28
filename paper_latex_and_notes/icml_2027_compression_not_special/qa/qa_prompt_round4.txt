@@ -1,0 +1,33 @@
+You are performing an independent, READ-ONLY Round-4 ICML 2027 Area Chair & Senior Systems/ML Reviewer audit of the Zip-Mix repository at commit f6d3fbb. Do NOT modify any files.
+
+Audit these exact files and verify all claims against their underlying committed JSON receipts:
+1. Manuscript & verification:
+   - paper_latex_and_notes/icml_2027_compression_not_special/body.tex
+   - paper_latex_and_notes/icml_2027_compression_not_special/main.tex
+   - paper_latex_and_notes/icml_2027_compression_not_special/icml2027_anon.tex
+   - paper_latex_and_notes/icml_2027_compression_not_special/verify_numbers.py
+   - paper_latex_and_notes/icml_2027_compression_not_special/scripts/make_figures.py
+   - paper_latex_and_notes/icml_2027_compression_not_special/HONEST_ICML2027_READINESS_ASSESSMENT_12-28-2026.md
+2. Root guide & technical report:
+   - README.md (Ranked Experiment-Impact Guide)
+   - paper_latex_and_notes/mega_results.tex
+3. Newly added code & receipts:
+   - experiments/18_ncd_mechanistic_theory_start_25Dec2026/run_timing_microbench.py
+   - experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/cpu_timing_microbench_128tok.json
+   - experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/legal_patent_analysis_sherlock.json
+   - experiments/21_stratified_collisionfree_125m_start_26Dec2026/prepare_code_qa_split.py
+   - experiments/23_powered_qa_cpt_positive_control_start_28Dec2026/PREREG.md
+   - experiments/23_powered_qa_cpt_positive_control_start_28Dec2026/prepare_qa_pool.py
+   - experiments/23_powered_qa_cpt_positive_control_start_28Dec2026/train_exp23.py
+
+Run `python3 paper_latex_and_notes/icml_2027_compression_not_special/verify_numbers.py` and check `pdftotext paper_latex_and_notes/icml_2027_compression_not_special/icml2027_anon.pdf -` for double-blind leaks.
+
+Provide a crisp, brutally honest review (<= 110 lines):
+1. CRITICAL / P0 defects (if any — anonymity leaks, numerical/receipt mismatches, broken code/decontamination bugs in Exp 21 code_qa or Exp 23, math errors).
+2. MAJOR / P1 defects (if any — framing overclaims, statistical/methodological gaps, missing checks in verify_numbers.py, README/mega_tech_report inconsistencies).
+3. MINOR / P2 polish items.
+4. Brutally honest calibrated venue assessment:
+   - ICML 2027 Main Track score (1-10) & acceptance % TODAY vs. POST queued GPU runs (Exp 22 clean Seed 311 + Exp 21 code_qa + Exp 23 Bio-QA CPT).
+   - TMLR acceptance % TODAY.
+   - ICML 2027 Best/Outstanding Paper Award probability.
+   - Single highest-leverage remaining action.

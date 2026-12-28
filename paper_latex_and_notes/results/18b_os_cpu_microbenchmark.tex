@@ -1,0 +1,11 @@
+%% title: Experiment 18 Addendum: Single-threaded OS CPU timing microbenchmark (128-token chunks)
+%% result-date: 12-28-2026
+%% result-time: 14:00
+%% experiment: experiments/18_ncd_mechanistic_theory_start_25Dec2026
+%% headline: With OMP=1 and decode excluded via getrusage on 128-token (seq\_len=129) chunks, naive gzip costs 789.0x more OS CPU s than DSIR (107.2x vs. TF-IDF) and compressobj.copy() is 22.6\% slower (967.6x, max diff 0.0).
+
+\section*{Experiment 18 Addendum: Controlled Single-Threaded OS CPU Microbenchmark (12-28-2026)}
+
+\paragraph{Bottom line.}
+Measuring true single-process OS CPU seconds (\texttt{resource.getrusage}, \texttt{OMP\_NUM\_THREADS=1}, token decoding timed separately at $0.199$ s/10k chunks and excluded from scoring ratios) on 128-token (\texttt{seq\_len=129}) PubMed chunks confirms naive \texttt{zlib} costs $789.0\times$ more pure OS CPU seconds than collision-free DSIR ($18.167$ vs.\ $0.023$ s/10k chunks) and $107.2\times$ more than sparse TF-IDF ($0.170$ s/10k). State caching via \texttt{zlib.compressobj.copy()} is $22.6\%$ slower ($0.82\times$ speedup; $22.280$ s/10k, $967.6\times$ vs.\ DSIR, bit-for-bit identical \texttt{max\_abs\_diff = 0.0}).
+Source: \path{experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/cpu_timing_microbench_128tok.json}.

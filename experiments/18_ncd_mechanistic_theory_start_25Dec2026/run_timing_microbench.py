@@ -141,12 +141,12 @@ def main() -> None:
     gz_bytes = [decode_fn(r) for r in gz_tokens]
     dec_cpu, dec_wall = cpu_sec() - c0, time.perf_counter() - w0
 
-    # 2. DSIR collision-free (on n_lex chunks, normalized per 1k chunks)
+    # 2. DSIR collision-free (on n_lex chunks, normalized per 10k chunks)
     c0, w0 = cpu_sec(), time.perf_counter()
     _ = st.compute_dsir_collisionfree(lex_tokens, dev_tokens, vocab_size=vocab_size, bigram_buckets=131072, batch_size=n_lex)
     ds_cpu, ds_wall = cpu_sec() - c0, time.perf_counter() - w0
 
-    # 3. TF-IDF max + centroid (on n_lex chunks, normalized per 1k chunks)
+    # 3. TF-IDF max + centroid (on n_lex chunks, normalized per 10k chunks)
     c0, w0 = cpu_sec(), time.perf_counter()
     _, _ = st.compute_tfidf_max_and_centroid(lex_tokens, dev_tokens, vocab_size=vocab_size, batch_size=n_lex)
     tf_cpu, tf_wall = cpu_sec() - c0, time.perf_counter() - w0

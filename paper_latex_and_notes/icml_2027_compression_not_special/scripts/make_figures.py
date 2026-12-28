@@ -247,7 +247,7 @@ def make_fig3() -> None:
     ax2.set_xticks(x)
     ax2.set_xticklabels(regimes, fontsize=6.2)
     ax2.set_ylabel("$\\Delta$ Broad NLL vs. DoGE (nats/tok, $\\downarrow$ better)")
-    ax2.set_title("(b) Broad NLL Across Scales & Regimes")
+    ax2.set_title("(b) Broad NLL (95% 2-way; Exp. 21 $t_4$)")
     ax2.set_ylim(-0.0125, 0.0195)
     ax2.grid(True, axis="y", linestyle="--", alpha=0.45)
     ax2.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=6.1)
@@ -269,8 +269,8 @@ def make_fig4() -> None:
     c_lg = {c["id"]: c["target"] for c in d21_lg["contrasts"]}
     bars21 = [
         ("U6_dsir_vs_doge", "DSIR 50k+131k\n(27–33 s, 1×)", OI["green"]),
-        ("U4_gzip_vs_doge", "Chunk gzip max\n(15–23k core-s, 563–708×)", OI["vermillion"]),
-        ("U7_tfidf_cent_vs_doge", "TF-IDF centroid\n(80–114 s, 189–204×)", OI["blue"]),
+        ("U4_gzip_vs_doge", "Chunk gzip max\n(18–22× wall / 563–708× core)", OI["vermillion"]),
+        ("U7_tfidf_cent_vs_doge", "TF-IDF centroid\n(80–114 s, 3.0–3.5× DSIR)", OI["blue"]),
         ("U5_tfidf_max_vs_doge", "TF-IDF max\n(50k vocab sparse)", OI["sky"]),
     ]
     y1 = np.arange(len(bars21))

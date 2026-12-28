@@ -18,6 +18,14 @@ All data pools, decontaminations, and matched-granularity scores are **complete 
   - **Exp. 21 Legal (`tmux zipmix_m2_e21lg`, 25 runs, seeds `210–214`):** `--batch-size 64 --grad-accum 4` (`micro_batch=16`, `eff_batch=64`, identical to Sherlock) on **GPUs `0, 1, 4, 9`** (GPU 0: `210, 214`; GPU 1: `211`; GPU 4: `212`; GPU 9: `213`). Verified via `nvidia-smi`: `7,263 MiB / 16,376 MiB`, `84–97%` util during 44.9M DoGE proxy fit.
   - Occupied GPUs on `mercury2` (e.g., GPU 8) were left completely untouched.
 
+## 2b. Wave-2 Derisking Execution (`12-28-2026 14:14 CST`)
+
+- **Exp. 21 Legal Sherlock `57224967` (`zm-e21-lg`):** Completed `25/25` (`COMPLETED 0:0`, `11:01:33` on 48 GB L40S `sh04-07n11`, native `batch_size=64`). Cross-hardware replication receipt committed at [`results/legal_patent_analysis_sherlock.json`](results/legal_patent_analysis_sherlock.json) (`U3 = -0.00333`, `t_4 [-0.0080, +0.0013]`, `4/1` seeds, matching `mercury2` `-0.00335` to `0.00002` nats/token).
+- **Exp. 22 Seed 311 Clean Single-Environment Rerun (`mercury2` GPU `4`, `tmux zipmix_m2_e22_s311`):** Running all 5 arms (`token_proportional`, `target_only_flat`, `target_only_gzip_max_tilt4x`, `target_only_tfidf_max_tilt4x`, `target_only_dsir_tilt4x`) + `base_unmodified` inside ONE pinned offline environment (`torch 2.6.0+cu124`, `transformers 4.51.3`, `datasets 3.6.0`, `--micro-batch 4 --grad-accum 8`, output `/dfs/scratch0/brando9/zipmix_icml2027/exp22_runs_seed311_4513/`, log `/dfs/scratch0/brando9/zipmix_icml2027/logs/e22_s311_clean.log`, est. `~10.5`h total for all 5 arms; first 2 arms `token_proportional` + `target_only_flat` complete in `~4.2`h).
+- **Exp. 21 `code_qa` 3rd Target Prep + 512-tok OS CPU Microbenchmark (Sherlock `normal` `57329336`, `zm-e21-code-prep`):** Running on `sh03-01n52` (32 CPUs, 64G); already passed exhaustive 13-gram decontamination against all `1.5M` train chunks (`0` exact hits, `843/3,200` 13-gram hits dropped, `0` retained overlaps) and scoring all `1.5M` chunks for `code_qa` + running `run_timing_microbench.py` (512-tok).
+- **Exp. 23 Powered Bio-QA CPT Prep (Sherlock `normal` `57329530`, `zm-e23-prep`):** Queued on Sherlock `normal` with `PYTHONPATH=/scratch/users/brando9/zipmix_icml2027/pylib_ds4` (`datasets==4.0.0`).
+- **Sherlock `gpu` QOS:** At `100/100` (sibling projects); once slots drop `< 100`, submit `run_e21_code_s{210..214}.sh` (25 runs) and `run_e23_s{320..322}.sh` (15 runs + base) on `--constraint="GPU_GEN:HPR|GPU_GEN:LOV"`.
+
 ## 3. Superseded Sherlock Launchers (Historical Reference)
 
 `57171554` (`zm-e21-pm`) is already queued and will run automatically. Once 1 Slurm slot frees up (or `57171554` completes), launch Legal (25 runs) and Exp. 22 CPT (15 runs + base) with:

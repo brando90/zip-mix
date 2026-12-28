@@ -71,6 +71,11 @@ def build_arm_schedule(
         "bioqa_50_dsir_tilt4x": (scores_dict["chunk_dsir"], 4.0),
     }
     sc, tilt = score_map[arm]
+    for sd in (0, 1):
+        avail_sd = int((qa_subdom == sd).sum())
+        need_sd = k_qa // 2
+        if avail_sd < need_sd:
+            raise ValueError(f"Sub-domain {sd} has {avail_sd} chunks, fewer than required exact 50/50 quota {need_sd}")
     qa_idx, d_es = e21_train.stratified_sample_without_replacement_es(
         qa_subdom, sc, np.array([0.5, 0.5], dtype=np.float64), total_k=k_qa, tilt_ratio=tilt, seed=seed + 40001
     )
@@ -119,6 +124,8 @@ def main() -> None:
     qa_tokens = np.load(args.qa_pool_dir / "bioqa_tokens.npy", mmap_mode="r")
     qa_subdom = np.load(args.qa_pool_dir / "bioqa_subdom.npy")
     brd_tokens = np.load(args.broad_pool_dir / "broad_tokens.npy", mmap_mode="r")
+    clean_brd_path = args.qa_pool_dir / "clean_broad_indices.npy"
+    clean_brd_indices = np.load(clean_brd_path) if clean_brd_path.exists() else np.arange(len(brd_tokens), dtype=np.int64)
     eval_tgt = np.load(args.qa_pool_dir / "eval_target.npy")
     eval_brd = np.load(args.broad_pool_dir / "eval_broad.npy")
     with np.load(args.qa_pool_dir / "bioqa_scores.npz", allow_pickle=False) as sf:
@@ -160,8 +167,10 @@ def main() -> None:
     exact_tokens = n_train_chunks * seq_len
 
     sched_src, sched_idx, diag = build_arm_schedule(
-        args.arm, qa_subdom, len(brd_tokens), scores_dict, n_train_chunks, args.seed
+        args.arm, qa_subdom, len(clean_brd_indices), scores_dict, n_train_chunks, args.seed
     )
+    brd_mask = sched_src == 0
+    sched_idx[brd_mask] = clean_brd_indices[sched_idx[brd_mask]]
     (cell_dir / "mixture.json").write_text(json.dumps({
         "arm": args.arm, "seed": args.seed,
         "unique_chunks_trained": int(n_train_chunks),
@@ -175,6 +184,7 @@ def main() -> None:
     torch.manual_seed(args.seed)
     model = AutoModelForCausalLM.from_pretrained(args.model_id, torch_dtype=torch.bfloat16).to(device)
     model.gradient_checkpointing_enable()
+    model.train()
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.95), weight_decay=0.1)
     warmup = max(20, int(0.05 * n_steps))
 

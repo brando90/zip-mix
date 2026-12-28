@@ -77,7 +77,7 @@ def paired_t_ci(per_seed: np.ndarray) -> list[float]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run-dir", type=Path, required=True)
-    ap.add_argument("--seeds", type=int, nargs="+", default=[320, 321, 322])
+    ap.add_argument("--seeds", type=int, nargs="+", default=[320, 321, 322, 323, 324])
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
 

@@ -6,15 +6,17 @@
 2 & 11-29-2026 & 2 & Fixing prefixes to 1,024 bytes removes the length confound and flips Q2 to supported (9/9 ABC on windowed LZ4 CR), but scores drop monotonically with CR and excess weight stays 1.04--1.79 pp. \\
 3 & 11-29-2026 & 2 & Matched 2048-byte windows remove the length confound. B4--B5 beats B6--B7, and the call is \texttt{literal\_pass\_not\_goldilocks}, not a mid-band peak. \\
 4 & 11-29-2026 & 4 & Joint (domain, bin) Zip-Mix (4.81711 fresh target NLL) matches compact DoGE (4.81753) across 48/48 clean cells (+0.276 broad regression), while fixed-exposure within-stratum Zip-Mix wins 6/6 seeds (-0.03075 fresh nats, p=0.03125). \\
-5 & 12-01-2026 & 8 & Across 96/96 runs (8 fresh seeds 18--25), 4x within-domain tilt beats 4x shuffled by -0.03879 nats/token (8/8 seeds), scaling monotonically from 2x (-0.01987) to 16x (-0.06022) with growing broad cost. \\
-6 & 12-02-2026 & 2 & Matched gzip lengths leave the B4--B5 advantage in place. The ZIP-FIT call is \texttt{literal\_pass\_not\_goldilocks} (predicted \texttt{still\_refuted}). \\
-7 & 12-13-2026 & 9 & Across 360 runs (PubMed, Legal, Code) and 45,000 non-topical windows, CR bins equal domain matching, untargeted web text reproduces a median 52\% of the B4--B5 slope, and chunk TF-IDF matches or beats doc-prefix gzip. \\
-8 & 12-14-2026 & 13 & Across 296 runs (5.29M and 29.5M) with two-way seed x block CIs, within-domain tilting persists at 29.5M (-0.0345 to -0.0459, 28/28 seeds) while doc-prefix gzip trails chunk TF-IDF on PubMed (+0.0169) and Legal (+0.0343). \\
-9 & 12-25-2026 & 17 & Across 240/240 runs (3 targets x 8 fresh seeds), fixing prefix vs. chunk granularity recovers -0.0443 on Legal (8/0), yet DSIR-style hashed 1+2-gram scoring ranks \#1 on 3/3 targets (+0.0214 PubMed 0/8, +0.0149 Code 1/7, +0.0009 Legal 5/3). \\
-10 & 12-25-2026 & 18 & Proposition 1 verified to 1.11e-16 (partial rho -0.66 to -0.75); 27.4--27.7 B of raw zlib $I_C$ on 440 B chunks is header+Huffman-tree amortization; pure single-threaded OS CPU microbenchmark confirms 789x vs. DSIR (state caching slows gzip to 968x). \\
-11 & 12-25-2026 & 19 & Exp. 19 (15 runs, 124.0M, 600k pool) shows DoGE -0.0653 vs. tokprop and an apparent -0.0067 gzip edge over 10k-bucket DSIR under 65.1\% pool saturation; Exp. 20 (15 CPT runs) yields null positive control (+0.08 pp) and 0.00008 NLL spread. \\
-12 & 12-27-2026 & 21 & Across 50/50 runs (1.5M pool, 200M non-repeating tok/run, exact domain parity, 5 seeds/target), within-domain tilting survives 0\% rep. on 2/2 targets (5/0 each), yet gzip clears 0/2 targets on paired $t_4$ vs. collision-free DSIR (PubMed +0.0009, 708x; Legal -0.0033, $t_4$ crosses 0, 563x). \\
-13 & 12-28-2026 & 22 & On 60.00M exact native Qwen2.5 tokens (5,261 MCQ items), 100\% vs. 20\% PubMed delivers a -0.02992 nats/token NLL positive control while inverting biomedical MCQ (-0.47 pp); within-domain tilts shift NLL <0.0007 with null MCQ diffs (p=0.26--0.39) at 830x gzip CPU cost. \\
+5 & 12-01-2026 & 4a & Across 27 v1 runs + 48 fresh-seed v3 runs (seeds 6--17), within-domain tilting beats tokprop by -0.03718 nats/token (12/0 seeds, p=0.00049) while CR bins still equal domain matching (-0.00036). \\
+6 & 12-01-2026 & 8 & Across 96/96 runs (8 fresh seeds 18--25), 4x within-domain tilt beats 4x shuffled by -0.03879 nats/token (8/8 seeds), scaling monotonically from 2x (-0.01987) to 16x (-0.06022) with growing broad cost. \\
+7 & 12-02-2026 & 2 & Matched gzip lengths leave the B4--B5 advantage in place. The ZIP-FIT call is \texttt{literal\_pass\_not\_goldilocks} (predicted \texttt{still\_refuted}). \\
+8 & 12-13-2026 & 9 & Across 360 runs (PubMed, Legal, Code) and 45,000 non-topical windows, CR bins equal domain matching, untargeted web text reproduces a median 52\% of the B4--B5 slope, and chunk TF-IDF matches or beats doc-prefix gzip. \\
+9 & 12-14-2026 & 13 & Across 296 runs (5.29M and 29.5M) with two-way seed x block CIs, within-domain tilting persists at 29.5M (-0.0345 to -0.0459, 28/28 seeds) while doc-prefix gzip trails chunk TF-IDF on PubMed (+0.0169) and Legal (+0.0343). \\
+10 & 12-25-2026 & 17 & Across 240/240 runs (3 targets x 8 fresh seeds), fixing prefix vs. chunk granularity recovers -0.0443 on Legal (8/0), yet DSIR-style hashed 1+2-gram scoring ranks \#1 on 3/3 targets (+0.0214 PubMed 0/8, +0.0149 Code 1/7, +0.0009 Legal 5/3). \\
+11 & 12-25-2026 & 18 & Proposition 1 verified to 1.11e-16 (mean-level partial rho -0.66 to -0.75); 27.4--27.7 B of raw zlib $I_C$ on ~440 B chunks already appear on zero-MI random ASCII (net LZ77 excess +3.02 to +10.17 B). \\
+12 & 12-25-2026 & 19 & Exp. 19 (15 runs, 124.0M, 600k pool) shows DoGE -0.0653 vs. tokprop and an apparent -0.0067 gzip edge over 10k-bucket DSIR under 65.1\% pool saturation; Exp. 20 (15 CPT runs) yields null positive control (+0.08 pp) and 0.00008 NLL spread. \\
+13 & 12-27-2026 & 21 & Across 50/50 runs (1.5M pool, 200M non-repeating tok/run, exact domain parity, 5 seeds/target), within-domain tilting survives 0\% rep. on 2/2 targets (5/0 each), yet gzip clears 0/2 targets on paired $t_4$ vs. collision-free DSIR (PubMed +0.0009, 22.1x wall / 708x core; Legal -0.0033, $t_4$ crosses 0, 17.6x wall / 563x core). \\
+14 & 12-28-2026 & 22 & On 60.00M exact native Qwen2.5 tokens (5,261 MCQ items), 100\% vs. 20\% PubMed delivers a -0.02992 nats/token NLL positive control while shifting biomedical MCQ by -0.47 pp (t2 [-0.64,-0.30]; two-way [-1.28,+0.35]); within-domain tilts shift NLL <0.0007 with null MCQ diffs (p=0.26--0.39) at 25.9x wall / 830x core-s gzip cost. \\
+15 & 12-28-2026 & 18b & With OMP=1 and decode excluded via getrusage on 128-token (seq\_len=129) chunks, naive gzip costs 789.0x more OS CPU s than DSIR (107.2x vs. TF-IDF) and compressobj.copy() is 22.6\% slower (967.6x, max diff 0.0). \\
 \bottomrule
 \end{longtable}
 
@@ -39,46 +41,56 @@
 \input{results/04_pretraining_expt_v2_domain_bin}
 
 \clearpage
+\section{Experiment 04 expt\_v1 and expt\_v3: Initial pretraining screen and 12-seed fresh replication (75 runs)}
+\ResultMeta{5}{4a}{12-01-2026 12:00}{experiments/04_validation_guided_zipmix/expt_v3}
+\input{results/04a_pretraining_expt_v1_v3}
+
+\clearpage
 \section{Experiment 08: Within-stratum tilt dose-response and target-broad frontier (96 runs)}
-\ResultMeta{5}{8}{12-01-2026 18:00}{experiments/08_tilt_dose_and_frontier_zipmix_start_01Dec2026}
+\ResultMeta{6}{8}{12-01-2026 18:00}{experiments/08_tilt_dose_and_frontier_zipmix_start_01Dec2026}
 \input{results/08_tilt_dose_and_frontier}
 
 \clearpage
 \section{Experiment 02 condition L3: compressed-length control of the B4--B5 edge}
-\ResultMeta{6}{2}{12-02-2026 21:50}{experiments/02_alignment_prior_analysis/phase3_4_compressed_length_l3}
+\ResultMeta{7}{2}{12-02-2026 21:50}{experiments/02_alignment_prior_analysis/phase3_4_compressed_length_l3}
 \input{results/02_alignment_prior_compressed_length_l3}
 
 \clearpage
 \section{Experiments 09--11: DoGE-stacked alignment controls, non-topical reference control, and legal/code replication (360 runs)}
-\ResultMeta{7}{9}{12-13-2026 18:00}{experiments/11_second_targets_replication_start_13Dec2026}
+\ResultMeta{8}{9}{12-13-2026 18:00}{experiments/11_second_targets_replication_start_13Dec2026}
 \input{results/09_doge_stacked_and_replication}
 
 \clearpage
 \section{Experiments 13--16: 32-seed PubMed fill-in, two-way clustered CIs, and 29.5M capacity checks (296 runs)}
-\ResultMeta{8}{13}{12-14-2026 18:00}{experiments/16_capacity_check_30m_legal_code_start_14Dec2026}
+\ResultMeta{9}{13}{12-14-2026 18:00}{experiments/16_capacity_check_30m_legal_code_start_14Dec2026}
 \input{results/13_capacity_and_clustered_cis}
 
 \clearpage
 \section{Experiment 17: Matched-granularity 10-arm factorial and modern baselines (240 runs, 3 targets)}
-\ResultMeta{9}{17}{12-25-2026 12:00}{experiments/17_matched_granularity_and_baselines_start_25Dec2026}
+\ResultMeta{10}{17}{12-25-2026 12:00}{experiments/17_matched_granularity_and_baselines_start_25Dec2026}
 \input{results/17_matched_granularity_factorial}
 
 \clearpage
-\section{Experiment 18: Mechanistic decomposition, framing null control, and OS CPU microbenchmark}
-\ResultMeta{10}{18}{12-25-2026 14:00}{experiments/18_ncd_mechanistic_theory_start_25Dec2026}
+\section{Experiment 18: Mechanistic decomposition and framing null control}
+\ResultMeta{11}{18}{12-25-2026 14:00}{experiments/18_ncd_mechanistic_theory_start_25Dec2026}
 \input{results/18_mechanistic_and_framing_null}
 
 \clearpage
 \section{Experiments 19--20: Initial 124.0M non-repeating pretraining and 0.5B CPT diagnostics (30 runs + base)}
-\ResultMeta{11}{19}{12-25-2026 22:00}{experiments/19_nonrepeating_scaleup_125m_start_25Dec2026}
+\ResultMeta{12}{19}{12-25-2026 22:00}{experiments/19_nonrepeating_scaleup_125m_start_25Dec2026}
 \input{results/19_initial_nonrepeating_diagnostics}
 
 \clearpage
 \section{Experiment 21: Stratified, collision-free 124.0M non-repeating scale-up (50/50 runs, PubMed + Legal)}
-\ResultMeta{12}{21}{12-27-2026 21:00}{experiments/21_stratified_collisionfree_125m_start_26Dec2026}
+\ResultMeta{13}{21}{12-27-2026 21:00}{experiments/21_stratified_collisionfree_125m_start_26Dec2026}
 \input{results/21_stratified_collisionfree_125m}
 
 \clearpage
 \section{Experiment 22: Native-tokenized Qwen2.5-0.5B continual pretraining positive control (15/15 runs + base)}
-\ResultMeta{13}{22}{12-28-2026 04:00}{experiments/22_powered_cpt_positive_control_start_26Dec2026}
+\ResultMeta{14}{22}{12-28-2026 04:00}{experiments/22_powered_cpt_positive_control_start_26Dec2026}
 \input{results/22_powered_native_qwen_cpt}
+
+\clearpage
+\section{Experiment 18 Addendum: Single-threaded OS CPU timing microbenchmark (128-token chunks)}
+\ResultMeta{15}{18b}{12-28-2026 14:00}{experiments/18_ncd_mechanistic_theory_start_25Dec2026}
+\input{results/18b_os_cpu_microbenchmark}

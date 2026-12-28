@@ -98,3 +98,24 @@ def test_code_qa_decontam_catches_exact_and_13gram(tmp_path) -> None:
     assert 1 in gram_hits
     assert 2 not in exact_hits and 2 not in gram_hits
 
+
+def test_code_qa_two_pass_blocks_cross_subdomain_dev_eval_overlap() -> None:
+    from prepare_code_qa_split import select_globally_disjoint_dev_eval
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained("gpt2")
+    shared = "shared thirteen word sequence alpha beta gamma delta epsilon zeta eta theta iota kappa lambda"
+    cands = [
+        np.array(tok.encode("github dev unique one two three four five six seven eight nine ten eleven twelve thirteen"), dtype=np.uint16),
+        np.array(tok.encode("github eval contaminated " + shared), dtype=np.uint16),
+        np.array(tok.encode("github eval clean red orange yellow green blue indigo violet cyan magenta lime teal olive"), dtype=np.uint16),
+        np.array(tok.encode("stackexchange dev " + shared), dtype=np.uint16),
+        np.array(tok.encode("stackexchange eval clean dog cat bird fish whale horse sheep goat cow pig duck swan"), dtype=np.uint16),
+    ]
+    doms = ["Github", "Github", "Github", "StackExchange", "StackExchange"]
+    doc_ids = [1, 2, 3, 4, 5]
+    dev_sel, eval_sel, dropped = select_globally_disjoint_dev_eval(
+        cands, doms, doc_ids, set(), ["Github", "StackExchange"], 1, 1, lambda b: tok.decode(b.tolist())
+    )
+    assert dropped == 1
+    assert np.array_equal(eval_sel["Github"][0], cands[2])

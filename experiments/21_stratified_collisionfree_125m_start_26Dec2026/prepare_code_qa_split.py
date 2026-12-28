@@ -7,9 +7,11 @@ modifying a single training chunk:
      assembled directly from already-decontaminated pubmed_eval_broad.npz + legal_patent_eval_broad.npz.
   2. code_qa_dev.npz (64 blocks: 32 Github + 32 StackExchange) and
      code_qa_eval_target.npz (1,024 blocks: 512 Github + 512 StackExchange):
-     streamed from untouched tail shards (29, 28, ...) of monology/pile-uncopyrighted and
-     exhaustively checked across all 1,500,000 training chunks for exact-row AND 13-gram overlap
-     (zero overlapping blocks retained; dev and eval_target also verified 13-gram disjoint).
+     streamed from untouched tail shards (29, 28, ...) of monology/pile-uncopyrighted with
+     document-disjoint packing (zero cross-document buffer bleed), exhaustively checked across
+     all 1,500,000 training chunks for exact-row AND 13-gram overlap. Both domains' dev sets
+     are frozen FIRST to form a global union dev_grams set before ANY eval_target block is
+     accepted, asserting zero train/dev/eval 13-gram intersection.
 """
 from __future__ import annotations
 
@@ -17,15 +19,18 @@ import argparse
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
+import subprocess
 import time
+import urllib.request
 
 import numpy as np
 from transformers import AutoTokenizer
 
-from prepare_pool import DOMAINS, DOMAIN_TO_ID, extract_13grams, stream_pile_shards
+from prepare_pool import DOMAINS, DOMAIN_TO_ID, extract_13grams
 
 CODE_DOMAINS = ["Github", "StackExchange"]
 
@@ -111,12 +116,63 @@ def find_contaminated_candidates(
     return exact_hits, gram_hits
 
 
+def select_globally_disjoint_dev_eval(
+    cand_blocks: list[np.ndarray],
+    cand_doms: list[str],
+    cand_doc_ids: list[int],
+    bad_indices: set[int],
+    domains: list[str],
+    need_dev_per_dom: int,
+    need_eval_per_dom: int,
+    decode_fn,
+) -> tuple[dict[str, list[np.ndarray]], dict[str, list[np.ndarray]], int]:
+    """Two-pass selection: freeze ALL domains' dev blocks FIRST, then select eval_target globally
+    disjoint by BOTH doc_id and 13-gram overlap across ALL domains."""
+    dev_sel: dict[str, list[np.ndarray]] = {d: [] for d in domains}
+    eval_sel: dict[str, list[np.ndarray]] = {d: [] for d in domains}
+    dev_grams: set[bytes] = set()
+    dev_doc_ids: set[int] = set()
+    used_indices: set[int] = set()
+
+    # Pass 1: freeze dev across EVERY domain first
+    for idx, (blk, d, doc_id) in enumerate(zip(cand_blocks, cand_doms, cand_doc_ids)):
+        if idx in bad_indices or len(dev_sel[d]) >= need_dev_per_dom:
+            continue
+        dev_sel[d].append(blk)
+        dev_doc_ids.add(doc_id)
+        used_indices.add(idx)
+        dev_grams.update(extract_13grams(decode_fn(blk)))
+
+    for d in domains:
+        assert len(dev_sel[d]) == need_dev_per_dom, f"{d}: got {len(dev_sel[d])} dev blocks, need {need_dev_per_dom}"
+
+    # Pass 2: select eval_target disjoint from ALL domains' dev_doc_ids and dev_grams
+    dev_eval_dropped = 0
+    eval_grams: set[bytes] = set()
+    eval_doc_ids: set[int] = set()
+    for idx, (blk, d, doc_id) in enumerate(zip(cand_blocks, cand_doms, cand_doc_ids)):
+        if idx in bad_indices or idx in used_indices or len(eval_sel[d]) >= need_eval_per_dom:
+            continue
+        if doc_id in dev_doc_ids:
+            dev_eval_dropped += 1
+            continue
+        g = extract_13grams(decode_fn(blk))
+        if g & dev_grams:
+            dev_eval_dropped += 1
+            continue
+        eval_sel[d].append(blk)
+        eval_doc_ids.add(doc_id)
+        eval_grams.update(g)
+
+    for d in domains:
+        assert len(eval_sel[d]) == need_eval_per_dom, f"{d}: got {len(eval_sel[d])} eval blocks, need {need_eval_per_dom}"
+    assert not (dev_grams & eval_grams), "Dev/eval 13-gram overlap detected after two-pass filter!"
+    assert not (dev_doc_ids & eval_doc_ids), "Dev/eval doc_id overlap detected!"
+    return dev_sel, eval_sel, dev_eval_dropped
+
+
 def stream_tail_pile_shards(shard_ids: list[int]):
     """Stream explicit tail shards of monology/pile-uncopyrighted via HTTPS + zstd."""
-    import io
-    import subprocess
-    import urllib.request
-
     try:
         import zstandard as zstd  # type: ignore
     except Exception:
@@ -194,17 +250,15 @@ def main() -> None:
     ap.add_argument("--seq-len", type=int, default=512)
     ap.add_argument("--dev-target-blocks", type=int, default=64)
     ap.add_argument("--eval-target-blocks", type=int, default=1024)
-    ap.add_argument("--cand-per-domain", type=int, default=900)
+    ap.add_argument("--cand-per-domain", type=int, default=1600)
     ap.add_argument("--workers", type=int, default=max(1, min(32, os.cpu_count() or 1)))
     args = ap.parse_args()
 
     t0 = time.time()
     tok = AutoTokenizer.from_pretrained("gpt2")
-    eos_id = tok.eos_token_id
     assert tok.vocab_size == 50257
 
     # 1. Assemble code_qa_eval_broad.npz (2,048 blocks = 256 per each of 8 non-code domains)
-    #    directly from frozen, already-decontaminated pubmed_eval_broad + legal_patent_eval_broad.
     code_ids = {DOMAIN_TO_ID[d] for d in CODE_DOMAINS}
     broad_by_dom: dict[int, np.ndarray] = {}
     for src_name in ["pubmed_eval_broad.npz", "legal_patent_eval_broad.npz"]:
@@ -222,9 +276,8 @@ def main() -> None:
     eb_doms = np.concatenate([np.full(len(broad_by_dom[i]), i, dtype=np.int16) for i in non_code_ids], axis=0)
     assert eb_toks.shape == (2048, args.seq_len), f"Unexpected eval_broad shape {eb_toks.shape}"
 
-    # 2. Stream untouched tail shards (29 down to 10) for candidate Github + StackExchange blocks
-    cand_by_dom: dict[str, list[np.ndarray]] = {d: [] for d in CODE_DOMAINS}
-    buf_by_dom: dict[str, list[int]] = {d: [] for d in CODE_DOMAINS}
+    # 2. Stream untouched tail shards (29 down to 10) using document-disjoint single-doc chunks (zero buffer bleed)
+    cand_by_dom: dict[str, list[tuple[np.ndarray, int]]] = {d: [] for d in CODE_DOMAINS}
     seen_hashes: set[bytes] = set()
     docs_seen = 0
 
@@ -242,28 +295,25 @@ def main() -> None:
             continue
         seen_hashes.add(h)
         ids = tok.encode(text, add_special_tokens=False)
-        if not ids:
+        if len(ids) < args.seq_len:
             continue
-        buf = buf_by_dom[dom]
-        buf.extend(ids[: args.seq_len * 2])
-        buf.append(eos_id)
-        emitted = 0
-        while len(buf) >= args.seq_len and emitted < 2 and len(cand_by_dom[dom]) < args.cand_per_domain:
-            blk = np.array(buf[: args.seq_len], dtype=np.uint16)
-            del buf[: args.seq_len]
-            cand_by_dom[dom].append(blk)
-            emitted += 1
+        # Emit up to 1 standalone 512-token block per document (100% document-disjoint, zero cross-doc bleed)
+        blk = np.array(ids[: args.seq_len], dtype=np.uint16)
+        cand_by_dom[dom].append((blk, docs_seen))
         if all(len(cand_by_dom[d]) >= args.cand_per_domain for d in CODE_DOMAINS):
             break
 
     all_cands: list[np.ndarray] = []
     all_doms: list[str] = []
+    all_doc_ids: list[int] = []
     for d in CODE_DOMAINS:
         assert len(cand_by_dom[d]) >= (args.dev_target_blocks + args.eval_target_blocks) // 2
-        all_cands.extend(cand_by_dom[d])
-        all_doms.extend([d] * len(cand_by_dom[d]))
+        for blk, did in cand_by_dom[d]:
+            all_cands.append(blk)
+            all_doms.append(d)
+            all_doc_ids.append(did)
     print(
-        f"[Exp21 code_qa] Collected {len(all_cands)} candidates from tail shards ({docs_seen:,} docs, {time.time()-t0:.1f}s). "
+        f"[Exp21 code_qa] Collected {len(all_cands)} standalone-doc candidates ({docs_seen:,} docs, {time.time()-t0:.1f}s). "
         f"Scanning ALL 1.5M train chunks with workers={args.workers}...",
         flush=True,
     )
@@ -279,30 +329,19 @@ def main() -> None:
         flush=True,
     )
 
-    # 4. Select strictly clean, mutually 13-gram-disjoint dev (32/dom) and eval_target (512/dom)
+    # 4. Two-pass global dev-first selection across BOTH domains
     need_dev = args.dev_target_blocks // 2
     need_eval = args.eval_target_blocks // 2
-    dev_sel: dict[str, list[np.ndarray]] = {d: [] for d in CODE_DOMAINS}
-    eval_sel: dict[str, list[np.ndarray]] = {d: [] for d in CODE_DOMAINS}
-    dev_grams: set[bytes] = set()
-    dev_eval_dropped = 0
-
-    for idx, (blk, d) in enumerate(zip(all_cands, all_doms)):
-        if idx in bad:
-            continue
-        if len(dev_sel[d]) < need_dev:
-            dev_sel[d].append(blk)
-            dev_grams.update(extract_13grams(tok.decode(blk.tolist())))
-        elif len(eval_sel[d]) < need_eval:
-            g = extract_13grams(tok.decode(blk.tolist()))
-            if g & dev_grams:
-                dev_eval_dropped += 1
-                continue
-            eval_sel[d].append(blk)
-
-    for d in CODE_DOMAINS:
-        assert len(dev_sel[d]) == need_dev, f"{d}: got {len(dev_sel[d])} dev blocks, need {need_dev}"
-        assert len(eval_sel[d]) == need_eval, f"{d}: got {len(eval_sel[d])} eval blocks, need {need_eval}"
+    dev_sel, eval_sel, dev_eval_dropped = select_globally_disjoint_dev_eval(
+        all_cands,
+        all_doms,
+        all_doc_ids,
+        bad,
+        CODE_DOMAINS,
+        need_dev_per_dom=need_dev,
+        need_eval_per_dom=need_eval,
+        decode_fn=lambda b: tok.decode(b.tolist()),
+    )
 
     d_toks = np.stack([b for d in CODE_DOMAINS for b in dev_sel[d]], axis=0)
     d_doms = np.array([DOMAIN_TO_ID[d] for d in CODE_DOMAINS for _ in dev_sel[d]], dtype=np.int16)
@@ -319,7 +358,7 @@ def main() -> None:
     manifest = {
         "target": "code_qa",
         "domains": CODE_DOMAINS,
-        "source_shards": "tail shards 29..10 (disjoint from head train pool)",
+        "source_shards": "tail shards 29..10 (standalone-doc blocks, zero buffer bleed)",
         "n_dev_blocks": int(len(d_toks)),
         "n_eval_target_blocks": int(len(et_toks)),
         "n_eval_broad_blocks": int(len(eb_toks)),
@@ -327,8 +366,9 @@ def main() -> None:
         "train_pool_scanned_chunks": int(len(np.load(args.pool_dir / "train_tokens.npy", mmap_mode="r"))),
         "exact_train_hits_dropped": int(len(exact_hits)),
         "gram13_train_hits_dropped": int(len(gram_hits)),
-        "dev_vs_eval_gram13_dropped": int(dev_eval_dropped),
+        "dev_vs_eval_gram13_or_doc_dropped": int(dev_eval_dropped),
         "verified_train_overlap_in_retained": 0,
+        "verified_global_dev_eval_overlap": 0,
         "sha256": {
             "code_qa_dev.npz": sha256_file(p_dev),
             "code_qa_eval_target.npz": sha256_file(p_et),
@@ -337,7 +377,7 @@ def main() -> None:
         "elapsed_sec": round(time.time() - t0, 2),
     }
     (args.pool_dir / "code_qa_split_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    print(f"[Exp21 code_qa] Saved splits + manifest in {manifest['elapsed_sec']}s", flush=True)
+    print(f"[Exp21 code_qa] Saved globally disjoint splits + manifest in {manifest['elapsed_sec']}s", flush=True)
 
 
 if __name__ == "__main__":

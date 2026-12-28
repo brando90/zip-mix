@@ -39,12 +39,49 @@ for forbidden in [
     if forbidden in TEX:
         errors.append(f"[REGRESSION] forbidden string '{forbidden}' found in body.tex")
 
-# 1. Table 1 / Section 5.1 spot-checks against Exp 14 & Exp 16 clustered_ci.json
+# 1. Table 1 / Section 5.1 dynamic checks against Exp 14 & Exp 16 clustered_ci.json + run count
+if "1,210 primary" not in TEX:
+    errors.append("[PROSE MISMATCH] expected '1,210 primary' run count in body.tex")
 c14 = json.loads((REPO / "experiments/14_seed_block_clustered_cis_start_14Dec2026/results/clustered_ci.json").read_text())
 c16 = json.loads((REPO / "experiments/14_seed_block_clustered_cis_start_14Dec2026/results_exp16/clustered_ci.json").read_text())
+c14_by_lbl = {r["label"]: r for r in c14["rows"]} if "rows" in c14 else {}
+c16_by_lbl = {r["label"]: r for r in c16["rows"]} if "rows" in c16 else {}
+for exp_lbl, anchor in [
+    ("exp13_pubmed_doge_zip_vs_tfidf", "PubMed (5.3M, 32) & DocGzip$-$TFIDF (DoGE)"),
+    ("exp11_legal_doge_zip_vs_tfidf", "Legal (5.3M, 12) & DocGzip$-$TFIDF (DoGE)"),
+    ("exp11_code_doge_zip_vs_tfidf", "Code (5.3M, 12) & DocGzip$-$TFIDF (DoGE)"),
+    ("exp15_pubmed_30m_doge_zip_vs_tfidf", "PubMed (29.5M, 12) & DocGzip$-$TFIDF (DoGE)"),
+    ("exp15_pubmed_30m_within_vs_tokprop", "PubMed (29.5M, 12) & Within-tilt$-$TokProp"),
+]:
+    if exp_lbl in c14_by_lbl:
+        r = c14_by_lbl[exp_lbl]
+        check_row(f"table1:{exp_lbl}", anchor, [
+            f"{r['mean']:+.4f}",
+            f"[{r['ci95_twoway'][0]:+.4f},{r['ci95_twoway'][1]:+.4f}]",
+        ])
+for exp_lbl, anchor in [
+    ("exp16_legal_30m_doge_zip_vs_tfidf", "Legal (29.5M, 8) & DocGzip$-$TFIDF (DoGE)"),
+    ("exp16_code_30m_doge_zip_vs_tfidf", "Code (29.5M, 8) & DocGzip$-$TFIDF (DoGE)"),
+    ("exp16_legal_30m_within_vs_tokprop", "Legal (29.5M, 8) & Within-tilt$-$TokProp"),
+    ("exp16_code_30m_within_vs_tokprop", "Code (29.5M, 8) & Within-tilt$-$TokProp"),
+]:
+    if exp_lbl in c16_by_lbl:
+        r = c16_by_lbl[exp_lbl]
+        check_row(f"table1:{exp_lbl}", anchor, [
+            f"{r['mean']:+.4f}",
+            f"[{r['ci95_twoway'][0]:+.4f},{r['ci95_twoway'][1]:+.4f}]",
+        ])
 check_row("exp16:code_within_tilt", "Code (29.5M, 8) & Within-tilt$-$TokProp", ["-0.0345", "[-0.0517,-0.0161]", "8/0"])
 if "[-0.0068,+0.0101]" not in TEX:
     errors.append("[CELL MISMATCH] exp14:legal_cr_bin expected [-0.0068,+0.0101] in body.tex")
+
+# 1b. Exp 19 prose contrasts verified against experiments/19_.../results/analysis.json
+e19 = json.loads((REPO / "experiments/19_nonrepeating_scaleup_125m_start_25Dec2026/results/analysis.json").read_text())
+e19_map = {c["id"]: c["target"] for c in e19["contrasts"]}
+for cid in ["S5_doge_vs_tokprop", "S3_gzip_vs_tfidf", "S4_gzip_vs_dsir"]:
+    m_str = f"{e19_map[cid]['mean']:+.4f}"
+    if m_str not in TEX:
+        errors.append(f"[CELL MISMATCH] exp19:{cid} expected '{m_str}' in body.tex")
 
 # 2. Exp 18 (Appendix Table + framing null control)
 e18 = json.loads((REPO / "experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/mechanistic_analysis.json").read_text())
@@ -148,9 +185,13 @@ for c_pm in e21_pm["contrasts"]:
         ])
     check_row(f"exp21:{cid}", e21_anchors[cid], tokens)
 
-# 5. Exp 22 (Table 4: arm means + pre-registered macro paired t_2 contrasts + timing receipt)
+# 5. Exp 22 (Table 4: arm means + pre-registered macro paired t_2 contrasts + P0 two-way CI + timing receipt)
 e22 = json.loads((REPO / "experiments/22_powered_cpt_positive_control_start_26Dec2026/results/analysis.json").read_text())
 e22_q = json.loads((REPO / "experiments/22_powered_cpt_positive_control_start_26Dec2026/results/qwen_pool_manifest.json").read_text())
+p0_tw = next(x for x in e22["contrasts"] if x["id"] == "P0_target_only_vs_tokprop")["biomedical_macro_pp"]["twoway_ci95"]
+p0_tw_str = f"[{p0_tw[0]:+.2f},{p0_tw[1]:+.2f}]"
+if p0_tw_str not in TEX:
+    errors.append(f"[CELL MISMATCH] exp22:P0_twoway expected '{p0_tw_str}' in body.tex")
 if "5{,}043.6" not in TEX or f"{e22_q['timing_sec']['dsir_wall_sec']:.2f}" not in TEX:
     errors.append("[TIMING MISMATCH] exp22: expected committed Qwen timing in body.tex")
 

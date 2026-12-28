@@ -1,0 +1,75 @@
+**Round-4 verdict — Weak Reject (5/10).** The matched-granularity experiments and stratified scale-up are genuinely valuable. The paper’s strongest defensible finding is that gzip has **no demonstrated consistent advantage** over cheaper lexical alternatives. Several stronger conclusions exceed the evidence.
+
+Audited commit `f6d3fbb12e10586e6fa2fa4304e1fcd56474e20e` on 12-28-2026. No files modified.
+
+### 1. CRITICAL / P0
+
+**P0-1. Exp 21 `code_qa` decontamination has a reproducible hole.**  
+`prepare_code_qa_split.py:259–305` processes all GitHub candidates before StackExchange candidates. GitHub evaluation blocks are accepted before StackExchange development grams exist. A later development block can therefore overlap an already accepted evaluation block.
+- Reproduced in memory with a shared 13-word sequence. Both blocks survived.
+- Freeze both development sets first, then filter all evaluation candidates against their union. Assert the final intersection is empty.
+
+**P0-2. Exp 23 violates its strict benchmark-decontamination preregistration.**  
+`prepare_qa_pool.py:55–82,156–226`.
+- Exact normalized questions shorter than 15 characters are silently excluded. I reproduced a missed identical question, `What is ATP?`, in a valid 131-character formatted training document.
+- Holdout decontamination is source-local. MedMCQA training documents are never checked against PubMedQA holdouts, or vice versa.
+- Development and evaluation blocks are sliced from one packed stream, allowing the same document to straddle their boundary.
+- The inherited broad pool receives no new benchmark-overlap audit.
+
+These are demonstrated implementation defects. Actual contamination rates remain unmeasured. **Do not treat either queued experiment as clean until corrected and revalidated.**
+
+**P0-3. Existing Exp 21 pool decontamination is weaker than claimed.**  
+The underlying `prepare_pool.py:207–244` can admit training documents from completed domains while other domains are still accumulating holdouts. It also checks only 16,384 characters while retaining up to 5,120 tokens. Neither the committed pool manifest nor analysis receipts establish exhaustive final train–holdout disjointness. This affects confidence in Exp 21 and its downstream reuse in Exps 22–23.
+
+**Anonymity — PASS, with a packaging caveat.** `pdftotext` shows Anonymous Authors. PDF author metadata is blank, with no repository URLs, institutional identifiers or machine names. Miranda appears in a legitimate third-person bibliography entry. The advertised anonymous supplementary package is unavailable for verification at this commit.
+
+**Core numerical integrity — PASS.** No material numerical mismatch found in the principal tables. I independently checked the ordered contrast cells, paired intervals, Exp 19 curves and all 210 Exp 21 per-seed target/broad differences, including the Sherlock replication.
+
+### 2. MAJOR / P1
+
+| Finding | Evidence and consequence |
+|---|---|
+| **Equivalence overclaim** | `body.tex:109,146,179`. Failure to reject zero does not establish equivalence. Legal gzip minus DSIR is −0.00335 nats/token, paired 95% CI [−0.00678,+0.000085], *p*=0.0537. A practically meaningful gzip advantage remains plausible. |
+| **Exp 22 selectively reports uncertainty** | The preregistered biomedical accuracy difference is −0.47 percentage points, seed-only CI [−0.64,−0.30], but seed × item CI **[−1.28,+0.35]**. The manuscript omits the latter. Two mixture proportions cannot establish saturation or a peak at 20%. |
+| **Incorrect causal attribution** | `README.md:5` claims Exp 19’s gzip edge was proven to be a collision artifact. Exp 21 simultaneously changes hashing, smoothing, pool size, sampling and seeds. Attribution is unidentified. Bigram hashing still permits collisions. |
+| **CPU headline overstates measurement** | The 563–830× ratios divide gzip wall time multiplied by 32 by lexical wall time. Actual elapsed-time ratios are **22.1×, 17.6× and 25.9×** for PubMed, Legal and Qwen. The 789× controlled CPU result is real but comes from a different, shorter-input benchmark. |
+| **Exp 17 granularity attribution remains confounded** | The historical document scorer uses `gzip.compress` on 1,024-byte candidate and reference prefixes. The chunk scorer uses zlib framing and decoded token blocks. The −0.0443 Legal improvement is real, but multiple implementation details change together. |
+| **Exp 18 mechanism is overstated** | `analyze_mechanistic.py:368–369` computes the headline partial correlation using **mean** similarity and mean savings, while the primary selector uses maximum similarity. The ASCII control establishes a substantial baseline, but does not uniquely identify dynamic-tree overhead or LZ77 causation. |
+| **Preregistration audit is incomplete** | `body.tex:271–292` omits Exp 17 M4, misidentifies Exp 20 D4 as the positive control when the preregistration defines general retention, and omits Exp 22’s broad-pool reduction from approximately 950k to 198,721 chunks. Exp 21 U7 was added beyond the six registered contrasts. |
+| **Exp 23 training-mode and quota gaps** | `train_exp23.py:175–206` omits `model.train()` after loading. Transformers defaults to evaluation mode, which disables the intended [training-dependent checkpointing](https://github.com/huggingface/transformers/blob/v4.57.6/src/transformers/modeling_layers.py#L56). A synthetic undersized source also produced 14,000/15,296 chunks instead of the registered 14,648/14,648, while preserving cross-arm parity. |
+| **Replication scope** | Sherlock Legal reproduces −0.00333 [−0.00795,+0.00128], 4/1, using the same seeds 210–214. Valuable hardware robustness evidence, but no additional independent training seeds. |
+| **Verifier coverage is materially overstated** | `verify_numbers.py` exits PASS. Its Exp 14/16 JSON objects are loaded but unused, Exp 19 is absent, several checks are hardcoded, and most bolding, prose, figure and preregistration claims are unchecked. In-memory substitutions of `1,210 → 9,999` and `0.0126 → 9.9126` both still passed. |
+
+The Exp 17 PubMed DSIR advantage is convincing descriptively, +0.0214 [ +0.0071,+0.0388 ] nats/token for gzip minus DSIR, but its Holm-adjusted sign-test *p*=0.05469. Qualify “significantly beats.”
+
+**Submission risk:** Table 4 actually floats onto **page 9** of the anonymous PDF. The README’s strict eight-page-body claim is misleading. Both wrappers use provisional article geometry.
+
+### 3. MINOR / P2
+
+- Proposition 1’s identity is correct. At \(I_C=0\), similarity is constant. Reversal applies only when \(I_C<0\).
+- The rank-weight ratio is \(r^{(n-1)/n}\) without ties, approximately \(r\).
+- The timing receipt records `seq_len=129`, corresponding to 128 next-token predictions. Report this distinction.
+- Cached gzip takes 22.280 versus 18.167 CPU seconds per 10k chunks, **22.6% slower**. The reported 0.82× is a speedup ratio.
+- Figure 4 mixes ratio denominators. TF-IDF is 3.0–3.5× DSIR wall time. Its 189–204× label uses gzip as the reference.
+- The stated 1,210 primary runs add up correctly. Including the separately reported hardware replication gives 1,235. Clarify the denominator.
+- README rank 16 contains broken Exp 01/03 links. Rank 15’s bundled +0.8–1.3 pp summary misrepresents the heterogeneous Exp 05–07 controls.
+- The technical-report index correctly contains 13 entries and the PDF has 16 pages, but repeats the CPU and downstream overclaims.
+- Remove “zero desk-reject risk” and “100% verification” from the readiness assessment.
+
+### 4. Calibrated venue assessment
+
+These are independent reviewer judgments, with substantial uncertainty, informed by [ICML reviewer criteria](https://icml.cc/Conferences/2026/ReviewerInstructions) and [TMLR acceptance criteria](https://jmlr.org/tmlr/acceptance-criteria.html).
+
+| Venue / outcome | Today | After queued runs |
+|---|---:|---:|
+| ICML 2027 Main Track | **5/10 — 20–30%** | **6–6.5/10 — 40–55%** |
+| TMLR | **65–75%** | 80–90% |
+| ICML Best/Outstanding Paper | **<0.1%** | **<0.3%** |
+
+The post-run estimate assumes corrected decontamination, clean Seed 311, successful Code replication, a working Exp 23 positive control, and appropriately narrowed claims. Merely completing the jobs earns no automatic upgrade.
+
+The repository’s 93–96% TMLR and 58–70% post-run ICML estimates are substantially overconfident. The strongest contribution is a careful empirical diagnosis of data-selection confounds. The algebraic identity contributes limited theoretical novelty.
+
+**Single highest-leverage remaining action [p 10/10]** — Establish an auditable, globally decontaminated Exp 23 downstream comparison. Freeze document-disjoint splits, verify final overlap counts across every source, enforce exact quotas, and run the registered positive-control and scorer comparisons. A successful positive control would make the downstream negative result substantially more informative.
+
+**TLDR-end:** [Zip-Mix: Round-4 ICML audit] **Weak Reject today.** The principal numbers reproduce and the anonymous PDF passes inspection. The decontamination defects, incomplete uncertainty reporting and overstated systems claims prevent a submission-ready verdict.
