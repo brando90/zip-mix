@@ -252,53 +252,53 @@ def make_fig3() -> None:
 
 
 def make_fig4() -> None:
-    d21 = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/pubmed_analysis.json").read_text())
-    d20 = json.loads((REPO / "experiments/20_continual_pretraining_downstream_start_25Dec2026/results/analysis.json").read_text())
+    d21_pm = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/pubmed_analysis.json").read_text())
+    d21_lg = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/legal_patent_analysis.json").read_text())
+    d22 = json.loads((REPO / "experiments/22_powered_cpt_positive_control_start_26Dec2026/results/analysis.json").read_text())
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.95), gridspec_kw={"width_ratios": [1.12, 1.05]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.95), gridspec_kw={"width_ratios": [1.14, 1.05]})
 
-    # Panel (a): Exp 21 PubMed 5-seed stratified collision-free 124M Delta NLL vs DoGE (paired t_4 95% CIs)
-    c21 = {c["id"]: c for c in d21["contrasts"]}
+    # Panel (a): Exp 21 PubMed + Legal 5-seed stratified collision-free 124M Target Delta NLL vs DoGE (paired t_4 95% CIs)
+    c_pm = {c["id"]: c["target"] for c in d21_pm["contrasts"]}
+    c_lg = {c["id"]: c["target"] for c in d21_lg["contrasts"]}
     bars21 = [
-        ("U6_dsir_vs_doge", "DSIR 50k+131k\n(33 s, 1×)", OI["green"]),
-        ("U4_gzip_vs_doge", "Chunk gzip max\n(23.3k core-s, 708×)", OI["vermillion"]),
-        ("U7_tfidf_cent_vs_doge", "TF-IDF centroid\n(114 s, 204× faster)", OI["blue"]),
+        ("U6_dsir_vs_doge", "DSIR 50k+131k\n(24–33 s, 1×)", OI["green"]),
+        ("U4_gzip_vs_doge", "Chunk gzip max\n(15–23k core-s, 563–877×)", OI["vermillion"]),
+        ("U7_tfidf_cent_vs_doge", "TF-IDF centroid\n(80–114 s, ~200× faster)", OI["blue"]),
         ("U5_tfidf_max_vs_doge", "TF-IDF max\n(50k vocab sparse)", OI["sky"]),
     ]
     y1 = np.arange(len(bars21))
     off1 = 0.17
     for i, (cid, _, col) in enumerate(bars21):
-        ct = c21[cid]["target"]
-        cb = c21[cid]["broad"]
-        tm, tlo, thi = ct["mean"], ct["paired_t_ci95"][0], ct["paired_t_ci95"][1]
-        bm, blo, bhi = cb["mean"], cb["paired_t_ci95"][0], cb["paired_t_ci95"][1]
-        ax1.barh(i - off1, tm, height=0.31, color=col, edgecolor=OI["black"], linewidth=0.55,
-                 label="Target NLL ($\\Delta$ DoGE)" if i == 0 else None)
-        ax1.errorbar(tm, i - off1, xerr=[[max(0.0, tm - tlo)], [max(0.0, thi - tm)]],
+        pm_m, pm_lo, pm_hi = c_pm[cid]["mean"], c_pm[cid]["paired_t_ci95"][0], c_pm[cid]["paired_t_ci95"][1]
+        lg_m, lg_lo, lg_hi = c_lg[cid]["mean"], c_lg[cid]["paired_t_ci95"][0], c_lg[cid]["paired_t_ci95"][1]
+        ax1.barh(i - off1, pm_m, height=0.31, color=col, edgecolor=OI["black"], linewidth=0.55,
+                 label="PubMed (5 seeds)" if i == 0 else None)
+        ax1.errorbar(pm_m, i - off1, xerr=[[max(0.0, pm_m - pm_lo)], [max(0.0, pm_hi - pm_m)]],
                      fmt="none", ecolor=OI["black"], elinewidth=0.95, capsize=2.2)
-        ax1.barh(i + off1, bm, height=0.31, color=OI["gray"], edgecolor=OI["black"], linewidth=0.55, hatch="//",
-                 label="Broad NLL ($\\Delta$ DoGE)" if i == 0 else None)
-        ax1.errorbar(bm, i + off1, xerr=[[max(0.0, bm - blo)], [max(0.0, bhi - bm)]],
+        ax1.barh(i + off1, lg_m, height=0.31, color=col, alpha=0.55, edgecolor=OI["black"], linewidth=0.55, hatch="///",
+                 label="Legal (5 seeds)" if i == 0 else None)
+        ax1.errorbar(lg_m, i + off1, xerr=[[max(0.0, lg_m - lg_lo)], [max(0.0, lg_hi - lg_m)]],
                      fmt="none", ecolor=OI["black"], elinewidth=0.95, capsize=2.2)
 
     ax1.axvline(0.0, color=OI["black"], linewidth=0.9)
     ax1.set_yticks(y1)
-    ax1.set_yticklabels([b[1] for b in bars21], fontsize=7.0)
+    ax1.set_yticklabels([b[1] for b in bars21], fontsize=6.9)
     ax1.invert_yaxis()
-    ax1.set_xlim(-0.029, 0.013)
-    ax1.set_xlabel("$\\Delta$ NLL vs. DoGE (nats/tok, paired $t_4$ 95% CI, $\\leftarrow$ better)")
-    ax1.set_title("(a) Exp. 21: Stratified 124M PubMed (5 seeds)")
+    ax1.set_xlim(-0.0285, 0.0085)
+    ax1.set_xlabel("Target $\\Delta$ NLL vs. DoGE (nats/tok, paired $t_4$ 95% CI, $\\leftarrow$ better)")
+    ax1.set_title("(a) Exp. 21: Stratified 124M (50/50 runs)")
     ax1.grid(True, axis="x", linestyle="--", alpha=0.45)
     ax1.legend(loc="lower left", frameon=True, framealpha=0.92, fontsize=6.5)
 
-    # Panel (b): Exp 20 Contrast forest plot (Biomedical & General pooled accuracy, 2-way 95% CIs)
+    # Panel (b): Exp 22 Contrast forest plot (Biomedical & General pooled accuracy, 2-way 95% CIs)
     c_ids = [
-        ("D4_doge_vs_tokprop", "DoGE $-$ TokProp\n(positive control)"),
-        ("D3b_gzip_vs_doge", "Gzip $-$ DoGE"),
-        ("D1_gzip_vs_tfidf", "Gzip $-$ TF-IDF"),
-        ("D2_gzip_vs_dsir", "Gzip $-$ DSIR"),
+        ("P0_target_only_vs_tokprop", "100% vs. 20% PM\n(P0 positive ctrl)"),
+        ("P3b_gzip_vs_flat", "Gzip $-$ Flat (P3b)"),
+        ("P1_gzip_vs_tfidf_max", "Gzip $-$ TF-IDF (P1)"),
+        ("P2_gzip_vs_dsir", "Gzip $-$ DSIR (P2)"),
     ]
-    cmap = {c["id"]: c for c in d20["contrasts"]}
+    cmap = {c["id"]: c for c in d22["contrasts"]}
     y = np.arange(len(c_ids))
     off = 0.14
     for i, (cid, _) in enumerate(c_ids):
@@ -307,20 +307,20 @@ def make_fig4() -> None:
         blo, bhi = c["biomedical_pooled_pp"]["twoway_ci95"]
         gm = c["general_pooled_pp"]["mean"]
         glo, ghi = c["general_pooled_pp"]["twoway_ci95"]
-        ax2.errorbar(bm, i - off, xerr=[[bm - blo], [bhi - bm]], fmt="o", color=OI["blue"],
+        ax2.errorbar(bm, i - off, xerr=[[max(0.0, bm - blo)], [max(0.0, bhi - bm)]], fmt="o", color=OI["blue"],
                      ecolor=OI["blue"], elinewidth=1.2, capsize=2.8, markersize=4.8,
                      label="Biomedical (3,089 items)" if i == 0 else None)
-        ax2.errorbar(gm, i + off, xerr=[[gm - glo], [ghi - gm]], fmt="s", color=OI["orange"],
+        ax2.errorbar(gm, i + off, xerr=[[max(0.0, gm - glo)], [max(0.0, ghi - gm)]], fmt="s", color=OI["orange"],
                      ecolor=OI["orange"], elinewidth=1.2, capsize=2.8, markersize=4.5,
                      label="General (2,172 items)" if i == 0 else None)
 
     ax2.axvline(0.0, color=OI["black"], linestyle="--", linewidth=0.9)
     ax2.set_yticks(y)
-    ax2.set_yticklabels([lbl for _, lbl in c_ids], fontsize=7.4)
+    ax2.set_yticklabels([lbl for _, lbl in c_ids], fontsize=7.2)
     ax2.invert_yaxis()
-    ax2.set_xlim(-1.15, 0.95)
+    ax2.set_xlim(-2.05, 1.45)
     ax2.set_xlabel("$\\Delta$ Pooled Accuracy (pp, 2-way 95% CI, $\\rightarrow$ favors A)")
-    ax2.set_title("(b) Exp. 20: Qwen2.5-0.5B Downstream CIs")
+    ax2.set_title("(b) Exp. 22: Native Qwen2.5-0.5B CPT")
     ax2.grid(True, axis="x", linestyle="--", alpha=0.45)
     ax2.legend(loc="lower left", frameon=True, framealpha=0.92, fontsize=6.6)
 

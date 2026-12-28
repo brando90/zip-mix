@@ -84,8 +84,9 @@ for arm in e17_all["pubmed"]["arm_means"]:
         tokens.extend([f"{v['target_nll_mean']:.5f}", f"{v['broad_nll_mean']:.5f}"])
     check_row(f"exp17:arm:{arm}", f"\\texttt{{{tex_arm}}}", tokens)
 
-# 3. Exp 21 PubMed (Table 3: two-way CI + paired t_4 CI + broad delta + seed counts)
-e21 = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/pubmed_analysis.json").read_text())
+# 3. Exp 21 PubMed + Legal (Table 3: two-way CI + paired t_4 CI + broad delta + seed counts)
+e21_pm = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/pubmed_analysis.json").read_text())
+e21_lg = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/legal_patent_analysis.json").read_text())
 e21_anchors = {
     "U6_dsir_vs_doge": "(U6)",
     "U4_gzip_vs_doge": "(U4)",
@@ -95,49 +96,54 @@ e21_anchors = {
     "U2_gzip_vs_tfidf_cent": "(U2)",
     "U1_gzip_vs_tfidf_max": "(U1)",
 }
-for c in e21["contrasts"]:
-    tlo, thi = c["target"]["paired_t_ci95"]
-    check_row(f"exp21:pubmed:{c['id']}", e21_anchors[c["id"]], [
-        f"{c['target']['mean']:+.4f}",
-        f"[{c['target']['twoway_ci95'][0]:+.4f},{c['target']['twoway_ci95'][1]:+.4f}]",
-        f"[{tlo:+.4f},{thi:+.4f}]",
-        f"{c['broad']['mean']:+.4f}",
-        f"{c['target']['neg']}/{c['target']['pos']}",
-    ])
+for c_pm in e21_pm["contrasts"]:
+    cid = c_pm["id"]
+    c_lg = next(x for x in e21_lg["contrasts"] if x["id"] == cid)
+    tokens = []
+    for c in (c_pm, c_lg):
+        tlo, thi = c["target"]["paired_t_ci95"]
+        tokens.extend([
+            f"{c['target']['mean']:+.4f}",
+            f"[{c['target']['twoway_ci95'][0]:+.4f},{c['target']['twoway_ci95'][1]:+.4f}]",
+            f"[{tlo:+.4f},{thi:+.4f}]",
+            f"{c['broad']['mean']:+.4f}",
+            f"{c['target']['neg']}/{c['target']['pos']}",
+        ])
+    check_row(f"exp21:{cid}", e21_anchors[cid], tokens)
 
-# 4. Exp 20 (Table 4 + Appendix Table: macro arm means + pooled contrast CIs + broad NLL)
-e20 = json.loads((REPO / "experiments/20_continual_pretraining_downstream_start_25Dec2026/results/analysis.json").read_text())
-check_row("exp20:base", "\\texttt{base\\_unmodified} & $2.3363$", [
-    f"{e20['base_unmodified']['target_nll_mean']:.4f}",
-    f"{e20['base_unmodified']['broad_nll_mean']:.4f}",
-    f"{e20['base_unmodified']['downstream']['biomedical_macro_pp']:.2f}",
-    f"{e20['base_unmodified']['downstream']['general_macro_pp']:.2f}",
+# 4. Exp 22 (Table 4 + Appendix Table: macro arm means + pooled contrast CIs + broad NLL)
+e22 = json.loads((REPO / "experiments/22_powered_cpt_positive_control_start_26Dec2026/results/analysis.json").read_text())
+check_row("exp22:base", "\\texttt{base\\_unmodified} & $2.3906$", [
+    f"{e22['base_unmodified']['target_nll_mean']:.4f}",
+    f"{e22['base_unmodified']['broad_nll_mean']:.4f}",
+    f"{e22['base_unmodified']['downstream']['biomedical_macro_pp']:.2f}",
+    f"{e22['base_unmodified']['downstream']['general_macro_pp']:.2f}",
 ])
 for arm_key, tex_lbl in [
-    ("token_proportional", "\\texttt{token\\_proportional}"),
-    ("doge", "\\texttt{doge}"),
-    ("doge_chunk_gzip_tilt4x", "\\texttt{doge\\_chunk\\_gzip}"),
-    ("doge_chunk_tfidf_tilt4x", "\\texttt{doge\\_chunk\\_tfidf}"),
-    ("doge_chunk_dsir_tilt4x", "\\texttt{doge\\_chunk\\_dsir}"),
+    ("token_proportional", "\\texttt{token\\_proportional} (20\\% PM)"),
+    ("target_only_flat", "\\texttt{target\\_only\\_flat} (100\\% PM)"),
+    ("target_only_gzip_max_tilt4x", "\\texttt{target\\_only\\_gzip\\_max}"),
+    ("target_only_tfidf_max_tilt4x", "\\texttt{target\\_only\\_tfidf\\_max}"),
+    ("target_only_dsir_tilt4x", "\\texttt{target\\_only\\_dsir}"),
 ]:
-    v = e20["arm_summary"][arm_key]
-    check_row(f"exp20:arm:{arm_key}", f"{tex_lbl} & ${v['target_nll_mean']:.4f}$", [
+    v = e22["arm_summary"][arm_key]
+    check_row(f"exp22:arm:{arm_key}", f"{tex_lbl} & ${v['target_nll_mean']:.4f}$", [
         f"{v['target_nll_mean']:.4f}",
         f"{v['broad_nll_mean']:.4f}",
         f"{v['biomedical_macro_pp']:.2f}",
         f"{v['general_macro_pp']:.2f}",
     ])
-e20_c_anchors = {
-    "D1_gzip_vs_tfidf": "(D1)",
-    "D2_gzip_vs_dsir": "(D2)",
-    "D3a_tfidf_vs_doge": "(D3a)",
-    "D3b_gzip_vs_doge": "(D3b)",
-    "D3c_dsir_vs_doge": "(D3c)",
-    "D4_doge_vs_tokprop": "(D4)",
+e22_c_anchors = {
+    "P0_target_only_vs_tokprop": "(P0)",
+    "P1_gzip_vs_tfidf_max": "(P1)",
+    "P2_gzip_vs_dsir": "(P2)",
+    "P3a_tfidf_max_vs_flat": "(P3a)",
+    "P3b_gzip_vs_flat": "(P3b)",
+    "P3c_dsir_vs_flat": "(P3c)",
 }
-for cid, anch in e20_c_anchors.items():
-    c = next(x for x in e20["contrasts"] if x["id"] == cid)
-    check_row(f"exp20:{cid}", anch, [
+for cid, anch in e22_c_anchors.items():
+    c = next(x for x in e22["contrasts"] if x["id"] == cid)
+    check_row(f"exp22:{cid}", anch, [
         f"{c['target_nll']['mean']:+.5f}",
         f"{c['broad_nll']['mean']:+.5f}",
         f"{c['biomedical_pooled_pp']['mean']:+.2f}",
@@ -146,11 +152,30 @@ for cid, anch in e20_c_anchors.items():
         f"[{c['general_pooled_pp']['twoway_ci95'][0]:+.2f},{c['general_pooled_pp']['twoway_ci95'][1]:+.2f}]",
     ])
 
-# Verify Appendix per-benchmark table for Exp 20
+# Verify Appendix per-benchmark table for Exp 20 & Exp 22
+e20 = json.loads((REPO / "experiments/20_continual_pretraining_downstream_start_25Dec2026/results/analysis.json").read_text())
 for arm, v in e20["arm_summary"].items():
     tex_arm = arm.replace("_", "\\_")
     pb = v["per_benchmark_pp"]
     check_row(f"exp20:bench:{arm}", f"\\texttt{{{tex_arm}}} & ", [
+        f"{pb['pubmedqa']:.2f}",
+        f"{pb['medmcqa']:.2f}",
+        f"{pb['mmlu_biomedical']:.2f}",
+        f"{v['biomedical_macro_pp']:.2f}",
+        f"{pb['arc_challenge']:.2f}",
+        f"{pb['hellaswag']:.2f}",
+        f"{v['general_macro_pp']:.2f}",
+    ])
+for arm, v in e22["arm_summary"].items():
+    tex_arm = arm.replace("_", "\\_")
+    if arm == "token_proportional":
+        anch = "\\texttt{token\\_proportional} (20\\% PM) & 58.17"
+    elif arm == "target_only_flat":
+        anch = "\\texttt{target\\_only\\_flat} (100\\% PM) & 58.00"
+    else:
+        anch = f"\\texttt{{{tex_arm}}} & "
+    pb = v["per_benchmark_pp"]
+    check_row(f"exp22:bench:{arm}", anch, [
         f"{pb['pubmedqa']:.2f}",
         f"{pb['medmcqa']:.2f}",
         f"{pb['mmlu_biomedical']:.2f}",
