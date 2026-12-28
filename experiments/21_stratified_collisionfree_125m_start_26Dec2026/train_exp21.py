@@ -266,7 +266,7 @@ def train_one_arm(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pool-dir", type=Path, required=True)
-    ap.add_argument("--target", choices=["pubmed", "legal_patent"], required=True)
+    ap.add_argument("--target", choices=["pubmed", "legal_patent", "code_qa"], required=True)
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--tokens", type=int, default=200_000_000)

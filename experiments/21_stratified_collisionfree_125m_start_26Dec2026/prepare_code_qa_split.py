@@ -1,0 +1,344 @@
+#!/usr/bin/env python3
+"""Construct strictly decontaminated code_qa (Github + StackExchange) dev/eval splits for Exp 21.
+
+Reuses the frozen 1.5M-chunk training pool (train_tokens.npy, train_domain.npy) without
+modifying a single training chunk:
+  1. code_qa_eval_broad.npz (2,048 blocks = 256 per each of the 8 non-code domains):
+     assembled directly from already-decontaminated pubmed_eval_broad.npz + legal_patent_eval_broad.npz.
+  2. code_qa_dev.npz (64 blocks: 32 Github + 32 StackExchange) and
+     code_qa_eval_target.npz (1,024 blocks: 512 Github + 512 StackExchange):
+     streamed from untouched tail shards (29, 28, ...) of monology/pile-uncopyrighted and
+     exhaustively checked across all 1,500,000 training chunks for exact-row AND 13-gram overlap
+     (zero overlapping blocks retained; dev and eval_target also verified 13-gram disjoint).
+"""
+from __future__ import annotations
+
+import argparse
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
+import hashlib
+import json
+import os
+from pathlib import Path
+import time
+
+import numpy as np
+from transformers import AutoTokenizer
+
+from prepare_pool import DOMAINS, DOMAIN_TO_ID, extract_13grams, stream_pile_shards
+
+CODE_DOMAINS = ["Github", "StackExchange"]
+
+_WORKER_GRAM_TO_CANDS: dict[bytes, tuple[int, ...]] = {}
+_WORKER_EXACT_TO_CANDS: dict[bytes, tuple[int, ...]] = {}
+_WORKER_TOK = None
+
+
+def _init_decontam_worker(
+    gram_to_cands: dict[bytes, tuple[int, ...]],
+    exact_to_cands: dict[bytes, tuple[int, ...]],
+) -> None:
+    global _WORKER_GRAM_TO_CANDS, _WORKER_EXACT_TO_CANDS, _WORKER_TOK
+    _WORKER_GRAM_TO_CANDS = gram_to_cands
+    _WORKER_EXACT_TO_CANDS = exact_to_cands
+    _WORKER_TOK = AutoTokenizer.from_pretrained("gpt2")
+
+
+def _scan_train_slice(args: tuple[str, int, int]) -> tuple[set[int], set[int]]:
+    """Scan train_tokens[start:end] for exact-row and 13-gram hits against candidates."""
+    tok_path, start, end = args
+    arr = np.load(tok_path, mmap_mode="r")
+    exact_hits: set[int] = set()
+    gram_hits: set[int] = set()
+    g2c = _WORKER_GRAM_TO_CANDS
+    e2c = _WORKER_EXACT_TO_CANDS
+    tok = _WORKER_TOK
+    for i in range(start, end):
+        row = arr[i]
+        eh = hashlib.blake2b(row.tobytes(), digest_size=12).digest()
+        if eh in e2c:
+            exact_hits.update(e2c[eh])
+        txt = tok.decode(row.tolist())
+        for g in extract_13grams(txt):
+            if g in g2c:
+                gram_hits.update(g2c[g])
+    return exact_hits, gram_hits
+
+
+def find_contaminated_candidates(
+    cand_blocks: list[np.ndarray],
+    train_tokens_path: Path,
+    workers: int = 1,
+) -> tuple[set[int], set[int]]:
+    """Return (exact_hit_cand_indices, gram13_hit_cand_indices) against all rows in train_tokens_path."""
+    tok = AutoTokenizer.from_pretrained("gpt2")
+    gram_map: dict[bytes, list[int]] = defaultdict(list)
+    exact_map: dict[bytes, list[int]] = defaultdict(list)
+    for idx, blk in enumerate(cand_blocks):
+        eh = hashlib.blake2b(np.asarray(blk, dtype=np.uint16).tobytes(), digest_size=12).digest()
+        exact_map[eh].append(idx)
+        txt = tok.decode(blk.tolist())
+        for g in extract_13grams(txt):
+            gram_map[g].append(idx)
+
+    gram_to_cands = {k: tuple(v) for k, v in gram_map.items()}
+    exact_to_cands = {k: tuple(v) for k, v in exact_map.items()}
+
+    n_train = len(np.load(train_tokens_path, mmap_mode="r"))
+    slice_sz = max(1, (n_train + max(1, workers * 4) - 1) // max(1, workers * 4))
+    tasks = [
+        (str(train_tokens_path), s, min(n_train, s + slice_sz))
+        for s in range(0, n_train, slice_sz)
+    ]
+
+    exact_hits: set[int] = set()
+    gram_hits: set[int] = set()
+    if workers <= 1:
+        _init_decontam_worker(gram_to_cands, exact_to_cands)
+        for t in tasks:
+            eh, gh = _scan_train_slice(t)
+            exact_hits.update(eh)
+            gram_hits.update(gh)
+    else:
+        with ProcessPoolExecutor(
+            max_workers=workers,
+            initializer=_init_decontam_worker,
+            initargs=(gram_to_cands, exact_to_cands),
+        ) as ex:
+            for eh, gh in ex.map(_scan_train_slice, tasks):
+                exact_hits.update(eh)
+                gram_hits.update(gh)
+    return exact_hits, gram_hits
+
+
+def stream_tail_pile_shards(shard_ids: list[int]):
+    """Stream explicit tail shards of monology/pile-uncopyrighted via HTTPS + zstd."""
+    import io
+    import subprocess
+    import urllib.request
+
+    try:
+        import zstandard as zstd  # type: ignore
+    except Exception:
+        zstd = None
+
+    token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+    for idx in shard_ids:
+        url = f"https://huggingface.co/datasets/monology/pile-uncopyrighted/resolve/main/train/{idx:02d}.jsonl.zst"
+        print(f"  [code_qa tail stream] opening shard {idx:02d}: {url}", flush=True)
+        if zstd is not None:
+            headers = {"User-Agent": "zip-mix-exp21-code"}
+            if token:
+                headers["Authorization"] = f"Bearer {token}"
+            req = urllib.request.Request(url, headers=headers)
+            resp = urllib.request.urlopen(req, timeout=60)
+            dctx = zstd.ZstdDecompressor()
+            reader = dctx.stream_reader(resp)
+            text_stream = io.TextIOWrapper(reader, encoding="utf-8", errors="ignore")
+            try:
+                for line in text_stream:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        yield json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+            finally:
+                try:
+                    text_stream.close()
+                except Exception:
+                    pass
+                try:
+                    resp.close()
+                except Exception:
+                    pass
+        else:
+            auth_flag = f"-H 'Authorization: Bearer {token}'" if token else ""
+            cmd = f"curl -fsSL {auth_flag} -A 'zip-mix-exp21-code' '{url}' | zstd -dc"
+            proc = subprocess.Popen(
+                ["bash", "-o", "pipefail", "-c", cmd],
+                stdout=subprocess.PIPE,
+                text=True,
+                errors="ignore",
+            )
+            assert proc.stdout is not None
+            try:
+                for line in proc.stdout:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        yield json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+            finally:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except Exception:
+                    proc.kill()
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pool-dir", type=Path, required=True)
+    ap.add_argument("--seq-len", type=int, default=512)
+    ap.add_argument("--dev-target-blocks", type=int, default=64)
+    ap.add_argument("--eval-target-blocks", type=int, default=1024)
+    ap.add_argument("--cand-per-domain", type=int, default=900)
+    ap.add_argument("--workers", type=int, default=max(1, min(32, os.cpu_count() or 1)))
+    args = ap.parse_args()
+
+    t0 = time.time()
+    tok = AutoTokenizer.from_pretrained("gpt2")
+    eos_id = tok.eos_token_id
+    assert tok.vocab_size == 50257
+
+    # 1. Assemble code_qa_eval_broad.npz (2,048 blocks = 256 per each of 8 non-code domains)
+    #    directly from frozen, already-decontaminated pubmed_eval_broad + legal_patent_eval_broad.
+    code_ids = {DOMAIN_TO_ID[d] for d in CODE_DOMAINS}
+    broad_by_dom: dict[int, np.ndarray] = {}
+    for src_name in ["pubmed_eval_broad.npz", "legal_patent_eval_broad.npz"]:
+        with np.load(args.pool_dir / src_name, allow_pickle=False) as d:
+            t_arr, d_arr = d["tokens"], d["domain"]
+            for dom_id in np.unique(d_arr):
+                dom_id_int = int(dom_id)
+                if dom_id_int in code_ids or dom_id_int in broad_by_dom:
+                    continue
+                broad_by_dom[dom_id_int] = t_arr[d_arr == dom_id]
+
+    non_code_ids = [DOMAIN_TO_ID[d] for d in DOMAINS if d not in CODE_DOMAINS]
+    assert sorted(broad_by_dom.keys()) == sorted(non_code_ids), f"Missing broad domains: {broad_by_dom.keys()}"
+    eb_toks = np.concatenate([broad_by_dom[i] for i in non_code_ids], axis=0)
+    eb_doms = np.concatenate([np.full(len(broad_by_dom[i]), i, dtype=np.int16) for i in non_code_ids], axis=0)
+    assert eb_toks.shape == (2048, args.seq_len), f"Unexpected eval_broad shape {eb_toks.shape}"
+
+    # 2. Stream untouched tail shards (29 down to 10) for candidate Github + StackExchange blocks
+    cand_by_dom: dict[str, list[np.ndarray]] = {d: [] for d in CODE_DOMAINS}
+    buf_by_dom: dict[str, list[int]] = {d: [] for d in CODE_DOMAINS}
+    seen_hashes: set[bytes] = set()
+    docs_seen = 0
+
+    for ex in stream_tail_pile_shards(list(range(29, 9, -1))):
+        docs_seen += 1
+        meta = ex.get("meta") or {}
+        dom = meta.get("pile_set_name", "")
+        if dom not in cand_by_dom or len(cand_by_dom[dom]) >= args.cand_per_domain:
+            continue
+        text = ex.get("text", "")
+        if len(text) < 200:
+            continue
+        h = hashlib.blake2b(text[:2048].encode("utf-8", errors="ignore"), digest_size=12).digest()
+        if h in seen_hashes:
+            continue
+        seen_hashes.add(h)
+        ids = tok.encode(text, add_special_tokens=False)
+        if not ids:
+            continue
+        buf = buf_by_dom[dom]
+        buf.extend(ids[: args.seq_len * 2])
+        buf.append(eos_id)
+        emitted = 0
+        while len(buf) >= args.seq_len and emitted < 2 and len(cand_by_dom[dom]) < args.cand_per_domain:
+            blk = np.array(buf[: args.seq_len], dtype=np.uint16)
+            del buf[: args.seq_len]
+            cand_by_dom[dom].append(blk)
+            emitted += 1
+        if all(len(cand_by_dom[d]) >= args.cand_per_domain for d in CODE_DOMAINS):
+            break
+
+    all_cands: list[np.ndarray] = []
+    all_doms: list[str] = []
+    for d in CODE_DOMAINS:
+        assert len(cand_by_dom[d]) >= (args.dev_target_blocks + args.eval_target_blocks) // 2
+        all_cands.extend(cand_by_dom[d])
+        all_doms.extend([d] * len(cand_by_dom[d]))
+    print(
+        f"[Exp21 code_qa] Collected {len(all_cands)} candidates from tail shards ({docs_seen:,} docs, {time.time()-t0:.1f}s). "
+        f"Scanning ALL 1.5M train chunks with workers={args.workers}...",
+        flush=True,
+    )
+
+    # 3. Exhaustive exact + 13-gram decontamination against all 1.5M train chunks
+    exact_hits, gram_hits = find_contaminated_candidates(
+        all_cands, args.pool_dir / "train_tokens.npy", workers=args.workers
+    )
+    bad = exact_hits | gram_hits
+    print(
+        f"[Exp21 code_qa] Train-pool scan done ({time.time()-t0:.1f}s): "
+        f"exact_hits={len(exact_hits)}, gram13_hits={len(gram_hits)}, union_dropped={len(bad)}/{len(all_cands)}",
+        flush=True,
+    )
+
+    # 4. Select strictly clean, mutually 13-gram-disjoint dev (32/dom) and eval_target (512/dom)
+    need_dev = args.dev_target_blocks // 2
+    need_eval = args.eval_target_blocks // 2
+    dev_sel: dict[str, list[np.ndarray]] = {d: [] for d in CODE_DOMAINS}
+    eval_sel: dict[str, list[np.ndarray]] = {d: [] for d in CODE_DOMAINS}
+    dev_grams: set[bytes] = set()
+    dev_eval_dropped = 0
+
+    for idx, (blk, d) in enumerate(zip(all_cands, all_doms)):
+        if idx in bad:
+            continue
+        if len(dev_sel[d]) < need_dev:
+            dev_sel[d].append(blk)
+            dev_grams.update(extract_13grams(tok.decode(blk.tolist())))
+        elif len(eval_sel[d]) < need_eval:
+            g = extract_13grams(tok.decode(blk.tolist()))
+            if g & dev_grams:
+                dev_eval_dropped += 1
+                continue
+            eval_sel[d].append(blk)
+
+    for d in CODE_DOMAINS:
+        assert len(dev_sel[d]) == need_dev, f"{d}: got {len(dev_sel[d])} dev blocks, need {need_dev}"
+        assert len(eval_sel[d]) == need_eval, f"{d}: got {len(eval_sel[d])} eval blocks, need {need_eval}"
+
+    d_toks = np.stack([b for d in CODE_DOMAINS for b in dev_sel[d]], axis=0)
+    d_doms = np.array([DOMAIN_TO_ID[d] for d in CODE_DOMAINS for _ in dev_sel[d]], dtype=np.int16)
+    et_toks = np.stack([b for d in CODE_DOMAINS for b in eval_sel[d]], axis=0)
+    et_doms = np.array([DOMAIN_TO_ID[d] for d in CODE_DOMAINS for _ in eval_sel[d]], dtype=np.int16)
+
+    p_dev = args.pool_dir / "code_qa_dev.npz"
+    p_et = args.pool_dir / "code_qa_eval_target.npz"
+    p_eb = args.pool_dir / "code_qa_eval_broad.npz"
+    np.savez_compressed(p_dev, tokens=d_toks, domain=d_doms)
+    np.savez_compressed(p_et, tokens=et_toks, domain=et_doms)
+    np.savez_compressed(p_eb, tokens=eb_toks, domain=eb_doms)
+
+    manifest = {
+        "target": "code_qa",
+        "domains": CODE_DOMAINS,
+        "source_shards": "tail shards 29..10 (disjoint from head train pool)",
+        "n_dev_blocks": int(len(d_toks)),
+        "n_eval_target_blocks": int(len(et_toks)),
+        "n_eval_broad_blocks": int(len(eb_toks)),
+        "candidates_collected": len(all_cands),
+        "train_pool_scanned_chunks": int(len(np.load(args.pool_dir / "train_tokens.npy", mmap_mode="r"))),
+        "exact_train_hits_dropped": int(len(exact_hits)),
+        "gram13_train_hits_dropped": int(len(gram_hits)),
+        "dev_vs_eval_gram13_dropped": int(dev_eval_dropped),
+        "verified_train_overlap_in_retained": 0,
+        "sha256": {
+            "code_qa_dev.npz": sha256_file(p_dev),
+            "code_qa_eval_target.npz": sha256_file(p_et),
+            "code_qa_eval_broad.npz": sha256_file(p_eb),
+        },
+        "elapsed_sec": round(time.time() - t0, 2),
+    }
+    (args.pool_dir / "code_qa_split_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(f"[Exp21 code_qa] Saved splits + manifest in {manifest['elapsed_sec']}s", flush=True)
+
+
+if __name__ == "__main__":
+    main()

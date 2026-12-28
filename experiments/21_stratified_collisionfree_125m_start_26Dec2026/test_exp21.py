@@ -74,3 +74,27 @@ def test_collisionfree_dsir_prefers_target_tokens() -> None:
     dev = rng.integers(150, 200, size=(12, 16), dtype=np.uint16)
     sc = compute_dsir_collisionfree(train, dev, vocab_size=vocab, bigram_buckets=1024, batch_size=64)
     assert sc[:20].mean() > sc[20:].mean() + 0.5
+
+
+def test_code_qa_decontam_catches_exact_and_13gram(tmp_path) -> None:
+    from prepare_code_qa_split import find_contaminated_candidates
+    from transformers import AutoTokenizer
+
+    tok = AutoTokenizer.from_pretrained("gpt2")
+    s_shared = "for i in range(10): print(i, x + y * 2, alpha, beta, gamma, delta, epsilon, zeta)\n" * 4
+    s_clean = "while node is not None: balance tree height left right parent child value key item\n" * 4
+    row_train = np.array(tok.encode(s_shared)[:64], dtype=np.uint16)
+    row_other = np.array(tok.encode("import math\n" * 40)[:64], dtype=np.uint16)
+    train_arr = np.stack([row_train, row_other], axis=0)
+    p = tmp_path / "train_tokens.npy"
+    np.save(p, train_arr)
+
+    cand_exact = row_train.copy()
+    cand_gram = np.array(tok.encode("prefix_change " + s_shared)[:64], dtype=np.uint16)
+    cand_clean = np.array(tok.encode(s_clean)[:64], dtype=np.uint16)
+
+    exact_hits, gram_hits = find_contaminated_candidates([cand_exact, cand_gram, cand_clean], p, workers=1)
+    assert 0 in exact_hits
+    assert 1 in gram_hits
+    assert 2 not in exact_hits and 2 not in gram_hits
+

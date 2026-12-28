@@ -17,6 +17,7 @@ import time
 import numpy as np
 import torch
 import torch.nn.functional as F
+import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
 E20_DIR = Path(__file__).resolve().parents[1] / "20_continual_pretraining_downstream_start_25Dec2026"
@@ -110,6 +111,7 @@ def main() -> None:
         np.savez_compressed(base_dir / "downstream_preds.npz", **ds_preds)
         (base_dir / "metrics.json").write_text(json.dumps({
             "status": "complete", "arm": "base_unmodified", "model_id": args.model_id,
+            "transformers_version": transformers.__version__, "torch_version": torch.__version__,
             "target_nll_mean": float(t_nll.mean()), "broad_nll_mean": float(b_nll.mean()),
             "downstream": ds_sum,
         }, indent=2) + "\n")
@@ -220,6 +222,8 @@ def main() -> None:
         "arm": args.arm,
         "seed": args.seed,
         "model_id": args.model_id,
+        "transformers_version": transformers.__version__,
+        "torch_version": torch.__version__,
         "exact_qwen_tokens_trained": int(tokens_seen),
         "repetition_rate": 0.0,
         "target_nll_mean": float(t_nll.mean()),

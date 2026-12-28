@@ -149,7 +149,7 @@ def compute_dsir_collisionfree(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pool-dir", type=Path, required=True)
-    ap.add_argument("--target", choices=["pubmed", "legal_patent"], required=True)
+    ap.add_argument("--target", choices=["pubmed", "legal_patent", "code_qa"], required=True)
     ap.add_argument("--workers", type=int, default=max(1, min(32, os.cpu_count() or 1)))
     ap.add_argument("--bigram-buckets", type=int, default=131072)
     args = ap.parse_args()
