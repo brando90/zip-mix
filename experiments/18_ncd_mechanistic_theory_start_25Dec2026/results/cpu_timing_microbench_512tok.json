@@ -1,0 +1,41 @@
+{
+  "regime": "exp21_512tok_pubmed",
+  "platform": "Linux-3.10.0-1160.173.1.el7.tuxcare.els3.x86_64-x86_64-with-glibc2.17",
+  "processor": "x86_64",
+  "omp_num_threads": 1,
+  "vocab_size": 50257,
+  "seq_len": 512,
+  "n_dev_blocks": 64,
+  "n_chunks_lexical": 10000,
+  "n_chunks_gzip": 1000,
+  "mean_chunk_bytes": 1842.1,
+  "state_cached_vs_naive_max_abs_diff": 0.0,
+  "raw_os_cpu_sec": {
+    "decode_only": 0.1433,
+    "dsir_collisionfree": 0.2448,
+    "tfidf_max_and_cent": 0.7436,
+    "gzip_naive_pure": 6.6441,
+    "gzip_state_cached_pure": 5.7446
+  },
+  "raw_wall_sec": {
+    "decode_only": 0.1433,
+    "dsir_collisionfree": 0.2448,
+    "tfidf_max_and_cent": 0.7436,
+    "gzip_naive_pure": 6.6445,
+    "gzip_state_cached_pure": 5.745
+  },
+  "os_cpu_sec_per_10k_chunks": {
+    "decode_only": 1.433,
+    "dsir_collisionfree": 0.245,
+    "tfidf_max_and_cent": 0.744,
+    "gzip_naive_pure": 66.441,
+    "gzip_state_cached_pure": 57.446
+  },
+  "pure_cpu_ratios_excluding_decode": {
+    "gzip_naive_over_dsir": 271.4,
+    "gzip_state_cached_over_dsir": 234.7,
+    "gzip_naive_over_tfidf": 89.4,
+    "gzip_state_cached_over_tfidf": 77.3,
+    "state_cache_speedup_vs_naive": 1.16
+  }
+}
