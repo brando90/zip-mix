@@ -15,8 +15,9 @@
 11 & 12-25-2026 & 18 & Proposition 1 verified to 1.11e-16 (mean-level partial rho -0.66 to -0.75); 27.4--27.7 B of raw zlib $I_C$ on ~440 B chunks already appear on zero-MI random ASCII (net LZ77 excess +3.02 to +10.17 B). \\
 12 & 12-25-2026 & 19 & Exp. 19 (15 runs, 124.0M, 600k pool) shows DoGE -0.0653 vs. tokprop and an apparent -0.0067 gzip edge over 10k-bucket DSIR under 65.1\% pool saturation; Exp. 20 (15 CPT runs) yields null positive control (+0.08 pp) and 0.00008 NLL spread. \\
 13 & 12-27-2026 & 21 & Across 50/50 runs (1.5M pool, 200M non-repeating tok/run, exact domain parity, 5 seeds/target), within-domain tilting survives 0\% rep. on 2/2 targets (5/0 each), yet gzip clears 0/2 targets on paired $t_4$ vs. collision-free DSIR (PubMed +0.0009, 22.1x wall / 708x core; Legal -0.0033, $t_4$ crosses 0, 17.6x wall / 563x core). \\
-14 & 12-28-2026 & 22 & On 60.00M exact native Qwen2.5 tokens (5,261 MCQ items), 100\% vs. 20\% PubMed delivers a -0.02992 nats/token NLL positive control while shifting biomedical MCQ by -0.47 pp (t2 [-0.64,-0.30]; two-way [-1.28,+0.35]); within-domain tilts shift NLL <0.0007 with null MCQ diffs (p=0.26--0.39) at 25.9x wall / 830x core-s gzip cost. \\
-15 & 12-28-2026 & 18b & With OMP=1 and decode excluded via getrusage on 128-token (seq\_len=129) chunks, naive gzip costs 789.0x more OS CPU s than DSIR (107.2x vs. TF-IDF) and compressobj.copy() is 22.6\% slower (967.6x, max diff 0.0). \\
+14 & 12-29-2026 & 18b & With OMP\_NUM\_THREADS=1 and decode excluded via resource.getrusage, naive gzip costs 789.0x (128-tok) and 271.4x (512-tok x86\_64) more pure OS CPU s than collision-free DSIR; compressobj.copy() gives 0.82x on 128-tok (967.6x vs. DSIR) and 1.16x on 512-tok (still 234.7x vs. DSIR, max diff 0.0). \\
+15 & 12-29-2026 & 22 & Across 15/15 clean single-environment within-seed-paired runs (60.00M exact native Qwen2.5 tokens, 5,261 MCQ items), 100\% vs. 20\% PubMed cuts target NLL by -0.02994 nats/token while lowering biomedical MCQ by -0.54 pp (t2 [-0.65,-0.42]; two-way [-1.34,+0.26]); within-domain tilts shift NLL <=0.00073 with null MCQ diffs (P1 -0.17 pp, P2 -0.19 pp, P3b -0.61 pp) at 25.9x wall / 830x core-s gzip cost. \\
+16 & 12-29-2026 & 24 & Pre-registered at 7d6fe21 (ICML 2027 Rigor 12): deployed argmax S\_max exhibits partial rho -0.571 to -0.774 (p\_Holm=0.0012); Z\_HUFFMAN\_ONLY - Z\_FIXED isolates +18.31..+18.79 B dynamic-tree amortization vs +8.53..+13.55 B static-Huffman LZ77; clean-subset Legal U3 shrinks -0.00335 -> -0.00289 (t4 [-0.00622,+0.00045]) and Exp 22 target/MCQ contrasts shift <=0.00004 nats / <=0.14 pp; 2x2/2x3 factorials separate span vs wrapper and 29.8M exact bigrams vs 131k/10k DSIR. \\
 \bottomrule
 \end{longtable}
 
@@ -86,11 +87,16 @@
 \input{results/21_stratified_collisionfree_125m}
 
 \clearpage
-\section{Experiment 22: Native-tokenized Qwen2.5-0.5B continual pretraining positive control (15/15 runs + base)}
-\ResultMeta{14}{22}{12-28-2026 04:00}{experiments/22_powered_cpt_positive_control_start_26Dec2026}
+\section{Experiment 18 Addendum: Single-threaded OS CPU timing microbenchmarks (128-token and 512-token chunks)}
+\ResultMeta{14}{18b}{12-29-2026 14:30}{experiments/18_ncd_mechanistic_theory_start_25Dec2026}
+\input{results/18b_os_cpu_microbenchmark}
+
+\clearpage
+\section{Experiment 22: Native-tokenized Qwen2.5-0.5B continual pretraining positive control (15/15 clean single-env runs + base)}
+\ResultMeta{15}{22}{12-29-2026 14:40}{experiments/22_powered_cpt_positive_control_start_26Dec2026}
 \input{results/22_powered_native_qwen_cpt}
 
 \clearpage
-\section{Experiment 18 Addendum: Single-threaded OS CPU timing microbenchmark (128-token chunks)}
-\ResultMeta{15}{18b}{12-28-2026 14:00}{experiments/18_ncd_mechanistic_theory_start_25Dec2026}
-\input{results/18b_os_cpu_microbenchmark}
+\section{Experiment 24: Pre-registered full-pool decontamination, RFC-1951 static-Huffman isolation, and single-factor attribution}
+\ResultMeta{16}{24}{12-29-2026 15:45}{experiments/24_fullpool_decontam_and_causal_attribution_audit_start_29Dec2026}
+\input{results/24_fullpool_decontam_and_attribution}

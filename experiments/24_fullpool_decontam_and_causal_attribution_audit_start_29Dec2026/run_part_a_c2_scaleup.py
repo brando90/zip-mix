@@ -428,16 +428,12 @@ def main() -> None:
     print("[Exp24 C2] Running 2x3 DSIR Hashing x Smoothing factorial (incl. exact 50,257^2 zero-collision bigrams)...", flush=True)
     train_tokens = np.load(args.exp21_pool_dir / "train_tokens.npy", mmap_mode="r")
     train_domain = np.load(args.exp21_pool_dir / "train_domain.npy")
+    pool_manifest = json.loads((args.exp21_pool_dir / "pool_manifest.json").read_text())
+    dom_map: dict[str, int] = pool_manifest["domains"]
     target_dom_ids_map = {
-        "pubmed": [6, 7],
-        "legal_patent": [2, 8],
-        "code_qa": [3, 7],  # overridden dynamically from DOMAINS list below!
-    }
-    dom_list = list(e21_train.DOMAINS)
-    target_dom_ids_map = {
-        "pubmed": [dom_list.index("PubMed Abstracts"), dom_list.index("PubMed Central")],
-        "legal_patent": [dom_list.index("FreeLaw"), dom_list.index("USPTO Backgrounds")],
-        "code_qa": [dom_list.index("Github"), dom_list.index("StackExchange")],
+        "pubmed": [dom_map["PubMed Abstracts"], dom_map["PubMed Central"]],
+        "legal_patent": [dom_map["FreeLaw"], dom_map["USPTO Backgrounds"]],
+        "code_qa": [dom_map["Github"], dom_map["StackExchange"]],
     }
 
     part_c2 = {}
@@ -512,7 +508,7 @@ def main() -> None:
             tw /= tw.mean()
             w_global[m] = nom_w[d_i] * tw
         rng_es = np.random.default_rng(210)
-        keys_es = rng_es.uniform(1e-12, 1.0, size=len(w_global)) ** (1.0 / w_global)
+        keys_es = np.log(rng_es.uniform(1e-12, 1.0 - 1e-12, size=len(w_global))) / np.maximum(w_global, 1e-15)
         chosen_g = np.argpartition(keys_es, -390592)[-390592:]
         realized_tgt_share_global = float(np.mean(np.isin(sub_dom[chosen_g], target_dom_ids_map[t])))
         # Realized top vs bottom decile exposure inside target domain under global 65.1% ES
@@ -522,6 +518,9 @@ def main() -> None:
         chosen_mask[chosen_g] = True
         top_rate_g = float(chosen_mask[tgt_sub_m & (sub_sc >= q90)].mean())
         bot_rate_g = float(chosen_mask[tgt_sub_m & (sub_sc <= q10)].mean())
+        strat_tgt_ratio = float(
+            np.mean([strat_diag["realized_top_vs_bottom_decile_ratio"][str(tid)] for tid in target_dom_ids_map[t]])
+        )
 
         part_c2[t] = {
             "exact_bigram_support": exact_meta,
@@ -540,7 +539,8 @@ def main() -> None:
                 },
                 "stratified_26pct_pool_draw_exp21_regime": {
                     "realized_target_share": 0.3000,
-                    "realized_cross_domain_top_vs_bottom_decile_ratio": strat_diag["realized_top_vs_bottom_decile_ratio"],
+                    "realized_target_top_vs_bottom_decile_ratio": round(strat_tgt_ratio, 3),
+                    "per_domain_top_vs_bottom_decile_ratio": strat_diag["realized_top_vs_bottom_decile_ratio"],
                 },
             },
             "elapsed_sec": round(time.time() - t_c2, 2),

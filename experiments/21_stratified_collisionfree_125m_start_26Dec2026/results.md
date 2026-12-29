@@ -65,3 +65,19 @@
 | `U5` | `tfidf_max − doge` | **−0.00532** | `[−0.0088, −0.0015]` | `[−0.0102, −0.0004]` | 4/1 | +0.00534 |
 | `U6` | `dsir − doge` | **−0.01598** | `[−0.0193, −0.0124]` | `[−0.0205, −0.0115]` | 5/0 | +0.00810 |
 | `U7` | `tfidf_cent − doge` | **−0.00860** | `[−0.0118, −0.0054]` | `[−0.0127, −0.0045]` | 5/0 | −0.00020 |
+
+### Cross-Hardware Legal Replication (`25/25` Runs on 48 GB L40S GPUs, Native `batch_size = 64`, [`results/legal_patent_analysis_sherlock.json`](results/legal_patent_analysis_sherlock.json))
+
+- Re-running all 5 Legal seeds (`210–214`) × 5 arms natively at `batch_size = 64` (without gradient accumulation) reproduces `U3 = gzip_max − dsir = −0.00333` nats/token (`4/1` seeds, paired $t_4$ `[−0.0080, +0.0013]` crossing zero, matching the 16 GB 4× grad-accum mean `−0.00335` to `0.00002` nats/token), while smaller lexical-tilt edges (`U7 = −0.0042`, $t_4$ `[−0.0088, +0.0005]`; `U5 = −0.0044`, $t_4$ `[−0.0094, +0.0007]`) lose $t_4$ significance under `bf16`/TF32 reduction-order variance.
+
+## 4. Third Target (`code_qa`) Globally Decontaminated Split & 1.5M-Chunk Scoring (`12-29-2026`)
+
+- **Split manifest ([`results/code_qa_split_manifest.json`](results/code_qa_split_manifest.json)):** `3,200` standalone-document `Github` + `StackExchange` blocks from tail Pile shards `29..10` (zero cross-document buffer bleed) scanned against all `1,500,000` training chunks (`0` exact hits, `937` 13-gram hits dropped, `101` dev-vs-eval 13-gram/doc overlaps dropped) $\to$ `64` dev blocks, `1,024` eval target blocks, `2,048` eval broad blocks with **`verified_train_overlap_in_retained = 0`** and **`verified_global_dev_eval_overlap = 0`** (`48.02 s`).
+- **Scoring manifest ([`results/code_qa_score_manifest.json`](results/code_qa_score_manifest.json), `1,500,000` chunks, `24` CPU workers):**
+  - Collision-free DSIR (`50,257` exact unigrams + `131,072` separate bigrams, $\alpha = 0.01$): **`22.30 s`** wall (`1.0×`).
+  - Sparse TF-IDF (`chunk_tfidf_max` + `chunk_tfidf_centroid`): **`91.14 s`** wall (`4.1×` DSIR wall).
+  - `chunk_gzip_max`: **`569.21 s`** wall (**`25.5×`** DSIR wall, **`6.2×`** TF-IDF wall; **`13,661.1`** nominal core-s = **`612.7×`** DSIR, **`149.9×`** TF-IDF).
+  - 100k-subsample Spearman rank correlations: `tfidf_max_vs_dsir = 0.7209`, `gzip_vs_dsir = 0.6352`, `gzip_vs_tfidf_max = 0.4817`, `gzip_vs_tfidf_cent = 0.3571`.
+- **Stage 3 (`code_qa` 25-run 124.0M GPU training, seeds `210–214`):** Staged on shared DFS `/dfs/scratch0/brando9/zipmix_icml2027/pool_1p5m/` ready to launch as soon as 1 GPU frees up (`0/44` SNAP GPUs currently idle; Sherlock `gpu` QOS at `100/100`).
+
+**TLDR-end:** [zip-mix: Exp 21 stratified collision-free 124M scale-up] Completed `50/50` primary runs + `25/25` Legal cross-hardware replication (`chunk_gzip_max` clears `0/2` paired-$t_4$ targets vs. collision-free DSIR at `563–708×` higher core-second cost while within-domain tilting wins `5/0` seeds on both targets), and completed globally zero-overlap `code_qa` split + `1.5M`-chunk scoring (`612.7×` core-s / `25.5×` wall costlier for gzip).

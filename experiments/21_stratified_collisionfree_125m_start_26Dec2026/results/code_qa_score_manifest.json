@@ -1,0 +1,30 @@
+{
+  "target": "code_qa",
+  "n_chunks": 1500000,
+  "n_dev_blocks": 64,
+  "vocab_size": 50257,
+  "dsir_unigram_buckets": 50257,
+  "dsir_bigram_buckets": 131072,
+  "workers_gzip": 24,
+  "timing_sec": {
+    "tfidf_max_and_cent_wall_sec": 91.14,
+    "dsir_wall_sec": 22.3,
+    "gzip_max_wall_sec": 569.21,
+    "gzip_max_core_sec": 13661.1,
+    "gzip_over_tfidf_core_ratio": 149.9,
+    "gzip_over_dsir_core_ratio": 612.7,
+    "total_wall_sec": 684.52
+  },
+  "sha256": {
+    "chunk_gzip_max": "d4dcf2dcef642410392458636d07ad1406a8773b116b196c29e245039d875902",
+    "chunk_tfidf_max": "68703690b8a67d614034ab5735a116a3bf5599303f071faf2f52c5271d3408d6",
+    "chunk_tfidf_centroid": "157d81d36dcceb3f2f3a6e792898374e482e90498045c557d183fc5bbfafe47a",
+    "chunk_dsir": "1058d4ffe37d688f7bc1613d2f4a79493517a2949016b744f57fcc18490534d0"
+  },
+  "spearman_100k": {
+    "gzip_vs_tfidf_max": 0.4817,
+    "gzip_vs_tfidf_cent": 0.3571,
+    "gzip_vs_dsir": 0.6352,
+    "tfidf_max_vs_dsir": 0.7209
+  }
+}

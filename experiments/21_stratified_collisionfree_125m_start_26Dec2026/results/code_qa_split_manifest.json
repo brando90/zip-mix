@@ -1,0 +1,24 @@
+{
+  "target": "code_qa",
+  "domains": [
+    "Github",
+    "StackExchange"
+  ],
+  "source_shards": "tail shards 29..10 (standalone-doc blocks, zero buffer bleed)",
+  "n_dev_blocks": 64,
+  "n_eval_target_blocks": 1024,
+  "n_eval_broad_blocks": 2048,
+  "candidates_collected": 3200,
+  "train_pool_scanned_chunks": 1500000,
+  "exact_train_hits_dropped": 0,
+  "gram13_train_hits_dropped": 937,
+  "dev_vs_eval_gram13_or_doc_dropped": 101,
+  "verified_train_overlap_in_retained": 0,
+  "verified_global_dev_eval_overlap": 0,
+  "sha256": {
+    "code_qa_dev.npz": "fce72c2a45df8bffd7e3f17fc657614efb3c6293538182cd6a4f23ec9a8450b6",
+    "code_qa_eval_target.npz": "63f220c8ae01edd1bfc35d2f67f395d69f1c7448780e605c40f898fd535dc4e9",
+    "code_qa_eval_broad.npz": "1f45205966d58959894f671ec91b56ebf6c6351b9e09cf435f092da8e1b30f78"
+  },
+  "elapsed_sec": 48.02
+}

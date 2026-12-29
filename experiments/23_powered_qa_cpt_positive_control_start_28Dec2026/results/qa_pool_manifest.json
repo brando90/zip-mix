@@ -1,0 +1,53 @@
+{
+  "experiment": "23_powered_qa_cpt_positive_control_start_28Dec2026",
+  "model_id": "Qwen/Qwen2.5-0.5B",
+  "qwen_vocab_size": 151665,
+  "seq_len": 512,
+  "n_eval_benchmark_items_indexed": 5261,
+  "sources": {
+    "medmcqa_train": {
+      "clean_docs": 148777,
+      "dropped_benchmark_overlap": 3709,
+      "dropped_duplicate_q": 30326,
+      "dropped_cross_holdout_13gram": 3216,
+      "n_train_chunks": 45210
+    },
+    "pubmedqa_artificial": {
+      "clean_docs": 211040,
+      "dropped_benchmark_overlap": 82,
+      "dropped_duplicate_q": 147,
+      "dropped_cross_holdout_13gram": 90,
+      "n_train_chunks": 65000
+    }
+  },
+  "broad_pool_audit": {
+    "total_broad_chunks": 198721,
+    "clean_broad_chunks": 198720,
+    "dropped_overlap_chunks": 1
+  },
+  "n_bioqa_chunks": 110210,
+  "n_dev_blocks": 64,
+  "n_eval_target_blocks": 1024,
+  "verified_global_decontam": true,
+  "timing_sec": {
+    "tfidf_max_and_cent_wall_sec": 7.65,
+    "dsir_wall_sec": 1.71,
+    "gzip_max_wall_sec": 83.86,
+    "gzip_max_core_sec": 1341.7,
+    "gzip_over_dsir_core_ratio": 784.9,
+    "gzip_over_tfidf_core_ratio": 175.4,
+    "total_wall_sec": 538.0
+  },
+  "sha256": {
+    "chunk_gzip_max": "ad7dcbca76a2cbbfcb0c443b6601eedb1a12e2074706d7dff1d84b1be85ec283",
+    "chunk_tfidf_centroid": "5344c1a4852aba93ece0cd232a03d996e101dda2177f605a3e5f43dccd52e60d",
+    "chunk_tfidf_max": "19a7d53dbad3758702d5017a552de6318d4a1fa618dd6b3ac79cb7e5d6456807",
+    "chunk_dsir": "54ff0ba20e7e84cf3b71363a30bcbeb6c5160e72c2c1de0393059416e4eeb038"
+  },
+  "spearman_bioqa": {
+    "gzip_vs_dsir": 0.1633,
+    "gzip_vs_tfidf_cent": 0.0972,
+    "gzip_vs_tfidf_max": 0.2396,
+    "dsir_vs_tfidf_cent": 0.6074
+  }
+}

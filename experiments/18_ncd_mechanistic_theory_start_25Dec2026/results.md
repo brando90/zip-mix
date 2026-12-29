@@ -84,4 +84,20 @@ To directly test whether naive per-pair `zlib` scoring or `wall × 32` decode/di
 | `gzip_naive_pure` (`compress(xb + yb)` × 64) | 18.167 s | **`789.0×`** | **`107.2×`** | `0.0` |
 | `gzip_state_cached_pure` (`zlib.compressobj.copy()` × 64) | 22.280 s | **`967.6×`** | **`131.4×`** | **`0.0`** |
 
-**Key systems finding:** Even after completely excluding token decoding and pinning all BLAS/OpenMP threads to `1`, naive `zlib` costs **`789.0×` more pure OS CPU seconds than collision-free DSIR** (and `107.2×` more than sparse TF-IDF). Furthermore, `zlib.compressobj.copy()` state caching is **`0.82×` SLOWER** (`22.280 s` vs. `18.167 s` per 10k chunks, `967.6×` slower than DSIR, bit-for-bit identical `max_abs_diff = 0.0`) because cloning zlib's ~260 KB internal sliding-window + hash-table struct 64 times per chunk exceeds the cost of re-compressing 445 bytes. A matching 512-token GPT-2 microbenchmark is also queued on Sherlock x86\_64 (`57329035`).
+**Key systems finding:** Even after completely excluding token decoding and pinning all BLAS/OpenMP threads to `1`, naive `zlib` costs **`789.0×` more pure OS CPU seconds than collision-free DSIR** (and `107.2×` more than sparse TF-IDF). Furthermore, `zlib.compressobj.copy()` state caching is **`0.82×` SLOWER** (`22.280 s` vs. `18.167 s` per 10k chunks, `967.6×` slower than DSIR, bit-for-bit identical `max_abs_diff = 0.0`) because cloning zlib's ~260 KB internal sliding-window + hash-table struct 64 times per chunk exceeds the cost of re-compressing 445 bytes.
+
+### 5b. 512-Token GPT-2 Linux x86\_64 OS CPU Microbenchmark (`12-28-2026` / `12-29-2026` Harvest)
+
+To verify whether longer 512-token chunks (`seq_len = 512`, mean `1,842.1` B, GPT-2 `vocab_size = 50,257`) on dedicated Linux `x86_64` hardware (`1.000×` CPU-to-wall ratio: `6.6441 s` OS CPU vs. `6.6445 s` wall) make `zlib.compressobj.copy()` competitive with lexical scoring, [`results/cpu_timing_microbench_512tok.json`](results/cpu_timing_microbench_512tok.json) (`n = 10,000` lexical / `1,000` gzip Exp. 21 PubMed chunks against 64 dev blocks, `OMP_NUM_THREADS=1`, decode excluded) establishes:
+
+| Scorer (`OMP_NUM_THREADS=1`, Linux `x86_64`, 512-tok GPT-2, decode excluded) | OS CPU s / 10k chunks | Ratio vs. DSIR | Ratio vs. TF-IDF | Max `|Δ|` vs. Naive |
+|---|---:|---:|---:|---:|
+| `decode_only` (token IDs → UTF-8 bytes, separate) | 1.433 s | — | — | — |
+| `dsir_collisionfree` (`50,257` uni + `131,072` bi) | **0.245 s** | **`1.0×`** | — | — |
+| `tfidf_max_and_cent` (sparse CSR max + centroid) | 0.744 s | `3.0×` | **`1.0×`** | — |
+| `gzip_naive_pure` (`compress(xb + yb)` × 64) | 66.441 s | **`271.4×`** | **`89.4×`** | `0.0` |
+| `gzip_state_cached_pure` (`zlib.compressobj.copy()` × 64) | 57.446 s | **`234.7×`** | **`77.3×`** | **`0.0`** |
+
+On 1,842-byte 512-token chunks, `zlib.compressobj.copy()` yields a modest **`1.16×` speedup** over naive per-pair compression (`66.441 s → 57.446 s` per 10k chunks, `max_abs_diff = 0.0`), yet **state-cached `zlib` still costs `234.7×` more pure single-threaded OS CPU time than collision-free DSIR (`271.4×` naive) and `77.3×` more than sparse TF-IDF (`89.4×` naive)**.
+
+**TLDR-end:** [zip-mix: Exp 18 mechanistic & OS CPU microbenchmark] Verified Proposition 1 (`1.11e-16`), `zlib` framing null (`27.4–27.7 B` zero-MI baseline), and single-threaded `OMP=1` `getrusage` microbenchmarks proving naive/state-cached `zlib` costs `789.0×`/`967.6×` (128-tok) and `271.4×`/`234.7×` (512-tok `x86_64`) more pure OS CPU time than collision-free DSIR.

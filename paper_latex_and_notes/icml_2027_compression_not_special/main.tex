@@ -1,10 +1,20 @@
-% ICML-matching 2-column layout with author-year citations (swap in \usepackage[accepted]{icml2027} once released)
-\documentclass[10pt,twocolumn]{article}
-\usepackage[letterpaper,textwidth=6.75in,textheight=9.0in,columnsep=0.25in]{geometry}
+%%%%%%%% ICML 2027 PREPRINT / AUTHOR VERSION %%%%%%%%%%%%%%%%%
+\documentclass{article}
+
 \usepackage[T1]{fontenc}
-\usepackage{times,microtype,amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,enumitem}
-\usepackage[round]{natbib}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Official ICML 2027 style (preprint mode showing real authors)
+\usepackage[preprint]{icml2027}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{placeins}
+\usepackage{enumitem}
 
 \newtheorem{proposition}{Proposition}
 \newcommand{\q}[1]{\textquotedblleft #1\textquotedblright}
@@ -12,13 +22,30 @@
 \newif\ifanon
 \anonfalse
 
-\title{\textbf{Compression Alignment Is Not Special:\\ Mechanistic, Controlled, and Non-Repeating Evidence on Validation-Guided Pretraining}}
-\author{Brando Miranda \quad Elyas Obbad \quad Sanmi Koyejo\\[3pt]
-\small Department of Computer Science, Stanford University\\
-\small \texttt{brando9@stanford.edu}}
-\date{December 28, 2026}
+\icmltitlerunning{Compression Alignment Is Not Special: Validation-Guided Pretraining Audit}
 
 \begin{document}
-\maketitle
+
+\twocolumn[
+\icmltitle{Compression Alignment Is Not Special:\\
+Mechanistic, Controlled, and Non-Repeating Evidence on Validation-Guided Pretraining}
+
+\begin{icmlauthorlist}
+\icmlauthor{Brando Miranda}{stanford}
+\icmlauthor{Elyas Obbad}{stanford}
+\icmlauthor{Sanmi Koyejo}{stanford}
+\end{icmlauthorlist}
+
+\icmlaffiliation{stanford}{Department of Computer Science, Stanford University, Stanford, CA, USA}
+\icmlcorrespondingauthor{Brando Miranda}{brando9@stanford.edu}
+
+\icmlkeywords{Data Selection, Pretraining Mixtures, Compression, NCD, DSIR, DoGE, Reproducibility}
+
+\vskip 0.24in
+]
+
+\printAffiliationsAndNotice{}
+
 \input{body}
+
 \end{document}

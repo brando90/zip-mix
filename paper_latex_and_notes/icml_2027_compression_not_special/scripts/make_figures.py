@@ -31,6 +31,8 @@ OI = {
 }
 
 plt.rcParams.update({
+    "pdf.fonttype": 42,
+    "ps.fonttype": 42,
     "font.family": "serif",
     "font.size": 8.5,
     "axes.titlesize": 9.2,
@@ -48,24 +50,25 @@ plt.rcParams.update({
 def make_fig1() -> None:
     d = json.loads((REPO / "experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/mechanistic_analysis.json").read_text())
     fc = json.loads((REPO / "experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/framing_null_control.json").read_text())
+    e24 = json.loads((REPO / "experiments/24_fullpool_decontam_and_causal_attribution_audit_start_29Dec2026/results/part_b_c1_compact.json").read_text())
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 2.9), gridspec_kw={"width_ratios": [1.08, 1.0]})
 
-    # Panel (a): Framing + Huffman tree amortization vs real DEFLATE savings (bytes)
+    # Panel (a): Framing + dynamic Huffman tree amortization vs real DEFLATE savings (bytes)
     targets = ["pubmed", "legal_patent", "code_qa"]
     tlabels = ["PubMed", "Legal", "Code"]
     x = np.arange(len(targets))
     real_def = [fc["targets"][t]["real_pairs"]["zlib_wbits15"]["mean_ic_deflate_bytes"] for t in targets]
     real_huf = [fc["targets"][t]["real_pairs"]["zlib_wbits15"]["mean_ic_huffman_bytes"] for t in targets]
     null_def = [fc["targets"][t]["iid_ascii_null_pairs"]["zlib_wbits15"]["mean_ic_deflate_bytes"] for t in targets]
-    prho = [d["targets"][t]["partial_spearman_ncd_vs_cx_given_mi"] for t in targets]
+    prho_max = [e24["H24_B1_argmax_selector"][t]["argmax_selector_given_ic_star"]["estimate"] for t in targets]
 
     w = 0.26
     ax1.bar(x - w, real_def, width=w, color=OI["orange"], edgecolor=OI["black"], linewidth=0.55, label="Real DEFLATE $I_C$")
     ax1.bar(x, real_huf, width=w, color=OI["sky"], edgecolor=OI["black"], linewidth=0.55, label="Real Huffman-only $I_C$")
-    ax1.bar(x + w, null_def, width=w, color=OI["gray"], edgecolor=OI["black"], linewidth=0.55, hatch="//", label="i.i.d. ASCII null (framing)")
-    for i, (rd, nd, r) in enumerate(zip(real_def, null_def, prho)):
-        ax1.text(i, max(rd, nd) + 1.8, f"excess +{rd - nd:.1f} B\n$\\rho_{{C|I}}={r:.2f}$",
-                 ha="center", va="bottom", fontsize=6.8, color=OI["vermillion"], fontweight="bold")
+    ax1.bar(x + w, null_def, width=w, color=OI["gray"], edgecolor=OI["black"], linewidth=0.55, hatch="//", label="i.i.d. ASCII null (framing+tree)")
+    for i, (rd, nd, r) in enumerate(zip(real_def, null_def, prho_max)):
+        ax1.text(i, max(rd, nd) + 1.5, f"excess +{rd - nd:.1f} B\n$\\max\\,\\rho_{{C|I^\\star}}={r:.2f}$",
+                 ha="center", va="bottom", fontsize=6.6, color=OI["vermillion"], fontweight="bold")
     ax1.set_xticks(x)
     ax1.set_xticklabels(tlabels)
     ax1.set_ylim(0, 49)
@@ -260,7 +263,7 @@ def make_fig3() -> None:
 def make_fig4() -> None:
     d21_pm = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/pubmed_analysis.json").read_text())
     d21_lg = json.loads((REPO / "experiments/21_stratified_collisionfree_125m_start_26Dec2026/results/legal_patent_analysis.json").read_text())
-    d22 = json.loads((REPO / "experiments/22_powered_cpt_positive_control_start_26Dec2026/results/analysis.json").read_text())
+    d22 = json.loads((REPO / "experiments/22_powered_cpt_positive_control_start_26Dec2026/results/analysis_clean_seed311.json").read_text())
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.2, 3.15), gridspec_kw={"width_ratios": [1.12, 1.05]})
 
