@@ -2,7 +2,11 @@
 """Unit tests for Experiment 21 (stratified ES parity, collision-free DSIR, vectorized TF-IDF)."""
 from __future__ import annotations
 
+import json
+import time
+
 import numpy as np
+import pytest
 from score_target import compute_dsir_collisionfree, compute_tfidf_max_and_centroid
 from train_exp21 import allocate_domain_counts, stratified_sample_without_replacement_es
 
@@ -76,11 +80,42 @@ def test_collisionfree_dsir_prefers_target_tokens() -> None:
     assert sc[:20].mean() > sc[20:].mean() + 0.5
 
 
-def test_code_qa_decontam_catches_exact_and_13gram(tmp_path) -> None:
-    from prepare_code_qa_split import find_contaminated_candidates
-    from transformers import AutoTokenizer
+class _OfflineWordTokenizer:
+    """Deterministic air-gapped fallback tokenizer when HuggingFace 'gpt2' cache is absent."""
 
-    tok = AutoTokenizer.from_pretrained("gpt2")
+    vocab_size = 50257
+
+    def __init__(self) -> None:
+        self._w2i: dict[str, int] = {}
+        self._i2w: dict[int, str] = {}
+
+    def encode(self, text: str, add_special_tokens: bool = False) -> list[int]:
+        ids = []
+        for tok in text.split():
+            if tok not in self._w2i:
+                idx = len(self._w2i) + 1
+                self._w2i[tok] = idx
+                self._i2w[idx] = tok
+            ids.append(self._w2i[tok])
+        return ids
+
+    def decode(self, ids: list[int]) -> str:
+        return " ".join(self._i2w.get(int(i), f"tok{int(i)}") for i in ids)
+
+
+def _get_gpt2_or_offline_tok():
+    try:
+        from transformers import AutoTokenizer
+        return AutoTokenizer.from_pretrained("gpt2", local_files_only=True), False
+    except Exception:
+        return _OfflineWordTokenizer(), True
+
+
+def test_code_qa_decontam_catches_exact_and_13gram(tmp_path, monkeypatch) -> None:
+    import prepare_code_qa_split as pmod
+
+    tok, _ = _get_gpt2_or_offline_tok()
+    monkeypatch.setattr(pmod.AutoTokenizer, "from_pretrained", lambda *a, **kw: tok)
     s_shared = "for i in range(10): print(i, x + y * 2, alpha, beta, gamma, delta, epsilon, zeta)\n" * 4
     s_clean = "while node is not None: balance tree height left right parent child value key item\n" * 4
     row_train = np.array(tok.encode(s_shared)[:64], dtype=np.uint16)
@@ -93,7 +128,7 @@ def test_code_qa_decontam_catches_exact_and_13gram(tmp_path) -> None:
     cand_gram = np.array(tok.encode("prefix_change " + s_shared)[:64], dtype=np.uint16)
     cand_clean = np.array(tok.encode(s_clean)[:64], dtype=np.uint16)
 
-    exact_hits, gram_hits = find_contaminated_candidates([cand_exact, cand_gram, cand_clean], p, workers=1)
+    exact_hits, gram_hits = pmod.find_contaminated_candidates([cand_exact, cand_gram, cand_clean], p, workers=1)
     assert 0 in exact_hits
     assert 1 in gram_hits
     assert 2 not in exact_hits and 2 not in gram_hits
@@ -101,9 +136,8 @@ def test_code_qa_decontam_catches_exact_and_13gram(tmp_path) -> None:
 
 def test_code_qa_two_pass_blocks_cross_subdomain_dev_eval_overlap() -> None:
     from prepare_code_qa_split import select_globally_disjoint_dev_eval
-    from transformers import AutoTokenizer
 
-    tok = AutoTokenizer.from_pretrained("gpt2")
+    tok, _ = _get_gpt2_or_offline_tok()
     shared = "shared thirteen word sequence alpha beta gamma delta epsilon zeta eta theta iota kappa lambda"
     cands = [
         np.array(tok.encode("github dev unique one two three four five six seven eight nine ten eleven twelve thirteen"), dtype=np.uint16),
@@ -119,3 +153,50 @@ def test_code_qa_two_pass_blocks_cross_subdomain_dev_eval_overlap() -> None:
     )
     assert dropped == 1
     assert np.array_equal(eval_sel["Github"][0], cands[2])
+
+
+def test_code_broad_screen_preserves_source_and_masks_train_and_dev_hits(tmp_path):
+    import prepare_code_qa_split as pmod
+
+    class Tok:
+        def decode(self, ids):
+            return " ".join(str(i) for i in ids)
+
+    dev = np.arange(14, dtype=np.uint16)[None, :]
+    target = dev + 40
+    broad = np.vstack((dev, dev + 1, dev + 50, dev + 70, dev + 90))
+    domains = np.arange(len(broad))
+    np.save(tmp_path / "train_tokens.npy", broad[2:4])
+    np.save(tmp_path / "train_domain.npy", domains[2:4])
+    np.savez(tmp_path / "code_qa_dev.npz", tokens=dev)
+    np.savez(tmp_path / "code_qa_eval_target.npz", tokens=target)
+    orig = tmp_path / "original.npz"
+    np.savez(orig, tokens=broad, domain=domains)
+    staged = tmp_path / "code_qa_eval_broad.npz"
+    staged.symlink_to(orig)
+    pmod.finish_split(tmp_path, dev, target, broad, domains, ({2}, {2, 3}), Tok(), {}, time.time())
+    raw = tmp_path / "code_qa_eval_broad_unfiltered2048.npz"
+    assert raw.read_bytes() == orig.read_bytes()
+    with np.load(raw) as full, np.load(staged) as clean:
+        np.testing.assert_array_equal(full["tokens"], broad)
+        np.testing.assert_array_equal(clean["tokens"], broad[[4]])
+        assert clean["domain"].tolist() == [4]
+    man = json.loads((tmp_path / "code_qa_split_manifest.json").read_text())
+    assert man["eval_broad_dev_overlap"] == 2
+    assert man["eval_broad_excluded_indices"] == [0, 1, 2, 3]
+    assert man["n_eval_broad_blocks"] == 1
+    assert man["sha256"][staged.name] == pmod.sha256_file(staged)
+
+
+def test_code_rejects_old_or_different_inputs(tmp_path):
+    import prepare_code_qa_split as pmod
+
+    frozen = pmod.RESULTS / "code_qa_split_manifest.json"
+    (tmp_path / frozen.name).write_bytes(frozen.read_bytes())
+    with pytest.raises(ValueError, match="strict Code split"):
+        pmod.verify_code_pool(tmp_path, {})
+    with pytest.raises(ValueError, match="frozen score"):
+        pmod.verify_frozen_scores({})
+    (tmp_path / "code_qa_dev.npz").write_bytes(b"not frozen")
+    with pytest.raises(ValueError, match="frozen Code split"):
+        pmod.reuse_frozen_code(tmp_path, 1, None, time.time())

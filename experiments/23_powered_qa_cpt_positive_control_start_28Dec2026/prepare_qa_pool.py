@@ -17,15 +17,17 @@ Strict global decontamination guarantees:
      filtered against the GLOBAL union of benchmark 13-grams + both sources' dev/eval holdout
      13-grams, and eval_target docs are filtered against global dev_grams.
   4. Broad-pool audit: filters reused Exp 22 broad_tokens.npy (--broad-pool-dir) against the
-     same global benchmark + holdout 13-gram index, writing clean_broad_indices.npy and
-     asserting 0 retained overlaps across all splits.
+     same global benchmark and holdout index. Filters eval_broad.npy against benchmarks,
+     holdouts and retained train rows. Binds both index arrays and all inputs to the manifest.
 """
 from __future__ import annotations
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor
+import hashlib
 import importlib.util
 import json
+import multiprocessing as mp
 import os
 from pathlib import Path
 import re
@@ -64,7 +66,6 @@ def extract_ngrams(text: str, n: int = 8) -> set[bytes]:
     words = re.findall(r"\w+", text.casefold())
     if len(words) < n:
         return set()
-    import hashlib
     return {hashlib.blake2b(" ".join(words[i : i + n]).encode("utf-8"), digest_size=8).digest() for i in range(len(words) - n + 1)}
 
 
@@ -78,22 +79,60 @@ def build_benchmark_decontam_index(benches: dict[str, list[dict]]) -> tuple[set[
             choices_txt = " ".join(it["choices"])
             grams.update(e21_prep.extract_13grams(prompt))
             grams.update(e21_prep.extract_13grams(prompt + " " + choices_txt))
+            # HellaSwag prompts have no question label. Treat the full context
+            # as the question, as in the Experiment 24 benchmark audit.
+            qpart = prompt
             if "Question:" in prompt:
                 qpart = prompt.split("Question:", 1)[1].split("\nAnswer:", 1)[0]
-                nq = norm_text(qpart)
-                if len(nq) >= 3:
-                    exact_norm.add(nq)
-                grams.update(e21_prep.extract_13grams(qpart))
-                grams.update(e21_prep.extract_13grams(qpart + " " + choices_txt))
-                grams.update(extract_ngrams(qpart, 8))
-                grams.update(extract_ngrams(qpart + " " + choices_txt, 8))
                 if "Abstract:" in prompt:
                     ctx_part = prompt.split("Abstract:", 1)[1].split("\nQuestion:", 1)[0]
                     grams.update(e21_prep.extract_13grams(ctx_part))
+            nq = norm_text(qpart)
+            if len(nq) >= 3:
+                exact_norm.add(nq)
+            for text in (qpart, qpart + " " + choices_txt):
+                grams.update(e21_prep.extract_13grams(text))
+                grams.update(extract_ngrams(text, 8))
             np_full = norm_text(prompt)
             if len(np_full) >= 3:
                 exact_norm.add(np_full)
     return exact_norm, grams
+
+
+def build_short_question_index(exact_norm: set[str]) -> dict[int, set[tuple[str, ...]]]:
+    """Build contiguous word-tuple lookup for short (<8-word, >=3-char) benchmark questions."""
+    by_len: dict[int, set[tuple[str, ...]]] = {}
+    for q in exact_norm:
+        words = q.split()
+        if 1 <= len(words) < 8 and len(q) >= 3:
+            by_len.setdefault(len(words), set()).add(tuple(words))
+    return by_len
+
+
+def is_chunk_text_contaminated(
+    text: str,
+    exact_norm: set[str],
+    forbidden_grams: set[bytes],
+    short_q_by_len: dict[int, set[tuple[str, ...]]] | None = None,
+    *,
+    grams13: set[bytes] | None = None,
+) -> bool:
+    """Strict chunk-level decontamination predicate: 13-grams, 8-grams, AND contiguous short (<8-word) questions."""
+    if short_q_by_len is None:
+        short_q_by_len = build_short_question_index(exact_norm)
+    if forbidden_grams:
+        if grams13 is None:
+            grams13 = e21_prep.extract_13grams(text)
+        if grams13 & forbidden_grams or extract_ngrams(text, 8) & forbidden_grams:
+            return True
+    words = re.findall(r"\w+", text.casefold())
+    if words and short_q_by_len:
+        for klen, qset in short_q_by_len.items():
+            if len(words) >= klen:
+                for i in range(len(words) - klen + 1):
+                    if tuple(words[i : i + klen]) in qset:
+                        return True
+    return False
 
 
 def is_contaminated(
@@ -102,13 +141,14 @@ def is_contaminated(
     exact_norm: set[str],
     eval_grams: set[bytes],
     choices_text: str = "",
+    short_q_by_len: dict[int, set[tuple[str, ...]]] | None = None,
 ) -> bool:
     nq = norm_text(question)
     if nq and nq in exact_norm:
         return True
+    if is_chunk_text_contaminated(full_text, exact_norm, eval_grams, short_q_by_len):
+        return True
     if eval_grams:
-        if e21_prep.extract_13grams(full_text) & eval_grams:
-            return True
         if extract_ngrams(question, 8) & eval_grams:
             return True
         if choices_text:
@@ -165,7 +205,8 @@ def pack_texts_to_qwen(
 
 
 def pack_disjoint_slice(
-    texts: list[str], start_idx: int, qwen_tok, seq_len: int, need_blocks: int
+    texts: list[str], start_idx: int, qwen_tok, seq_len: int, need_blocks: int,
+    *, reject_block=None,
 ) -> tuple[np.ndarray, int, set[bytes]]:
     """Pack exactly need_blocks from texts[start_idx:] in an isolated buffer, returning
     (blocks, next_doc_idx, doc_13grams) with ZERO cross-split document bleed."""
@@ -182,10 +223,140 @@ def pack_disjoint_slice(
         buf.extend(ids)
         buf.append(eos)
         while len(buf) >= seq_len and len(blocks) < need_blocks:
-            blocks.append(buf[:seq_len])
+            block = buf[:seq_len]
             del buf[:seq_len]
-    assert len(blocks) == need_blocks, f"Only built {len(blocks)}/{need_blocks} blocks"
+            text = qwen_tok.decode(block)
+            if reject_block is not None and reject_block(text):
+                continue
+            grams.update(e21_prep.extract_13grams(text))
+            blocks.append(block)
+    if len(blocks) != need_blocks:
+        raise ValueError(f"Only built {len(blocks)}/{need_blocks} clean blocks")
     return np.asarray(blocks, dtype=np.int32), idx, grams
+
+
+BENCHMARK_COUNTS = {
+    "pubmedqa": 1000, "medmcqa": 1000, "mmlu_biomedical": 1089,
+    "arc_challenge": 1172, "hellaswag": 1000,
+}
+QA_INPUTS = (
+    "bioqa_tokens.npy", "bioqa_subdom.npy", "dev_tokens.npy", "eval_target.npy",
+    "bioqa_scores.npz", "clean_broad_indices.npy", "clean_eval_broad_indices.npy",
+)
+BROAD_INPUTS = ("broad_tokens.npy", "eval_broad.npy")
+AUDIT_VERSION = "packed_13gram_8gram_short_question_v2"
+
+
+def benchmark_digest(benches: dict[str, list[dict]]) -> str:
+    counts = {key: len(items) for key, items in benches.items()}
+    if counts != BENCHMARK_COUNTS:
+        raise ValueError(f"Expected all five registered benchmarks, got {counts}")
+    return hashlib.sha256(json.dumps(benches, sort_keys=True).encode()).hexdigest()
+
+
+def input_digests(qa_dir: Path, broad_dir: Path) -> dict[str, str]:
+    digests = {}
+    for directory, names in ((qa_dir, QA_INPUTS), (broad_dir, BROAD_INPUTS)):
+        for name in names:
+            h = hashlib.sha256()
+            with (directory / name).open("rb") as handle:
+                for block in iter(lambda: handle.read(1 << 20), b""):
+                    h.update(block)
+            digests[name] = h.hexdigest()
+    return digests
+
+
+def _scan_packed_slice(task, context):
+    pools, decode, exact_norm, forbidden, short, holdout, eval_exact, eval_grams = context
+    name, start, stop = task
+    bad = np.zeros(stop - start, dtype=bool)
+    hits: set[int] = set()
+    for offset, row in enumerate(pools[name][start:stop]):
+        text = decode(row.tolist())
+        grams = e21_prep.extract_13grams(text)
+        key = row.tobytes()
+        if key in holdout or is_chunk_text_contaminated(
+            text, exact_norm, forbidden, short, grams13=grams
+        ):
+            bad[offset] = True
+            continue
+        hits.update(eval_exact.get(key, ()))
+        for gram in grams:
+            if gram in eval_grams:
+                hits.update(eval_grams[gram])
+    return name, start, stop, bad, hits
+
+
+def _init_packed_worker(context):
+    # The read-only arrays, tokenizer and reverse index are inherited on fork.
+    global _PACKED_CONTEXT
+    _PACKED_CONTEXT = context
+
+
+def _forked_scan(task):
+    return _scan_packed_slice(task, _PACKED_CONTEXT)
+
+
+def _scan_packed(tasks, context, workers):
+    if (workers <= 1 or not sys.platform.startswith("linux")
+            or "fork" not in mp.get_all_start_methods() or mp.current_process().daemon):
+        for task in tasks:
+            yield _scan_packed_slice(task, context)
+        return
+    with ProcessPoolExecutor(
+        max_workers=min(workers, len(tasks), 16), mp_context=mp.get_context("fork"),
+        initializer=_init_packed_worker, initargs=(context,),
+    ) as executor:
+        yield from executor.map(_forked_scan, tasks)
+
+
+def audit_packed_pools(
+    train_pools: dict[str, np.ndarray], eval_broad: np.ndarray,
+    decode, exact_norm: set[str], forbidden_grams: set[bytes],
+    holdout_rows: np.ndarray, *, workers: int = 1,
+) -> tuple[dict[str, np.ndarray], np.ndarray, dict]:
+    """Screen each row once. Index the smaller broad evaluation set to bound memory.
+
+    Benchmark or development/target hits drop training rows. Training hits
+    drop broad evaluation rows, never the reverse. Use exact rows too in
+    case a block has fewer than thirteen words.
+    """
+    short = build_short_question_index(exact_norm)
+    holdout_exact = {row.tobytes() for row in holdout_rows}
+    eval_exact: dict[bytes, list[int]] = {}
+    eval_grams: dict[bytes, list[int]] = {}
+    eval_bad = np.zeros(len(eval_broad), dtype=bool)
+    for i, row in enumerate(eval_broad):
+        text = decode(row.tolist())
+        grams = e21_prep.extract_13grams(text)
+        if row.tobytes() in holdout_exact or is_chunk_text_contaminated(
+            text, exact_norm, forbidden_grams, short, grams13=grams
+        ):
+            eval_bad[i] = True
+            continue
+        eval_exact.setdefault(row.tobytes(), []).append(i)
+        for gram in grams:
+            eval_grams.setdefault(gram, []).append(i)
+    audit = {"eval_broad_dropped_benchmark_or_holdout": int(eval_bad.sum())}
+    context = (train_pools, decode, exact_norm, forbidden_grams, short, holdout_exact, eval_exact, eval_grams)
+    masks = {name: np.zeros(len(pool), dtype=bool) for name, pool in train_pools.items()}
+    tasks = [
+        (name, start, min(start + 1024, len(pool)))
+        for name, pool in train_pools.items() for start in range(0, len(pool), 1024)
+    ]
+    for name, start, stop, rejected, hits in _scan_packed(tasks, context, workers):
+        masks[name][start:stop] = rejected
+        if hits:
+            eval_bad[list(hits)] = True
+    clean = {}
+    for name, bad in masks.items():
+        clean[name] = np.flatnonzero(~bad)
+        audit[name] = {"scanned": len(bad), "dropped": int(bad.sum()), "retained": len(clean[name])}
+    eval_indices = np.flatnonzero(~eval_bad)
+    audit["eval_broad_dropped_train"] = int(eval_bad.sum()) - audit["eval_broad_dropped_benchmark_or_holdout"]
+    if not len(eval_indices) or any(not len(idx) for idx in clean.values()):
+        raise ValueError("A packed pool is empty after decontamination")
+    return clean, eval_indices, audit
 
 
 def main() -> None:
@@ -200,15 +371,21 @@ def main() -> None:
 
     t0 = time.time()
     args.out_dir.mkdir(parents=True, exist_ok=True)
+    if any((args.out_dir / name).exists() for name in (*QA_INPUTS, "qa_pool_manifest.json")):
+        raise FileExistsError("Use a new output directory. Existing pool files must stay frozen")
+    # Rust tokenizer threading must be off before the first encode and any fork.
+    os.environ["TOKENIZERS_PARALLELISM"] = "false"
     qwen_tok = AutoTokenizer.from_pretrained(args.model_id)
     qwen_vocab = len(qwen_tok)
 
     print("[Exp23 prep] Loading all 5,261 held-out benchmark items for strict decontamination...", flush=True)
     benches = eval_ds.load_benchmarks()
+    bench_sha = benchmark_digest(benches)
     n_eval_items = sum(len(v) for v in benches.values())
     exact_norm, eval_grams = build_benchmark_decontam_index(benches)
+    short = build_short_question_index(exact_norm)
     print(
-        f"  Indexed {n_eval_items:,} eval items ({len(exact_norm):,} norm questions, {len(eval_grams):,} 13-grams)",
+        f"  Indexed {n_eval_items:,} eval items ({len(exact_norm):,} norm questions, {len(eval_grams):,} 8/13-grams)",
         flush=True,
     )
 
@@ -227,7 +404,7 @@ def main() -> None:
             if nq in seen_q:
                 dropped_dup += 1
                 continue
-            if is_contaminated(q, txt, exact_norm, eval_grams, choices_text=ch):
+            if is_contaminated(q, txt, exact_norm, eval_grams, choices_text=ch, short_q_by_len=short):
                 dropped_bench += 1
                 continue
             seen_q.add(nq)
@@ -242,15 +419,26 @@ def main() -> None:
     pq_docs, pq_stats = load_clean_docs("pubmedqa_artificial", ds_pq, format_pubmedqa_art)
 
     # Pass 1: Freeze dev blocks across BOTH sources first (separate buffers, zero bleed)
-    mm_dev, mm_after_dev, mm_dev_grams = pack_disjoint_slice(mm_docs, 0, qwen_tok, args.seq_len, need_blocks=32)
-    pq_dev, pq_after_dev, pq_dev_grams = pack_disjoint_slice(pq_docs, 0, qwen_tok, args.seq_len, need_blocks=32)
+    dropped_blocks = {"dev": 0, "eval_target": 0}
+
+    def block_check(split, forbidden):
+        def reject(text):
+            hit = is_chunk_text_contaminated(text, exact_norm, forbidden, short)
+            dropped_blocks[split] += int(hit)
+            return hit
+        return reject
+
+    reject_dev = block_check("dev", eval_grams)
+    mm_dev, mm_after_dev, mm_dev_grams = pack_disjoint_slice(mm_docs, 0, qwen_tok, args.seq_len, need_blocks=32, reject_block=reject_dev)
+    pq_dev, pq_after_dev, pq_dev_grams = pack_disjoint_slice(pq_docs, 0, qwen_tok, args.seq_len, need_blocks=32, reject_block=reject_dev)
     global_dev_grams = mm_dev_grams | pq_dev_grams
 
     # Pass 2: Filter remaining docs against global_dev_grams, then freeze eval_target across BOTH sources
     mm_rem = [t for t in mm_docs[mm_after_dev:] if not (e21_prep.extract_13grams(t) & global_dev_grams)]
     pq_rem = [t for t in pq_docs[pq_after_dev:] if not (e21_prep.extract_13grams(t) & global_dev_grams)]
-    mm_eval, mm_after_eval, mm_eval_grams = pack_disjoint_slice(mm_rem, 0, qwen_tok, args.seq_len, need_blocks=512)
-    pq_eval, pq_after_eval, pq_eval_grams = pack_disjoint_slice(pq_rem, 0, qwen_tok, args.seq_len, need_blocks=512)
+    reject_eval = block_check("eval_target", eval_grams | global_dev_grams)
+    mm_eval, mm_after_eval, mm_eval_grams = pack_disjoint_slice(mm_rem, 0, qwen_tok, args.seq_len, need_blocks=512, reject_block=reject_eval)
+    pq_eval, pq_after_eval, pq_eval_grams = pack_disjoint_slice(pq_rem, 0, qwen_tok, args.seq_len, need_blocks=512, reject_block=reject_eval)
     global_holdout_grams = global_dev_grams | mm_eval_grams | pq_eval_grams
 
     # Pass 3: Cross-source filter ALL training docs against global_holdout_grams
@@ -261,34 +449,37 @@ def main() -> None:
 
     mm_train = pack_texts_to_qwen(mm_train_docs, qwen_tok, seq_len=args.seq_len, max_chunks=args.max_chunks_per_subdom)
     pq_train = pack_texts_to_qwen(pq_train_docs, qwen_tok, seq_len=args.seq_len, max_chunks=args.max_chunks_per_subdom)
-    mm_stats["n_train_chunks"] = int(len(mm_train))
-    pq_stats["n_train_chunks"] = int(len(pq_train))
-    print(f"  [medmcqa_train] {mm_stats}", flush=True)
-    print(f"  [pubmedqa_artificial] {pq_stats}", flush=True)
-
-    # Pass 4: Audit reused broad_tokens.npy against eval_grams | global_holdout_grams
+    # Pass 4: include n-grams crossing document boundaries in packed blocks.
+    dev_q = np.concatenate([mm_dev, pq_dev], axis=0)
+    eval_tgt = np.concatenate([mm_eval, pq_eval], axis=0)
     brd_tokens = np.load(args.broad_pool_dir / "broad_tokens.npy", mmap_mode="r")
-    all_forbidden_grams = eval_grams | global_holdout_grams
-    clean_brd_idx = []
-    brd_dropped = 0
-    for i in range(len(brd_tokens)):
-        txt = qwen_tok.decode(brd_tokens[i].tolist())
-        if e21_prep.extract_13grams(txt) & all_forbidden_grams:
-            brd_dropped += 1
-        else:
-            clean_brd_idx.append(i)
-    clean_brd_idx_arr = np.asarray(clean_brd_idx, dtype=np.int64)
-    np.save(args.out_dir / "clean_broad_indices.npy", clean_brd_idx_arr)
-    print(f"  [broad_pool_audit] kept {len(clean_brd_idx_arr):,}/{len(brd_tokens):,} (dropped {brd_dropped:,})", flush=True)
+    eval_brd_raw = np.load(args.broad_pool_dir / "eval_broad.npy", mmap_mode="r")
+    if (brd_tokens.shape != (198721, 512) or eval_brd_raw.shape != (1913, 512)
+            or brd_tokens.dtype != np.int32 or eval_brd_raw.dtype != np.int32 or args.seq_len != 512):
+        raise ValueError("Expected the frozen Experiment 22 broad training and evaluation sizes and dtype")
+    clean, clean_eb_arr, audit = audit_packed_pools(
+        {"medmcqa": mm_train, "pubmedqa": pq_train, "broad": brd_tokens},
+        eval_brd_raw, qwen_tok.decode, exact_norm, eval_grams | global_holdout_grams,
+        np.concatenate([dev_q, eval_tgt]), workers=args.workers,
+    )
+    audit["holdout_packed_blocks_rejected"] = dropped_blocks
+    mm_train, pq_train = mm_train[clean["medmcqa"]], pq_train[clean["pubmedqa"]]
+    mm_stats["n_train_chunks"], pq_stats["n_train_chunks"] = len(mm_train), len(pq_train)
+    clean_brd_idx_arr = clean["broad"]
+    brd_dropped = len(brd_tokens) - len(clean_brd_idx_arr)
+    if min(len(mm_train), len(pq_train)) < 14648 or len(clean_brd_idx_arr) < 55662:
+        raise ValueError("Insufficient clean rows for the registered 58,592-chunk schedule")
+    clean_brd_path = args.out_dir / "clean_broad_indices.npy"
+    clean_eb_path = args.out_dir / "clean_eval_broad_indices.npy"
+    np.save(clean_brd_path, clean_brd_idx_arr)
+    np.save(clean_eb_path, clean_eb_arr)
+    print(f"  [packed audit] {audit}", flush=True)
 
     qa_tokens = np.concatenate([mm_train, pq_train], axis=0)
     qa_subdom = np.concatenate([
         np.zeros(len(mm_train), dtype=np.int16),
         np.ones(len(pq_train), dtype=np.int16),
     ])
-    dev_q = np.concatenate([mm_dev, pq_dev], axis=0)
-    eval_tgt = np.concatenate([mm_eval, pq_eval], axis=0)
-
     np.save(args.out_dir / "bioqa_tokens.npy", qa_tokens)
     np.save(args.out_dir / "bioqa_subdom.npy", qa_subdom)
     np.save(args.out_dir / "dev_tokens.npy", dev_q)
@@ -334,14 +525,22 @@ def main() -> None:
         "n_eval_benchmark_items_indexed": int(n_eval_items),
         "sources": {"medmcqa_train": mm_stats, "pubmedqa_artificial": pq_stats},
         "broad_pool_audit": {
+            "predicate": "strict_13gram_8gram_and_short_question",
             "total_broad_chunks": int(len(brd_tokens)),
             "clean_broad_chunks": int(len(clean_brd_idx_arr)),
             "dropped_overlap_chunks": int(brd_dropped),
+            "clean_broad_indices_sha256": hashlib.sha256(clean_brd_path.read_bytes()).hexdigest(),
+            "total_eval_broad_blocks": int(len(eval_brd_raw)),
+            "clean_eval_broad_blocks": int(len(clean_eb_arr)),
+            "clean_eval_broad_indices_sha256": hashlib.sha256(clean_eb_path.read_bytes()).hexdigest(),
         },
         "n_bioqa_chunks": int(n_qa),
         "n_dev_blocks": int(len(dev_q)),
         "n_eval_target_blocks": int(len(eval_tgt)),
-        "verified_global_decontam": True,
+        "packed_audit": audit,
+        "audit_version": AUDIT_VERSION,
+        "benchmark_sha256": bench_sha,
+        "input_sha256": input_digests(args.out_dir, args.broad_pool_dir),
         "timing_sec": {
             "tfidf_max_and_cent_wall_sec": round(tf_wall, 2),
             "dsir_wall_sec": round(ds_wall, 2),

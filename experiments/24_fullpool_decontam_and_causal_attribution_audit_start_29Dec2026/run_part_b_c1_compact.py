@@ -3,7 +3,7 @@
 
   - H24-B1: Deployed argmax-selector S_max(d) partial Spearman rho(S_max, C(d) | I_C*(d)) and
             rho(S_max, C(d) | I_{C,max}(d)) across 470,208 pairs (2,449 chunks x 64 dev x 3 targets).
-  - H24-B2: Exact RFC-1951 4-mode DEFLATE decomposition (Z_FIXED static Huffman vs Z_HUFFMAN_ONLY
+  - H24-B2: RFC-1951 DEFLATE strategy comparison (Z_FIXED static Huffman vs Z_HUFFMAN_ONLY
             dynamic Huffman vs Z_DEFAULT_STRATEGY) across 500 real + 500 byte-permuted + 500 i.i.d.
             uniform-ASCII pairs per target (seed=20261229), with joint M=12 Holm-Bonferroni correction
             and Hard Rule 11 JS_pi agreement metrics.
@@ -109,6 +109,27 @@ def within_domain_median_corr(a: np.ndarray, b: np.ndarray, domain: np.ndarray) 
     }
 
 
+def adjust_mechanistic_tests(raw: list[tuple[str, float]]) -> tuple[dict, dict]:
+    """Preserve the joint 12-test family and also report its two six-test subfamilies."""
+    expected = {
+        f"{group}:{target}:{test}"
+        for group, tests in (("B1", ("ic_star", "ic_max")), ("B2", ("delta_tree", "delta_lz77_fixed")))
+        for target in ("pubmed", "legal_patent", "code_qa")
+        for test in tests
+    }
+    if len(raw) != 12 or {k for k, _ in raw} != expected or any(not 0 <= p <= 1 for _, p in raw):
+        raise ValueError("Expected one valid p-value per registered test")
+
+    def adjusted(entries):
+        ps = holm_bonferroni([p for _, p in entries])
+        return {k: round(p, 6) for (k, _), p in zip(entries, ps)}
+
+    by_family = {}
+    for prefix in ("B1:", "B2:"):
+        by_family.update(adjusted([entry for entry in raw if entry[0].startswith(prefix)]))
+    return adjusted(raw), by_family
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pubmed-dir", type=Path, required=True)
@@ -117,7 +138,11 @@ def main() -> None:
     ap.add_argument("--source-parquet", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--workers", type=int, default=max(1, min(32, os.cpu_count() or 1)))
+    ap.add_argument("--margin-diagnostic", action="store_true",
+                    help="Also test the 18-byte threshold as a separate exploratory sensitivity analysis.")
     args = ap.parse_args()
+    if args.out.resolve() == (Path(__file__).parent / "results/part_b_c1_compact.json").resolve():
+        ap.error("Use a new output path to preserve the frozen receipt")
 
     t0 = time.time()
     tok = Tokenizer.from_file(str(args.pubmed_dir / "tokenizer.json"))
@@ -213,6 +238,12 @@ def main() -> None:
         res_b1_star = bootstrap_and_perm_partial_spearman(s_max, cx_arr, ic_star, n_draws=10000, rng_seed=20261229 + seed18)
         res_b1_max = bootstrap_and_perm_partial_spearman(s_max, cx_arr, ic_max, n_draws=10000, rng_seed=20261329 + seed18)
         active_mask = cx_arr > cy_star
+        res_b1_active_star = bootstrap_and_perm_partial_spearman(
+            s_max[active_mask], cx_arr[active_mask], ic_star[active_mask], n_draws=10000, rng_seed=20261729 + seed18
+        )
+        res_b1_active_max = bootstrap_and_perm_partial_spearman(
+            s_max[active_mask], cx_arr[active_mask], ic_max[active_mask], n_draws=10000, rng_seed=20261829 + seed18
+        )
         part_b1[tname] = {
             "n_sample_chunks": int(n_s),
             "n_pairs": int(n_s * len(dev_bytes_chunk)),
@@ -220,9 +251,9 @@ def main() -> None:
             "mean_selector_partial_rho_reference": round(partial_spearman(s_mean, cx_arr, ic_mean), 5),
             "argmax_selector_given_ic_star": res_b1_star,
             "argmax_selector_given_ic_max": res_b1_max,
-            "active_branch_cx_gt_cy_star_partial_rho_given_ic_star": round(
-                partial_spearman(s_max[active_mask], cx_arr[active_mask], ic_star[active_mask]), 5
-            ),
+            "active_branch_cx_gt_cy_star_partial_rho_given_ic_star": res_b1_active_star["estimate"],
+            "active_branch_cx_gt_cy_star_given_ic_star": res_b1_active_star,
+            "active_branch_cx_gt_cy_star_given_ic_max": res_b1_active_max,
         }
         raw_pvals_labels.append((f"B1:{tname}:ic_star", res_b1_star["p_perm_twosided"]))
         raw_pvals_labels.append((f"B1:{tname}:ic_max", res_b1_max["p_perm_twosided"]))
@@ -284,7 +315,8 @@ def main() -> None:
         uf_arr, uh_arr = np.array(ic_u256_fix, float), np.array(ic_u256_huf, float)
         js_pen = np.array(js_penalty_bytes, float)
 
-        delta_tree = paired_diff_boot_and_signflip(ih - if_arr, n_draws=10000, rng_seed=20261429 + seed18)
+        delta_tree = paired_diff_boot_and_signflip(ih - if_arr, n_draws=10000, rng_seed=20261429 + seed18,
+                                                  margin=18.0 if args.margin_diagnostic else None)
         delta_lz77_fixed = paired_diff_boot_and_signflip(rf - pf, n_draws=10000, rng_seed=20261529 + seed18)
         delta_lz77_dyn = paired_diff_boot_and_signflip(rd - pd_arr, n_draws=10000, rng_seed=20261629 + seed18)
         real_huf_excess = rh - float(ih.mean())
@@ -382,16 +414,19 @@ def main() -> None:
             },
         }
 
-    # Apply joint M=12 Holm-Bonferroni correction across all B1 + B2 confirmatory tests
-    labels = [x[0] for x in raw_pvals_labels]
-    raw_ps = [x[1] for x in raw_pvals_labels]
-    adj_ps = holm_bonferroni(raw_ps)
-    holm_map = {lbl: round(p_adj, 6) for lbl, p_adj in zip(labels, adj_ps)}
+    # Replay the historical zero-null tests. The 18-byte bound is a separate
+    # interval criterion. An optional centered test never replaces these numbers.
+    holm_map, holm_subfamily6_map = adjust_mechanistic_tests(raw_pvals_labels)
+    tree_key = "delta_tree_amortization_iid_HufOnly_minus_Fixed"  # historical receipt key
     for tname in part_b1:
-        part_b1[tname]["argmax_selector_given_ic_star"]["p_holm_joint12"] = holm_map[f"B1:{tname}:ic_star"]
-        part_b1[tname]["argmax_selector_given_ic_max"]["p_holm_joint12"] = holm_map[f"B1:{tname}:ic_max"]
-        part_b2[tname]["delta_tree_amortization_iid_HufOnly_minus_Fixed"]["p_holm_joint12"] = holm_map[f"B2:{tname}:delta_tree"]
-        part_b2[tname]["delta_lz77_static_huffman_Real_minus_Permuted_Fixed"]["p_holm_joint12"] = holm_map[f"B2:{tname}:delta_lz77_fixed"]
+        for label, entry in (
+            (f"B1:{tname}:ic_star", part_b1[tname]["argmax_selector_given_ic_star"]),
+            (f"B1:{tname}:ic_max", part_b1[tname]["argmax_selector_given_ic_max"]),
+            (f"B2:{tname}:delta_tree", part_b2[tname][tree_key]),
+            (f"B2:{tname}:delta_lz77_fixed", part_b2[tname]["delta_lz77_static_huffman_Real_minus_Permuted_Fixed"]),
+        ):
+            entry["p_holm_joint12"] = holm_map[label]
+            entry["p_holm_subfamily6"] = holm_subfamily6_map[label]
 
     h24_b1_pass = all(
         part_b1[t]["argmax_selector_given_ic_star"]["estimate"] < -0.40
@@ -428,12 +463,24 @@ def main() -> None:
             "H24_B2_static_vs_dynamic_huffman_and_lz77": h24_b2_pass,
             "H24_C1_span_dominates_wrapper": h24_c1_pass,
         },
+        "joint_holm_m12_null": "Zero for all 12 tests, including the HUFFMAN_ONLY minus FIXED contrast",
+        "active_branch_scope": "Descriptive only, outside the 12-test family",
         "joint_holm_m12_adjusted_pvals": holm_map,
+        "subfamily_holm_m6_adjusted_pvals": holm_subfamily6_map,
         "H24_B1_argmax_selector": part_b1,
         "H24_B2_rfc1951_static_vs_dynamic_huffman": part_b2,
         "H24_C1_2x2_span_x_wrapper": part_c1,
         "elapsed_sec": round(time.time() - t0, 2),
     }
+    if args.margin_diagnostic:
+        # Replace ONLY the three strategy nulls with 18 bytes, keeping the other
+        # nine comparisons in this exploratory two-sided family.
+        centered_ps = [
+            (k, part_b2[k.split(":")[1]][tree_key]["p_perm_twosided_vs_margin"]
+             if k.endswith(":delta_tree") else p)
+            for k, p in raw_pvals_labels
+        ]
+        out_doc["exploratory_two_sided_18B_strategy_null_joint_holm_m12"] = adjust_mechanistic_tests(centered_ps)[0]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(out_doc, indent=2) + "\n")
     print(f"[Exp24 B/C1] Saved {args.out} in {out_doc['elapsed_sec']}s | verdicts={out_doc['verdicts']}", flush=True)

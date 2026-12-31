@@ -3,12 +3,36 @@
 **Doc link:** <https://github.com/brando90/zip-mix/blob/main/experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/results.md>
 
 **Status:** RUNNING (started 12-30-2026 18:29 CST)
-**Last updated:** 12-30-2026 18:29 CST
+
+**Last updated:** 12-30-2026 18:34 CST
+
+The cheaper lexical selector stayed within the chosen 0.005 nats/token loss tolerance on **one of two** targets. The Legal result still allows a useful compression benefit. The [registration](PREREG.md) at [daf1147](https://github.com/brando90/zip-mix/commit/daf1147) followed prior access to the unfiltered results and the primary Legal mask. This is an analysis of existing runs. The biomedical training study is separate.
 
 | Phase | State | Evidence |
 |---|---|---|
-| A. Archived cohorts | PENDING | 0/90 training cells rechecked, base pending |
-| B. Packed pool | PENDING | Prior pool excluded from use |
-| B. Training | PENDING | 0/25 + base pending |
+| A. Full audit | DONE | [90/90 training runs and base](results/audit.json), four cohorts |
+| A. Margin | DONE | [1/2 pass](results/margins.json), joint criterion missed |
+| Code split | DONE | [1,967/2,048 broad blocks retained](results/code_split.json) |
+| B. Biomedical pool | IN PROGRESS | New packed-block audit, historical pool excluded |
+| B. Training | PENDING | 0/25 plus one base pending |
 
-**TLDR-end:** [zip-mix: Wave 3] Registered before new scoring. No new outcome yet.
+## Clean target loss
+
+Held-out negative log-likelihood in nats per token, gzip maximum minus the Data Selection with Importance Resampling (DSIR) adaptation with exact unigrams and hashed bigrams. Negative favors gzip. Each row uses all five paired seeds 210–214 for the 124 million parameter model. Intervals are two-sided 95% paired Student intervals (4 degrees of freedom) and 20,000-draw two-way seed and block percentile intervals. The latter resample blocks, which may share documents. Neither measures uncertainty across new domains. The second Legal run repeats the seeds.
+
+| Target | Retained test blocks | Mean [paired interval] | Two-way interval | One-sided p | Holm p | Within tolerance |
+|---|---:|---:|---:|---:|---:|---|
+| PubMed | 1,012/1,024 | +0.001125 [−0.002942, +0.005192] | [−0.001695, +0.004108] | 0.00695 | 0.01390 | Yes |
+| Legal | 901/1,024 | −0.002886 [−0.006220, +0.000448] | [−0.005616, −0.000186] | 0.07657 | 0.07657 | No |
+| Legal, hardware repeat | 901/1,024 | −0.003151 [−0.007584, +0.001282] | [−0.006614, −0.000242] | n/a | n/a | Descriptive |
+
+The one-sided null is a gzip advantage of at least 0.005 nats/token (about 0.5% perplexity). Holm correction covers the two primary targets at family level 0.025, reserving 0.025 for the downstream study. The largest lexical loss compatible with the paired intervals is 0.002942 on PubMed and 0.006220 on primary Legal. Both Legal two-way intervals favor gzip, while both paired intervals cross zero. The tolerance is a cost trade-off chosen for this study. Smaller gains remain possible.
+
+## Recovered cohorts and data checks
+
+* The earlier Experiment 24 receipt omitted PubMed, the Legal hardware repeat and the unmodified base from the clean comparison. The [full replay](results/audit.json) includes seven contrasts on both target and broad loss for all three 25-cell cohorts. Maximum absolute shifts were 0.000662, 0.000544 and 0.000401 nats/token respectively for PubMed, primary Legal and the repeat (rounded upward). The earlier joint gate still fails. In the 15-cell Qwen study the 100% minus 20% PubMed broad-loss contrast moved by 0.001140, above 0.0010.
+* For Qwen, 5,047/5,261 benchmark items survived. The same biomedical accuracy difference was −0.6801 percentage points (higher is better, three seeds, paired 95% interval [−0.7648, −0.5953], two-way [−1.5070, +0.1457]). The largest macro shift was 0.1438 points, below 0.30. The unmodified base scored 40.4701% on the cleaned biomedical macro, a single evaluation. See [all six contrasts, masks and base](results/audit.json). The masks remove exact or lexical hits. They cannot establish absence of paraphrases or undo prior selection on development data.
+* [Per-cell receipts](results/exp22_provenance.json) record Transformers 4.51.3 and PyTorch 2.6.0+cu124 on all five seed-311 cells and the base. Seeds 310 and 312 lack these fields in all ten metrics files. The original reduction precision was unlogged. No software identity is inferred from a filename.
+* Code retained its 64 development blocks, 1,024 target blocks and existing score arrays. The fresh exact-row and 13-word check removed 81 broad blocks matching training. No new Code training occurred.
+
+**TLDR-end:** [zip-mix: Wave 3] The loss tolerance passed on PubMed alone. Biomedical transfer remains open.

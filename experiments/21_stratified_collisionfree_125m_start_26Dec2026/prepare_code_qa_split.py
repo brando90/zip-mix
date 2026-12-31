@@ -3,8 +3,10 @@
 
 Reuses the frozen 1.5M-chunk training pool (train_tokens.npy, train_domain.npy) without
 modifying a single training chunk:
-  1. code_qa_eval_broad.npz (2,048 blocks = 256 per each of the 8 non-code domains):
-     assembled directly from already-decontaminated pubmed_eval_broad.npz + legal_patent_eval_broad.npz.
+  1. code_qa_eval_broad.npz: screen all 2,048 broad candidates from the two
+     earlier splits against training and Code development. Save the unfiltered
+     file separately. --reuse-frozen-code checks and reuses the original
+     development, target, broad and score files in a fresh staging directory.
   2. code_qa_dev.npz (64 blocks: 32 Github + 32 StackExchange) and
      code_qa_eval_target.npz (1,024 blocks: 512 Github + 512 StackExchange):
      streamed from untouched tail shards (29, 28, ...) of monology/pile-uncopyrighted with
@@ -24,6 +26,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import time
 import urllib.request
 
@@ -33,6 +36,8 @@ from transformers import AutoTokenizer
 from prepare_pool import DOMAINS, DOMAIN_TO_ID, extract_13grams
 
 CODE_DOMAINS = ["Github", "StackExchange"]
+RESULTS = Path(__file__).with_name("results")
+AUDIT_VERSION = "code_train_and_dev_exact_13gram_v2"
 
 _WORKER_GRAM_TO_CANDS: dict[bytes, tuple[int, ...]] = {}
 _WORKER_EXACT_TO_CANDS: dict[bytes, tuple[int, ...]] = {}
@@ -132,6 +137,7 @@ def select_globally_disjoint_dev_eval(
     eval_sel: dict[str, list[np.ndarray]] = {d: [] for d in domains}
     dev_grams: set[bytes] = set()
     dev_doc_ids: set[int] = set()
+    dev_rows: set[bytes] = set()
     used_indices: set[int] = set()
 
     # Pass 1: freeze dev across EVERY domain first
@@ -140,6 +146,7 @@ def select_globally_disjoint_dev_eval(
             continue
         dev_sel[d].append(blk)
         dev_doc_ids.add(doc_id)
+        dev_rows.add(blk.tobytes())
         used_indices.add(idx)
         dev_grams.update(extract_13grams(decode_fn(blk)))
 
@@ -153,7 +160,7 @@ def select_globally_disjoint_dev_eval(
     for idx, (blk, d, doc_id) in enumerate(zip(cand_blocks, cand_doms, cand_doc_ids)):
         if idx in bad_indices or idx in used_indices or len(eval_sel[d]) >= need_eval_per_dom:
             continue
-        if doc_id in dev_doc_ids:
+        if doc_id in dev_doc_ids or blk.tobytes() in dev_rows:
             dev_eval_dropped += 1
             continue
         g = extract_13grams(decode_fn(blk))
@@ -244,6 +251,109 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def dev_hits(rows, dev, decode) -> set[int]:
+    """Return exact or normalized 13-word overlaps across all development domains."""
+    grams = set()
+    exact = set()
+    for row in dev:
+        exact.add(row.tobytes())
+        grams.update(extract_13grams(decode(row.tolist())))
+    return {
+        i for i, row in enumerate(rows)
+        if row.tobytes() in exact or extract_13grams(decode(row.tolist())) & grams
+    }
+
+
+def verify_frozen_scores(scores: dict[str, np.ndarray]) -> None:
+    expected = json.loads((RESULTS / "code_qa_score_manifest.json").read_text())["sha256"]
+    actual = {key: hashlib.sha256(value.tobytes()).hexdigest() for key, value in scores.items()}
+    if actual != expected:
+        raise ValueError("Code scores differ from frozen score manifest")
+
+
+def finish_split(pool: Path, dev, target, broad, broad_domains, train_hits, tok, metadata, t0):
+    exact, grams = train_hits
+    overlap_dev = dev_hits(broad, dev, tok.decode)
+    excluded = exact | grams | overlap_dev
+    keep = np.array([i not in excluded for i in range(len(broad))], dtype=bool)
+    if not keep.any() or dev_hits(target, dev, tok.decode):
+        raise ValueError("Empty broad split or target leakage into Code development")
+    p_eb = pool / "code_qa_eval_broad.npz"
+    raw = pool / "code_qa_eval_broad_unfiltered2048.npz"
+    if p_eb.exists():
+        # Copy instead of modifying the staged input or a symlink's destination.
+        shutil.copyfile(p_eb, raw)
+    else:
+        np.savez_compressed(raw, tokens=broad, domain=broad_domains)
+    tmp = pool / "code_qa_eval_broad.filtered.npz"
+    np.savez_compressed(tmp, tokens=broad[keep], domain=broad_domains[keep])
+    tmp.replace(p_eb)
+    files = ("train_tokens.npy", "train_domain.npy", "code_qa_dev.npz",
+             "code_qa_eval_target.npz", p_eb.name, raw.name)
+    manifest = {
+        **metadata,
+        "target": "code_qa", "domains": CODE_DOMAINS, "audit_version": AUDIT_VERSION,
+        "n_dev_blocks": len(dev), "n_eval_target_blocks": len(target),
+        "n_eval_broad_unfiltered_blocks": len(broad), "n_eval_broad_blocks": int(keep.sum()),
+        "eval_broad_dropped_overlap_blocks": len(excluded),
+        "eval_broad_train_exact": len(exact), "eval_broad_train_gram13": len(grams),
+        "eval_broad_dev_overlap": len(overlap_dev),
+        "eval_broad_excluded_indices": sorted(excluded),
+        "train_pool_scanned_chunks": len(np.load(pool / "train_tokens.npy", mmap_mode="r")),
+        "sha256": {name: sha256_file(pool / name) for name in files},
+        "elapsed_sec": round(time.time() - t0, 2),
+    }
+    (pool / "code_qa_split_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    print(f"[Exp21 Code] Kept {keep.sum()}/{len(broad)} broad blocks in {manifest['elapsed_sec']}s", flush=True)
+
+
+def reuse_frozen_code(pool: Path, workers: int, tok, t0):
+    original = json.loads((RESULTS / "code_qa_split_manifest.json").read_text())
+    for name, digest in original["sha256"].items():
+        if sha256_file(pool / name) != digest:
+            raise ValueError(f"Not the frozen Code split: {name}")
+    with np.load(pool / "code_qa_scores.npz", allow_pickle=False) as scores:
+        verify_frozen_scores(dict(scores))
+    with np.load(pool / "code_qa_dev.npz", allow_pickle=False) as data:
+        dev = data["tokens"]
+    with np.load(pool / "code_qa_eval_target.npz", allow_pickle=False) as data:
+        target = data["tokens"]
+    with np.load(pool / "code_qa_eval_broad.npz", allow_pickle=False) as data:
+        broad, domains = data["tokens"], data["domain"]
+    start = len(dev) + len(target)
+    exact, grams = find_contaminated_candidates(
+        [*dev, *target, *broad], pool / "train_tokens.npy", workers=workers
+    )
+    if any(i < start for i in exact | grams):
+        raise ValueError("Frozen Code dev or target overlaps the supplied training pool")
+    hits = ({i - start for i in exact}, {i - start for i in grams})
+    finish_split(pool, dev, target, broad, domains, hits, tok,
+                 {"source_shards": original["source_shards"], "reused_frozen_code": True}, t0)
+
+
+def verify_code_pool(pool: Path, scores: dict[str, np.ndarray]) -> str:
+    """Bind the Code training run to the audited split and historical scores."""
+    raw = (pool / "code_qa_split_manifest.json").read_bytes()
+    manifest = json.loads(raw)
+    if (manifest.get("audit_version") != AUDIT_VERSION
+            or manifest.get("train_pool_scanned_chunks") != 1500000
+            or manifest.get("n_dev_blocks") != 64 or manifest.get("n_eval_target_blocks") != 1024
+            or manifest.get("n_eval_broad_unfiltered_blocks") != 2048
+            or not 0 < manifest.get("n_eval_broad_blocks", 0) <= 1967):
+        raise ValueError("Run the strict Code split audit before training")
+    original = json.loads((RESULTS / "code_qa_split_manifest.json").read_text())["sha256"]
+    for name in ("train_tokens.npy", "train_domain.npy", "code_qa_dev.npz", "code_qa_eval_target.npz",
+                 "code_qa_eval_broad.npz", "code_qa_eval_broad_unfiltered2048.npz"):
+        digest = sha256_file(pool / name)
+        if manifest["sha256"].get(name) != digest:
+            raise ValueError(f"Code pool SHA-256 mismatch on {name}")
+        frozen_name = name.replace("_unfiltered2048", "")
+        if name != "code_qa_eval_broad.npz" and frozen_name in original and original[frozen_name] != digest:
+            raise ValueError(f"Different frozen Code input: {name}")
+    verify_frozen_scores(scores)
+    return hashlib.sha256(raw).hexdigest()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--pool-dir", type=Path, required=True)
@@ -252,11 +362,28 @@ def main() -> None:
     ap.add_argument("--eval-target-blocks", type=int, default=1024)
     ap.add_argument("--cand-per-domain", type=int, default=1600)
     ap.add_argument("--workers", type=int, default=max(1, min(32, os.cpu_count() or 1)))
+    ap.add_argument("--reuse-frozen-code", action="store_true",
+                    help="Audit staged copies of the historical Code splits without new data or scoring")
     args = ap.parse_args()
 
     t0 = time.time()
+    if any((args.pool_dir / name).exists() for name in (
+        "code_qa_split_manifest.json", "code_qa_eval_broad_unfiltered2048.npz",
+        "code_qa_eval_broad.filtered.npz",
+    )):
+        raise FileExistsError("Stage the inputs in a fresh directory to preserve prior Code splits")
+    train = np.load(args.pool_dir / "train_tokens.npy", mmap_mode="r")
+    domains = np.load(args.pool_dir / "train_domain.npy", mmap_mode="r")
+    if (train.shape != (1500000, 512) or train.dtype != np.uint16
+            or domains.shape != (1500000,) or not np.array_equal(np.bincount(domains), [150000] * 10)):
+        raise ValueError("Expected the full Experiment 21 training pool")
     tok = AutoTokenizer.from_pretrained("gpt2")
     assert tok.vocab_size == 50257
+    if args.reuse_frozen_code:
+        reuse_frozen_code(args.pool_dir, args.workers, tok, t0)
+        return
+    if any((args.pool_dir / f"code_qa_{key}.npz").exists() for key in ("dev", "eval_target", "eval_broad", "scores")):
+        raise FileExistsError("Use --reuse-frozen-code with staged inputs or prepare in a fresh directory")
 
     # 1. Assemble code_qa_eval_broad.npz (2,048 blocks = 256 per each of 8 non-code domains)
     code_ids = {DOMAIN_TO_ID[d] for d in CODE_DOMAINS}
@@ -348,36 +475,17 @@ def main() -> None:
     et_toks = np.stack([b for d in CODE_DOMAINS for b in eval_sel[d]], axis=0)
     et_doms = np.array([DOMAIN_TO_ID[d] for d in CODE_DOMAINS for _ in eval_sel[d]], dtype=np.int16)
 
-    p_dev = args.pool_dir / "code_qa_dev.npz"
-    p_et = args.pool_dir / "code_qa_eval_target.npz"
-    p_eb = args.pool_dir / "code_qa_eval_broad.npz"
-    np.savez_compressed(p_dev, tokens=d_toks, domain=d_doms)
-    np.savez_compressed(p_et, tokens=et_toks, domain=et_doms)
-    np.savez_compressed(p_eb, tokens=eb_toks, domain=eb_doms)
-
-    manifest = {
-        "target": "code_qa",
-        "domains": CODE_DOMAINS,
+    # 5. The original two-target broad splits were never fully decontaminated.
+    broad_hits = find_contaminated_candidates(list(eb_toks), args.pool_dir / "train_tokens.npy", workers=args.workers)
+    np.savez_compressed(args.pool_dir / "code_qa_dev.npz", tokens=d_toks, domain=d_doms)
+    np.savez_compressed(args.pool_dir / "code_qa_eval_target.npz", tokens=et_toks, domain=et_doms)
+    finish_split(args.pool_dir, d_toks, et_toks, eb_toks, eb_doms, broad_hits, tok, {
         "source_shards": "tail shards 29..10 (standalone-doc blocks, zero buffer bleed)",
-        "n_dev_blocks": int(len(d_toks)),
-        "n_eval_target_blocks": int(len(et_toks)),
-        "n_eval_broad_blocks": int(len(eb_toks)),
-        "candidates_collected": len(all_cands),
-        "train_pool_scanned_chunks": int(len(np.load(args.pool_dir / "train_tokens.npy", mmap_mode="r"))),
-        "exact_train_hits_dropped": int(len(exact_hits)),
-        "gram13_train_hits_dropped": int(len(gram_hits)),
-        "dev_vs_eval_gram13_or_doc_dropped": int(dev_eval_dropped),
-        "verified_train_overlap_in_retained": 0,
-        "verified_global_dev_eval_overlap": 0,
-        "sha256": {
-            "code_qa_dev.npz": sha256_file(p_dev),
-            "code_qa_eval_target.npz": sha256_file(p_et),
-            "code_qa_eval_broad.npz": sha256_file(p_eb),
-        },
-        "elapsed_sec": round(time.time() - t0, 2),
-    }
-    (args.pool_dir / "code_qa_split_manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    print(f"[Exp21 code_qa] Saved globally disjoint splits + manifest in {manifest['elapsed_sec']}s", flush=True)
+        "candidates_collected": len(all_cands), "reused_frozen_code": False,
+        "exact_train_hits_dropped": len(exact_hits),
+        "gram13_train_hits_dropped": len(gram_hits),
+        "dev_vs_eval_gram13_or_doc_dropped": dev_eval_dropped,
+    }, t0)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,16 @@
+{
+  "registration": "daf1147",
+  "model": "Qwen/Qwen2.5-0.5B",
+  "torch": "2.6.0+cu124",
+  "transformers": "4.51.3",
+  "datasets": "3.6.0",
+  "gpu": "NVIDIA RTX A4000",
+  "base": "base_unmodified",
+  "seeds": [320, 321, 322, 323, 324],
+  "arms": ["tokprop_5pct", "bioqa_50_flat", "bioqa_50_gzip_max_tilt4x", "bioqa_50_tfidf_cent_tilt4x", "bioqa_50_dsir_tilt4x"],
+  "cells": 25,
+  "tokens_per_cell": 29999104,
+  "micro_batch": 4,
+  "accumulation": 8,
+  "steps": 1831
+}

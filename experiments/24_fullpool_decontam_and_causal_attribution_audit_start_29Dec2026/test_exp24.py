@@ -123,3 +123,102 @@ def test_exact_zero_collision_dsir_matches_collisionfree_when_buckets_exceed_v2(
     # Ranking must be near-identical when hashed bucket table >> V^2
     from scipy.stats import spearmanr
     assert spearmanr(exact_scores[0.01], s_131k).statistic > 0.999
+
+
+def test_clean_cohort_keeps_unrounded_per_seed_and_checks_identity(tmp_path, monkeypatch) -> None:
+    import run_part_a_c2_scaleup as runner
+
+    # Bypass the statistical procedures. This fixture checks input alignment and masking only.
+    monkeypatch.setattr(runner.e21_analyze, "bootstrap_twoway_ci", lambda _: [0., 0.])
+    monkeypatch.setattr(runner.e21_analyze, "paired_t_ci", lambda _: [0., 0.])
+    seeds = [210, 211, 212, 213, 214]
+    arms = runner.e21_analyze.ARMS
+    gzip_arm = "doge_chunk_gzip_max_tilt4x"
+    ref = {"seeds": seeds, "arm_summary": {}}
+    deltas = np.arange(1, 6) * (2. ** -25)
+    for arm in arms:
+        values = deltas if arm == gzip_arm else np.zeros(5)
+        ref["arm_summary"][arm] = {
+            "target_nll_per_seed": (1 + values / 2).tolist(),
+            "broad_nll_per_seed": (1 - values / 2).tolist(),
+        }
+        for seed, value in zip(seeds, values):
+            cell = tmp_path / f"{arm}_seed{seed}"
+            cell.mkdir()
+            np.savez(cell / "heldout_nll.npz", target_nll=[1 + value, 1], broad_nll=[1, 1 - value])
+    mask = np.array([True, False])
+    result = runner.eval_exp21_clean_subset(tmp_path, mask, ~mask, seeds, reference=ref)
+    u3 = result["contrasts"]["U3_gzip_vs_dsir"]
+    assert u3["target_clean_per_seed"] == deltas.tolist()
+    assert u3["broad_clean_per_seed"] == (-deltas).tolist()
+    assert u3["target_all_per_seed"] == (deltas / 2).tolist()
+    ref["arm_summary"][gzip_arm]["target_nll_per_seed"][1] += .001
+    with np.testing.assert_raises_regex(ValueError, "frozen cohort"):
+        runner.eval_exp21_clean_subset(tmp_path, mask, ~mask, seeds, reference=ref)
+    with np.testing.assert_raises_regex(ValueError, "clean mask"):
+        runner.eval_exp21_clean_subset(tmp_path, mask & ~mask, ~mask, seeds)
+
+
+def test_audit_does_not_infer_coverage_from_frozen_partial_receipt() -> None:
+    import json
+    from pathlib import Path
+    from run_part_a_c2_scaleup import audit_verdicts
+
+    frozen = json.loads((Path(__file__).parent / "results/part_a_c2_scaleup.json").read_text())
+    e22 = frozen["H24_A_exp22_fullpool_and_mcq_audit"]["clean_subset_reanalysis_clean_paired_exp22"]
+    verdicts = audit_verdicts(frozen["H24_A_exp21_fullpool_audit"], e22)
+    assert not verdicts["H24_A_all_4_registered_cohorts_evaluated"]
+    assert not verdicts["H24_A_fullpool_decontam_clean_subset_invariance"]
+
+
+def test_margin_option_preserves_zero_null_and_separates_threshold() -> None:
+    # A constant fixture exactly on the boundary must have centered p = 1.
+    data = np.full(30, 18.)
+    original = paired_diff_boot_and_signflip(data, n_draws=99, rng_seed=1)
+    with_margin = paired_diff_boot_and_signflip(data, n_draws=99, rng_seed=1, margin=18.)
+    assert all(with_margin[k] == v for k, v in original.items())
+    assert original["p_perm_twosided"] == 0.01
+    assert with_margin["p_perm_twosided_vs_margin"] == 1.
+    assert with_margin["p_perm_onesided_gt_margin"] == 1.
+
+
+def test_holm_requires_original_families_and_handles_interleaved_labels() -> None:
+    from run_part_b_c1_compact import adjust_mechanistic_tests
+
+    ps = [
+        (f"{family}:{t}:{test}", .001 if family == "B1" else .02)
+        for t in ("pubmed", "legal_patent", "code_qa")
+        for family, tests in (("B1", ["ic_star", "ic_max"]), ("B2", ["delta_tree", "delta_lz77_fixed"]))
+        for test in tests
+    ]
+    joint, sub = adjust_mechanistic_tests(ps)
+    assert joint["B1:pubmed:ic_star"] == .012
+    assert sub["B1:pubmed:ic_star"] == .006
+    assert joint["B2:code_qa:delta_tree"] == sub["B2:code_qa:delta_tree"] == .12
+    for broken in (ps[:-1], ps[:-1] + ps[:1], ps[:-1] + [(ps[-1][0], float("nan"))]):
+        with np.testing.assert_raises(ValueError):
+            adjust_mechanistic_tests(broken)
+
+
+def test_audit_gates_require_base_all_cohorts_and_unrounded_limits() -> None:
+    import run_part_a_c2_scaleup as runner
+
+    e21 = {}
+    for target, key, _, _ in runner.COHORTS:
+        e21.setdefault(target, {})[key] = {
+            "max_abs_nll_shift": .001,
+            "contrasts": {cid: {"target_clean_paired_t4_ci95": [-.1, 0.]} for cid, _, _ in runner.e21_analyze.CONTRASTS},
+        }
+    e22 = {"base_unmodified_clean": {"n": 1}, "max_abs_nll_shift": .001, "max_abs_macro_pp_shift": .30,
+           "contrasts": {cid: {} for cid, _, _ in runner.e22_analyze.CONTRASTS}}
+    assert all(runner.audit_verdicts(e21, e22).values())
+    assert not any(runner.audit_verdicts(e21, {**e22, "base_unmodified_clean": None}).values())
+    assert not any(runner.audit_verdicts({"legal_patent": e21["legal_patent"]}, e22).values())
+    passed = "H24_A_fullpool_decontam_clean_subset_invariance"
+    assert not runner.audit_verdicts(e21, {**e22, "max_abs_nll_shift": .0010000001})[passed]
+    assert not runner.audit_verdicts(e21, {**e22, "max_abs_macro_pp_shift": .3000001})[passed]
+    for target, key, _, _ in runner.COHORTS:
+        ci = e21[target][key]["contrasts"]["U3_gzip_vs_dsir"]["target_clean_paired_t4_ci95"]
+        ci[1] = -1e-10
+        assert not runner.audit_verdicts(e21, e22)[passed]
+        ci[1] = 0.

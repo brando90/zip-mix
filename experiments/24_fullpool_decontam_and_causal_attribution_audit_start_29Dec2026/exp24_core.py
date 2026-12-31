@@ -200,8 +200,9 @@ def paired_diff_boot_and_signflip(
     diff: np.ndarray,
     n_draws: int = 10000,
     rng_seed: int = 20261229,
+    margin: float | None = None,
 ) -> dict:
-    """Paired mean difference, 10,000-draw pair-bootstrap 95% CI, and two-sided sign-flip permutation p-value."""
+    """Paired mean difference, 10,000-draw pair-bootstrap 95% CI, and two-sided sign-flip permutation p-value against H0: mu = 0 (plus optional threshold test H0: mu <= margin)."""
     diff = np.asarray(diff, dtype=np.float64)
     n = len(diff)
     est = float(diff.mean())
@@ -214,7 +215,7 @@ def paired_diff_boot_and_signflip(
     perm_means = (signs * diff[None, :]).mean(axis=1)
     exceed = int(np.sum(np.abs(perm_means) >= abs(est) - 1e-15))
     pval = float((exceed + 1) / (n_draws + 1))
-    return {
+    res = {
         "mean": round(est, 4),
         "median": round(float(np.median(diff)), 4),
         "sd": round(float(np.std(diff, ddof=1)), 4) if n > 1 else 0.0,
@@ -222,6 +223,16 @@ def paired_diff_boot_and_signflip(
         "p_perm_twosided": round(pval, 6),
         "n_pairs": int(n),
     }
+    if margin is not None:
+        centered = diff - float(margin)
+        est_m = float(centered.mean())
+        perm_m = (signs * centered[None, :]).mean(axis=1)
+        exc_two = int(np.sum(np.abs(perm_m) >= abs(est_m) - 1e-15))
+        exc_one = int(np.sum(perm_m >= est_m - 1e-15))
+        res["margin_tested"] = float(margin)
+        res["p_perm_twosided_vs_margin"] = round(float((exc_two + 1) / (n_draws + 1)), 6)
+        res["p_perm_onesided_gt_margin"] = round(float((exc_one + 1) / (n_draws + 1)), 6)
+    return res
 
 
 def holm_bonferroni(pvals: list[float]) -> list[float]:

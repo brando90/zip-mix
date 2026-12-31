@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Experiment 23: Powered Biomedical-QA Continual Pretraining Positive Control on Qwen2.5-0.5B.
 
-Trains 30.0M exact native Qwen2.5 tokens/run (58,592 non-repeating 512-token chunks, 0.0% rep.)
+Trains 29,999,104 native Qwen2.5 tokens/run (58,592 non-repeating 512-token chunks, 0.0% rep.)
 comparing 5% Bio-QA / 95% broad (tokprop_5pct) against 50% Bio-QA / 50% broad (flat and 4x
 within-sub-domain rank tilts by chunk_gzip_max, chunk_tfidf_centroid, and collision-free chunk_dsir).
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import math
@@ -17,7 +18,6 @@ import time
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -39,6 +39,8 @@ def _load_mod(name: str, path: Path):
 eval_ds = _load_mod("_exp20_eval_ds", E20_DIR / "eval_downstream.py")
 e21_train = _load_mod("_exp21_train_mod", E21_DIR / "train_exp21.py")
 e22_train = _load_mod("_exp22_train_mod", E22_DIR / "train_exp22.py")
+
+prep = _load_mod("_exp23_prep", Path(__file__).with_name("prepare_qa_pool.py"))
 
 ARMS = (
     "tokprop_5pct",
@@ -97,6 +99,47 @@ def build_arm_schedule(
     return sched_src, sched_idx, diag
 
 
+def verified_indices(path: Path, n_rows: int, n_expected: int, digest: str) -> np.ndarray:
+    if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        raise ValueError(f"SHA-256 mismatch on {path}")
+    idx = np.load(path, allow_pickle=False)
+    if (idx.ndim != 1 or idx.dtype != np.int64 or len(idx) != n_expected or not len(idx)
+            or idx[0] < 0 or idx[-1] >= n_rows or np.any(idx[1:] <= idx[:-1])):
+        raise ValueError(f"Expected sorted unique in-range clean indices in {path}")
+    return idx
+
+
+def verify_inputs(qa_dir: Path, broad_dir: Path, model_id: str) -> tuple[dict, str]:
+    """Reject partial/legacy pools before fetching benchmarks or allocating a model."""
+    raw = (qa_dir / "qa_pool_manifest.json").read_bytes()
+    manifest = json.loads(raw)
+    audit = manifest.get("broad_pool_audit", {})
+    if (manifest.get("audit_version") != prep.AUDIT_VERSION or manifest.get("model_id") != model_id
+            or manifest.get("seq_len") != 512 or manifest.get("n_dev_blocks") != 64
+            or manifest.get("n_eval_target_blocks") != 1024 or manifest.get("n_eval_benchmark_items_indexed") != 5261
+            or audit.get("predicate") != "strict_13gram_8gram_and_short_question"
+            or audit.get("total_broad_chunks") != 198721 or audit.get("total_eval_broad_blocks") != 1913):
+        raise ValueError("Missing or incompatible strict packed-pool audit. Rebuild in a new directory")
+    if prep.input_digests(qa_dir, broad_dir) != manifest.get("input_sha256"):
+        raise ValueError("SHA-256 mismatch between pool files and the preparation manifest")
+    return manifest, hashlib.sha256(raw).hexdigest()
+
+
+def is_complete(cell_dir: Path, manifest_sha: str) -> bool:
+    metrics_path = cell_dir / "metrics.json"
+    if not metrics_path.exists():
+        return False
+    metrics = json.loads(metrics_path.read_text())
+    if metrics.get("pool_manifest_sha256") != manifest_sha:
+        raise ValueError(f"Cannot mix output from a different pool in {cell_dir}")
+    if metrics.get("status") != "complete":
+        return False
+    for name in ("heldout_nll.npz", "downstream_preds.npz"):
+        if not (cell_dir / name).is_file():
+            raise FileNotFoundError(f"Incomplete output in {cell_dir}: missing {name}")
+    return True
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--qa-pool-dir", type=Path, required=True)
@@ -117,24 +160,45 @@ def main() -> None:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     device = "cuda"
 
-    qwen_tok = AutoTokenizer.from_pretrained(args.model_id)
-    if qwen_tok.pad_token_id is None:
-        qwen_tok.pad_token = qwen_tok.eos_token
-
+    manifest, manifest_sha = verify_inputs(args.qa_pool_dir, args.broad_pool_dir, args.model_id)
+    for old_metrics in args.out_dir.glob("*/metrics.json"):
+        if json.loads(old_metrics.read_text()).get("pool_manifest_sha256") != manifest_sha:
+            raise ValueError(f"Use a fresh run directory. Stale metrics at {old_metrics}")
+    audit = manifest["broad_pool_audit"]
     qa_tokens = np.load(args.qa_pool_dir / "bioqa_tokens.npy", mmap_mode="r")
     qa_subdom = np.load(args.qa_pool_dir / "bioqa_subdom.npy")
     brd_tokens = np.load(args.broad_pool_dir / "broad_tokens.npy", mmap_mode="r")
-    clean_brd_path = args.qa_pool_dir / "clean_broad_indices.npy"
-    clean_brd_indices = np.load(clean_brd_path) if clean_brd_path.exists() else np.arange(len(brd_tokens), dtype=np.int64)
     eval_tgt = np.load(args.qa_pool_dir / "eval_target.npy")
-    eval_brd = np.load(args.broad_pool_dir / "eval_broad.npy")
+    eval_brd_all = np.load(args.broad_pool_dir / "eval_broad.npy")
+    if (qa_tokens.shape != (manifest["n_bioqa_chunks"], 512)
+            or qa_subdom.shape != (len(qa_tokens),) or set(np.unique(qa_subdom)) != {0, 1}
+            or brd_tokens.shape != (198721, 512) or eval_brd_all.shape != (1913, 512)
+            or eval_tgt.shape != (1024, 512)):
+        raise ValueError("Invalid packed pool dimensions or source labels")
+    clean_brd_indices = verified_indices(
+        args.qa_pool_dir / "clean_broad_indices.npy", len(brd_tokens),
+        audit["clean_broad_chunks"], audit["clean_broad_indices_sha256"],
+    )
+    eval_brd = eval_brd_all[verified_indices(
+        args.qa_pool_dir / "clean_eval_broad_indices.npy", len(eval_brd_all),
+        audit["clean_eval_broad_blocks"], audit["clean_eval_broad_indices_sha256"],
+    )]
     with np.load(args.qa_pool_dir / "bioqa_scores.npz", allow_pickle=False) as sf:
         scores_dict = {k: sf[k] for k in sf.files}
-
+    for key in ("chunk_gzip_max", "chunk_tfidf_centroid", "chunk_dsir"):
+        if scores_dict[key].shape != (len(qa_tokens),) or not np.isfinite(scores_dict[key]).all():
+            raise ValueError(f"Invalid scores for {key}")
     benches = eval_ds.load_benchmarks()
+    if prep.benchmark_digest(benches) != manifest["benchmark_sha256"]:
+        raise ValueError("Benchmark items or order differ from the decontamination index")
+    qwen_tok = AutoTokenizer.from_pretrained(args.model_id)
+    if len(qwen_tok) != manifest["qwen_vocab_size"]:
+        raise ValueError("Tokenizer vocabulary does not match the preparation manifest")
+    if qwen_tok.pad_token_id is None:
+        qwen_tok.pad_token = qwen_tok.eos_token
 
     base_dir = args.out_dir / "base_unmodified"
-    if args.eval_base and not (base_dir / "metrics.json").exists():
+    if args.eval_base and not is_complete(base_dir, manifest_sha):
         base_dir.mkdir(parents=True, exist_ok=True)
         print(f"[Exp23] Evaluating base_unmodified ({args.model_id}, tf={transformers.__version__})...", flush=True)
         model = AutoModelForCausalLM.from_pretrained(args.model_id, torch_dtype=torch.bfloat16).to(device)
@@ -145,6 +209,7 @@ def main() -> None:
         np.savez_compressed(base_dir / "downstream_preds.npz", **ds_preds)
         (base_dir / "metrics.json").write_text(json.dumps({
             "status": "complete", "arm": "base_unmodified", "model_id": args.model_id,
+            "pool_manifest_sha256": manifest_sha, "nll_reduction_dtype": "model",
             "transformers_version": transformers.__version__,
             "torch_version": torch.__version__,
             "target_nll_mean": float(t_nll.mean()), "broad_nll_mean": float(b_nll.mean()),
@@ -156,7 +221,7 @@ def main() -> None:
     cell_dir = args.out_dir / f"{args.arm}_seed{args.seed}"
     cell_dir.mkdir(parents=True, exist_ok=True)
     mpath = cell_dir / "metrics.json"
-    if mpath.exists() and json.loads(mpath.read_text()).get("status") == "complete":
+    if is_complete(cell_dir, manifest_sha):
         print(f"[Exp23] Skipping completed {args.arm}_seed{args.seed}", flush=True)
         return
 
@@ -173,6 +238,7 @@ def main() -> None:
     sched_idx[brd_mask] = clean_brd_indices[sched_idx[brd_mask]]
     (cell_dir / "mixture.json").write_text(json.dumps({
         "arm": args.arm, "seed": args.seed,
+        "pool_manifest_sha256": manifest_sha,
         "unique_chunks_trained": int(n_train_chunks),
         "exact_qwen_tokens_trained": int(exact_tokens),
         "repetition_rate": 0.0,
@@ -229,6 +295,8 @@ def main() -> None:
     np.savez_compressed(cell_dir / "downstream_preds.npz", **ds_preds)
     res = {
         "status": "complete",
+        "pool_manifest_sha256": manifest_sha,
+        "nll_reduction_dtype": "model",
         "arm": args.arm,
         "seed": args.seed,
         "model_id": args.model_id,

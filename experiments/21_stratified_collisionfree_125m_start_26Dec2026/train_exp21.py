@@ -293,6 +293,19 @@ def main() -> None:
     with np.load(args.pool_dir / f"{args.target}_eval_broad.npz", allow_pickle=False) as d:
         eval_brd = d["tokens"]
 
+    if args.target == "code_qa":
+        from prepare_code_qa_split import verify_code_pool
+
+        digest = verify_code_pool(args.pool_dir, scores_dict)
+        receipt = args.out_dir / "code_qa_split_sha256.txt"
+        if receipt.exists():
+            if receipt.read_text().strip() != digest:
+                raise ValueError("Existing run was prepared from a different Code split")
+        else:
+            if any(args.out_dir.iterdir()):
+                raise ValueError("Use a new run directory for the audited Code split")
+            receipt.write_text(digest + "\n")
+
     n_train_chunks = args.tokens // train_tokens.shape[1]
     print(f"[Exp21] target={args.target} seed={args.seed} chunks={n_train_chunks:,} ({args.tokens/1e6:.1f}M tok)", flush=True)
 

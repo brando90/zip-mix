@@ -47,20 +47,34 @@ ARMS = (
 
 
 @torch.no_grad()
-def eval_nll_ids(model, tokens: np.ndarray, batch_size: int = 8, device: str = "cuda") -> np.ndarray:
+def eval_nll_ids(
+    model, tokens: np.ndarray, batch_size: int = 8, device: str = "cuda", *, reduction_dtype: str = "model"
+) -> np.ndarray:
+    """Preserve model-dtype loss and averaging by default. Float32 evaluation is opt-in."""
+    if reduction_dtype not in ("float32", "model"):
+        raise ValueError(f"Unsupported NLL reduction dtype: {reduction_dtype}")
     model.eval()
     out = np.empty(len(tokens), dtype=np.float64)
     for start in range(0, len(tokens), batch_size):
         end = min(len(tokens), start + batch_size)
         ids = torch.tensor(tokens[start:end], dtype=torch.long, device=device)
-        with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+        with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=torch.device(device).type == "cuda"):
             logits = model(input_ids=ids).logits
-        shift_logits = logits[:, :-1, :].contiguous()
         shift_labels = ids[:, 1:].contiguous()
-        tok_loss = F.cross_entropy(
-            shift_logits.view(-1, shift_logits.size(-1)), shift_labels.view(-1), reduction="none"
-        ).view_as(shift_labels)
+        if reduction_dtype == "model":
+            shift_logits = logits[:, :-1, :].contiguous()
+            tok_loss = F.cross_entropy(
+                shift_logits.view(-1, shift_logits.size(-1)), shift_labels.view(-1), reduction="none"
+            ).view_as(shift_labels)
+            del shift_logits
+        else:
+            # Upcast one sequence at a time to bound memory with a 151,936-token vocabulary.
+            tok_loss = torch.stack([
+                F.cross_entropy(row[:-1].float(), labels, reduction="none")
+                for row, labels in zip(logits, shift_labels)
+            ])
         out[start:end] = tok_loss.mean(dim=1).float().cpu().numpy()
+        del logits
     model.train()
     return out
 
@@ -77,12 +91,18 @@ def main() -> None:
     ap.add_argument("--grad-accum", type=int, default=4)
     ap.add_argument("--lr", type=float, default=2e-5)
     ap.add_argument("--eval-base", action="store_true")
+    ap.add_argument("--nll-reduction-dtype", choices=("model", "float32"), default="model",
+                    help="Use 'model' to reproduce the historical evaluation. Use a separate output directory for float32.")
     args = ap.parse_args()
 
     if args.seed < 310:
         raise ValueError(f"Exp 22 requires strictly fresh seeds >= 310; got {args.seed}")
     args.out_dir.mkdir(parents=True, exist_ok=True)
     device = "cuda"
+    for existing in args.out_dir.glob("*/metrics.json"):
+        met = json.loads(existing.read_text())
+        if met.get("nll_reduction_dtype", "model") != args.nll_reduction_dtype:
+            raise ValueError(f"Use a separate output directory for a different NLL evaluator: {existing}")
 
     qwen_tok = AutoTokenizer.from_pretrained(args.model_id)
     if qwen_tok.pad_token_id is None:
@@ -104,14 +124,15 @@ def main() -> None:
         base_dir.mkdir(parents=True, exist_ok=True)
         print(f"[Exp22] Evaluating base_unmodified ({args.model_id})...", flush=True)
         model = AutoModelForCausalLM.from_pretrained(args.model_id, torch_dtype=torch.bfloat16).to(device)
-        t_nll = eval_nll_ids(model, eval_tgt, device=device)
-        b_nll = eval_nll_ids(model, eval_brd, device=device)
+        t_nll = eval_nll_ids(model, eval_tgt, device=device, reduction_dtype=args.nll_reduction_dtype)
+        b_nll = eval_nll_ids(model, eval_brd, device=device, reduction_dtype=args.nll_reduction_dtype)
         ds_sum, ds_preds = eval_ds.evaluate_all_benchmarks(model, qwen_tok, benches, device=device)
         np.savez_compressed(base_dir / "heldout_nll.npz", target_nll=t_nll, broad_nll=b_nll)
         np.savez_compressed(base_dir / "downstream_preds.npz", **ds_preds)
         (base_dir / "metrics.json").write_text(json.dumps({
             "status": "complete", "arm": "base_unmodified", "model_id": args.model_id,
             "transformers_version": transformers.__version__, "torch_version": torch.__version__,
+            "nll_reduction_dtype": args.nll_reduction_dtype,
             "target_nll_mean": float(t_nll.mean()), "broad_nll_mean": float(b_nll.mean()),
             "downstream": ds_sum,
         }, indent=2) + "\n")
@@ -213,8 +234,8 @@ def main() -> None:
             print(f"  [Exp22] {args.arm}_seed{args.seed} step {step+1}/{n_steps} ({time.time()-t0:.1f}s)", flush=True)
 
     assert tokens_seen == exact_tokens
-    t_nll = eval_nll_ids(model, eval_tgt, device=device)
-    b_nll = eval_nll_ids(model, eval_brd, device=device)
+    t_nll = eval_nll_ids(model, eval_tgt, device=device, reduction_dtype=args.nll_reduction_dtype)
+    b_nll = eval_nll_ids(model, eval_brd, device=device, reduction_dtype=args.nll_reduction_dtype)
     ds_sum, ds_preds = eval_ds.evaluate_all_benchmarks(model, qwen_tok, benches, device=device)
     np.savez_compressed(cell_dir / "heldout_nll.npz", target_nll=t_nll, broad_nll=b_nll)
     np.savez_compressed(cell_dir / "downstream_preds.npz", **ds_preds)
@@ -225,6 +246,7 @@ def main() -> None:
         "model_id": args.model_id,
         "transformers_version": transformers.__version__,
         "torch_version": torch.__version__,
+        "nll_reduction_dtype": args.nll_reduction_dtype,
         "exact_qwen_tokens_trained": int(tokens_seen),
         "repetition_rate": 0.0,
         "target_nll_mean": float(t_nll.mean()),
