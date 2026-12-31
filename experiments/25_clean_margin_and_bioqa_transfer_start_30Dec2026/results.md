@@ -4,7 +4,7 @@
 
 **Status:** RUNNING (started 12-30-2026 18:29 CST)
 
-**Last updated:** 12-30-2026 18:42 CST
+**Last updated:** 12-30-2026 18:47 CST
 
 The cheaper lexical selector stayed within the chosen 0.005 nats/token loss tolerance on **one of two** targets. The Legal result still allows a useful compression benefit. The [registration](PREREG.md) at [daf1147](https://github.com/brando90/zip-mix/commit/daf1147) followed prior access to the unfiltered results and the primary Legal mask. This is an analysis of existing runs. The biomedical training study is separate.
 
@@ -14,7 +14,7 @@ The cheaper lexical selector stayed within the chosen 0.005 nats/token loss tole
 | A. Margin | DONE | [1/2 pass](results/margins.json), joint criterion missed |
 | Code split | DONE | [1,967/2,048 broad blocks retained](results/code_split.json) |
 | B. Biomedical pool | DONE | [109,153 biomedical and 198,337 broad training chunks](results/qa_pool_manifest.json) |
-| B. Training | PENDING | 0/25 plus one base pending |
+| B. Training | RUNNING | 0/25 complete, base in progress |
 
 ## Clean target loss
 
@@ -38,5 +38,22 @@ The one-sided null is a gzip advantage of at least 0.005 nats/token (about 0.5% 
 ## Biomedical data preparation
 
 The strict packed-block scan removed 242/44,405 MedMCQA chunks, 10/65,000 PubMedQA chunks and 384/198,721 broad training chunks. It retained 1,864/1,913 broad evaluation blocks, excluding one benchmark or holdout match and 48 training matches. The new selector input contains 44,163 MedMCQA and 64,990 PubMedQA blocks, with 64 development and 1,024 target evaluation blocks. For this single run, gzip scoring took 82.89 seconds with 16 workers and lexical importance scoring took 1.64 seconds. This is preprocessing evidence only.
+
+## Biomedical transfer jobs
+
+At 18:47 CST on 12-30-2026, [the census](results/census.json) recorded 0/25 training cells and 0/1 base evaluations complete. Five finite local batches started at 18:44 CST on SNAP, host `mercury1`. The tmux sessions `zm25_320`, `zm25_321`, `zm25_322`, `zm25_323` and `zm25_324` own devices 4–8 respectively. Seed 320 evaluates the base before training. These are direct foreground programs without Slurm job IDs or inference servers. Each batch logs its final process and device status. Active training must finish before release can be verified.
+
+The [training-only check](results/sanity.json) verified 25/25 schedules. The fixed-batch loss fell from 2.2004 to 0.1034 nats/token over 12 steps. Those weights were discarded. The manifest inherits the Experiment 23 preparation code name. This is the separately registered A4000 variant. No trained model comparison is available.
+
+Run this on the training host to collect all finished cells without changing the training runs.
+
+```bash
+cd "$HOME/zipmix_wave3_30Dec" || exit 1
+export PYTHONPATH="/dfs/scratch0/$USER/zipmix_icml2027/venv/lib/python3.12/site-packages"
+export PYTHONDONTWRITEBYTECODE=1
+"$HOME/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/bin/python3.12" src/experiments/25_*/analyze25.py harvest . census.json
+```
+
+Copy the census and completed directories in `runs/` to the experiment results. Check each exit log, device occupancy and per-cell receipts. Keep any failed or missing runs in the denominator. Only 25 validated training cells and the base unlock the registered analysis. See [runbook](RUNBOOK.md).
 
 **TLDR-end:** [zip-mix: Wave 3] The loss tolerance passed on PubMed alone. Biomedical transfer remains open.
