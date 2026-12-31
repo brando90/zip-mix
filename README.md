@@ -11,6 +11,8 @@
 - **Earlier 12-14-2026 arXiv preprint:** [paper_latex_and_notes/arxiv_2026_compression_not_special/main.pdf](paper_latex_and_notes/arxiv_2026_compression_not_special/main.pdf).
 - **Final synthesis:** [experiments/12_final_conclusion_start_13Dec2026/results.md](experiments/12_final_conclusion_start_13Dec2026/results.md).
 
+As of 12-30-2026, [Experiment 25](experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/results.md) tests whether a cheaper validation-guided lexical mixture stays within 0.005 nats/token of gzip after overlap removal, and whether biomedical question training improves held-out accuracy.
+
 ## Experiment Impact Ranking for the Paper (Sorted High → Low)
 
 Ranked strictly highest-to-lowest by marginal impact on **ICML 2027 Main Track / TMLR acceptance** (updated `12-29-2026`), so you can triage during vacation what belongs in the 8-page main body, what stays in the Appendix, and what to omit:
