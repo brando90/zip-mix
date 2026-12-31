@@ -8,7 +8,7 @@ SNAP PRE-APPROVAL (Brando, 2026-09-14): you run with full access (permission pro
 
 ## Reproduce from the repository root
 
-Use the offline Experiment 21–22 archive with the registered environment. Point ARCHIVE at its root (venv, hf_cache, pool_1p5m, qwen_pool, exp21_runs_legal_patent, sherlock_e21_npz and exp22_runs_clean_paired). DEST is a separate writable run directory. The archive remains read-only. No paid service is required.
+Use the offline Experiment 21–22 archive with the registered environment. Point ARCHIVE at its root (venv, hf_cache, pool_1p5m, qwen_pool, exp21_runs_legal_patent, sherlock_e21_npz and exp22_runs_clean_paired). DEST is a separate writable run directory. If the original interpreter is node-local, set EXPERIMENT_PYTHON to the local Python 3.12 binary and PYTHONPATH to the archive’s Python 3.12 site-packages. The trainer checks exact framework versions. The archive remains read-only. No paid service is required.
 
 ```bash
 E=experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026

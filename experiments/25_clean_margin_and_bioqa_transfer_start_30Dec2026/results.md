@@ -4,7 +4,7 @@
 
 **Status:** RUNNING (started 12-30-2026 18:29 CST)
 
-**Last updated:** 12-30-2026 18:34 CST
+**Last updated:** 12-30-2026 18:42 CST
 
 The cheaper lexical selector stayed within the chosen 0.005 nats/token loss tolerance on **one of two** targets. The Legal result still allows a useful compression benefit. The [registration](PREREG.md) at [daf1147](https://github.com/brando90/zip-mix/commit/daf1147) followed prior access to the unfiltered results and the primary Legal mask. This is an analysis of existing runs. The biomedical training study is separate.
 
@@ -13,7 +13,7 @@ The cheaper lexical selector stayed within the chosen 0.005 nats/token loss tole
 | A. Full audit | DONE | [90/90 training runs and base](results/audit.json), four cohorts |
 | A. Margin | DONE | [1/2 pass](results/margins.json), joint criterion missed |
 | Code split | DONE | [1,967/2,048 broad blocks retained](results/code_split.json) |
-| B. Biomedical pool | IN PROGRESS | New packed-block audit, historical pool excluded |
+| B. Biomedical pool | DONE | [109,153 biomedical and 198,337 broad training chunks](results/qa_pool_manifest.json) |
 | B. Training | PENDING | 0/25 plus one base pending |
 
 ## Clean target loss
@@ -34,5 +34,9 @@ The one-sided null is a gzip advantage of at least 0.005 nats/token (about 0.5% 
 * For Qwen, 5,047/5,261 benchmark items survived. The same biomedical accuracy difference was −0.6801 percentage points (higher is better, three seeds, paired 95% interval [−0.7648, −0.5953], two-way [−1.5070, +0.1457]). The largest macro shift was 0.1438 points, below 0.30. The unmodified base scored 40.4701% on the cleaned biomedical macro, a single evaluation. See [all six contrasts, masks and base](results/audit.json). The masks remove exact or lexical hits. They cannot establish absence of paraphrases or undo prior selection on development data.
 * [Per-cell receipts](results/exp22_provenance.json) record Transformers 4.51.3 and PyTorch 2.6.0+cu124 on all five seed-311 cells and the base. Seeds 310 and 312 lack these fields in all ten metrics files. The original reduction precision was unlogged. No software identity is inferred from a filename.
 * Code retained its 64 development blocks, 1,024 target blocks and existing score arrays. The fresh exact-row and 13-word check removed 81 broad blocks matching training. No new Code training occurred.
+
+## Biomedical data preparation
+
+The strict packed-block scan removed 242/44,405 MedMCQA chunks, 10/65,000 PubMedQA chunks and 384/198,721 broad training chunks. It retained 1,864/1,913 broad evaluation blocks, excluding one benchmark or holdout match and 48 training matches. The new selector input contains 44,163 MedMCQA and 64,990 PubMedQA blocks, with 64 development and 1,024 target evaluation blocks. For this single run, gzip scoring took 82.89 seconds with 16 workers and lexical importance scoring took 1.64 seconds. This is preprocessing evidence only.
 
 **TLDR-end:** [zip-mix: Wave 3] The loss tolerance passed on PubMed alone. Biomedical transfer remains open.

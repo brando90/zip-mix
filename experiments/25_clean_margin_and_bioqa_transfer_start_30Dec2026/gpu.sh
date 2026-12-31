@@ -14,7 +14,7 @@ export CUDA_VISIBLE_DEVICES="$gpu" HF_HOME="$ARCHIVE/hf_cache" HF_DATASETS_CACHE
 export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
 export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 export TMPDIR="$DEST/tmp" TRITON_CACHE_DIR="$DEST/tmp/triton_$slot" TORCHINDUCTOR_CACHE_DIR="$DEST/tmp/torch_$slot"
-py="$ARCHIVE/venv/bin/python"
+py="${EXPERIMENT_PYTHON:-$ARCHIVE/venv/bin/python}"
 function check_free_device {
     local used
     used=$(nvidia-smi -i "$gpu" --query-gpu=memory.used --format=csv,noheader,nounits)
