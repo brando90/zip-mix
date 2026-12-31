@@ -430,9 +430,25 @@ def verify_tex(tex: str, *, check_pdfs: bool = True, require_part_a_c2: bool = T
     n_done, n_plan = int(census["n_training"]), int(census["n_planned"])
     check_token("bioqa:census", f"{n_done} of {n_plan}")
     check_token("bioqa:census_slash", f"{n_done}/{n_plan}")
-    if census.get("decision") is None and n_done < n_plan:
-        if "report no accuracy contrast" not in tex or "remain locked" not in tex:
-            errors.append("[BIOQA] partial-cell lock language missing")
+    decision = census.get("decision") or {}
+    if (n_done != 25 or n_plan != 25 or census["missing"] or len(census["completed"]) != 26
+            or decision.get("positive_control") is not False or decision.get("gzip_advantage") is not False):
+        errors.append("[BIOQA] verified complete panel and failed positive control required")
+    tests = decision.get("tests", [])
+    if [t["id"] for t in tests] != ["Q0_bioqa50_vs_tokprop5", "Q1_gzip_vs_dsir", "Q2_gzip_vs_tfidf_cent"]:
+        errors.append("[BIOQA] contrasts missing or reordered")
+    for i, test in enumerate(tests):
+        check_token(f"bioqa:Q{i}", f"{test['mean']:+.3f}")
+        for interval in ("ci95", "two_way95"):
+            lo, hi = test[interval]
+            fmt = ".3f" if i == 0 and interval == "ci95" else "+.3f"
+            check_token(f"bioqa:Q{i}:{interval}", f"[{lo:{fmt}},{hi:{fmt}}]")
+        if i == 0:
+            check_token("bioqa:Q0:holm", f"p={test['p_holm']:.6f}")
+            if test["mean"] >= 1.5 or min(test["per_seed"]) <= 0:
+                errors.append("[BIOQA] five positive seeds and subthreshold mean required")
+        elif test["p_holm"] != 1:
+            errors.append("[BIOQA] lexical comparison p-value mismatch")
     base = census["completed"]["base_unmodified"]["downstream"]
     if abs(float(base["biomedical_macro_pp"]) - 40.1717) > 1e-9:
         errors.append("[BIOQA] base biomedical macro drifted from 40.1717")
@@ -523,7 +539,8 @@ def run_self_test(base_tex: str) -> None:
         ("max_macro", "0.1438", "0.1400"),
         ("mb128_length", "445.7 bytes", "423.0 bytes"),
         ("replacement_pool", "109,153", "109,999"),
-        ("bioqa_partial", "20 of 25", "25 of 25"),
+        ("bioqa_complete", "25 of 25", "20 of 25"),
+        ("bioqa_gain", "+1.173", "+1.573"),
         ("anonymity_guard", "non-repeating", "Sherlock non-repeating"),
     ]
     caught = 0

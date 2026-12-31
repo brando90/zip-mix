@@ -45,3 +45,9 @@ The 68 tests named above passed. The older experiment suites contributed 252 pas
 | Harvest instructions disagreed | Harvesting finished cells is allowed at any time. The registered analysis still waits for 25/25 plus base. |
 | Assessment said no new data were generated | The note now says Wave 4 generated no new pool and ran no new final test. |
 | Verifier missed Last, First names and the 20/25 census | `verify_numbers.py` now checks those claims. Self-test is 30/30. |
+
+## Final Experiment 25B review · 12-31-2026
+
+Grok 4.7 (Cursor Ultra) independently checked the registration, final census, two-way intervals, paper, verifier and report at staged tree `282490a14de5326be7173cee6b1c70a60a743045`. Codex prepared the changes. Automated Claude work was on hold. Light review, 1 model, 1 stage. Verdict PASS_WITH_FIXES with zero critical issues.
+
+The reviewer confirmed 25/25 plus base, the 1.173-point gain and the missed 1.5-point threshold. The coordinator corrected the assessment and checkpoint that still described 20/25 as current and changed the documentation from 29 to 31 negative tests. The historical snapshot remains dated. The suite passed 68 tests and all 31 mutations were detected. See [results](results.md).

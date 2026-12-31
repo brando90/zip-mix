@@ -311,14 +311,14 @@ Filtering the final test set cannot undo selection on development examples that 
 These five seeds quantify training variability conditional on the data and design.
 Neither continual-pretraining study establishes a positive downstream control for choosing among selectors.
 The initial 110{,}210-chunk biomedical question pool lacked complete screening after packing.
-We exclude it and report no training conclusion from its replacement.
+We excluded that pool and screened its replacement.
 
+% Provenance: Experiment 25, results/census.json, decision.tests.
 \paragraph{Downstream evidence.}
-Our next control replaces biomedical articles with questions and explanations.
-Increasing their share from 5\% to 50\% must raise biomedical accuracy by at least 1.5 points on average, with gains on all five seeds.
-Only then can gzip qualify for comparison with two lexical selectors (Appendix~\ref{app:prereg}).
-As of 12-31-2026, 20 of 25 training cells had validated receipts.
-The registration forbids conclusions on partial cells, so we report no accuracy contrast.
+We verified 25 of 25 additional training runs on biomedical questions.
+Raising their share from 5\% to 50\% improved accuracy in all five seed pairs.
+The mean gain of 1.173 percentage points (paired 95\% interval $[0.914,1.433]$) missed the required 1.5 points.
+Thus neither comparison with gzip supports a claim of superiority (Appendix~\ref{app:prereg}).
 
 \FloatBarrier
 \clearpage
@@ -471,11 +471,13 @@ The supplied protocols are repository records.
 The replacement biomedical question pool contains 109,153 training chunks (44,163 MedMCQA and 64,990 PubMedQA) and 198,337 retained broad training chunks.
 Its screening removed 384 of 198,721 broad training blocks and 49 of 1,913 broad evaluation blocks.
 These counts describe data preparation only.
-On 12-31-2026, 20/25 training cells plus the unmodified base had validated receipts.
-The registered transfer tests remain locked until all 25 cells finish.
+On 12-31-2026 we validated 25/25 further training runs and the unmodified base, counted separately from the 1,210 primary runs through Experiment~22.
+Each additional run used 29,999,104 Qwen2.5-0.5B tokens.
 The three primary accuracy differences are 50\% flat minus 5\% flat, gzip minus DSIR and gzip minus centroid TF-IDF at fixed 50\%.
 Each claimed improvement must have a positive lower 95\% limit under paired Student and two-way seed-by-item intervals and one-sided paired Holm-adjusted $p<0.025$ across all three tests.
 We require both lexical comparisons to pass for a gzip advantage. We claim no independent registry deposit.
+The control gained $+1.173$ points (two-way 95\% interval $[+0.481,+1.877]$, Holm $p=0.000347$ against zero), below the required mean of 1.5.
+The two descriptive gzip differences were $-0.131$ and $-0.084$ points, respectively (paired 95\% intervals $[-0.572,+0.310]$ and $[-0.407,+0.238]$, two-way intervals $[-0.548,+0.259]$ and $[-0.453,+0.282]$, both adjusted $p=1$).
 
 % Provenance: PREREG.md and results/*.json across Exps 17-24
 \begin{table}[htbp]\centering\scriptsize
