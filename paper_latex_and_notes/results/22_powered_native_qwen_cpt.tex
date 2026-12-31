@@ -1,11 +1,39 @@
-%% title: Experiment 22: Native-tokenized Qwen2.5-0.5B continual pretraining positive control (15/15 clean single-env runs + base)
-%% result-date: 12-29-2026
-%% result-time: 14:40
+%% title: Experiment 22. PubMed exposure and biomedical accuracy
+%% result-date: 12-28-2026
+%% result-time: 04:04
 %% experiment: experiments/22_powered_cpt_positive_control_start_26Dec2026
-%% headline: Across 15/15 clean single-environment within-seed-paired runs (60.00M exact native Qwen2.5 tokens, 5,261 MCQ items), 100\% vs. 20\% PubMed cuts target NLL by -0.02994 nats/token while lowering biomedical MCQ by -0.54 pp (t2 [-0.65,-0.42]; two-way [-1.34,+0.26]); within-domain tilts shift NLL <=0.00073 with null MCQ diffs (P1 -0.17 pp, P2 -0.19 pp, P3b -0.61 pp) at 25.9x wall / 830x core-s gzip cost.
+%% headline: Increasing PubMed exposure from 20\% to 100\% reduced target loss by 0.02994 nats/token. The biomedical accuracy estimate fell 0.54 percentage points.
 
-\section*{Experiment 22: Clean Single-Environment Native-Tokenized Qwen2.5-0.5B Continual Pretraining (12-28-2026 \& 12-29-2026)}
+\textbf{A large change in training data improved PubMed prediction but left the downstream positive control unmet.}
+The model trained on 100\% PubMed text scored 40.18\% on biomedical questions, compared with 40.72\% for 20\% PubMed. The sign of this difference was uncertain when resampling both seeds and items.
 
-\paragraph{Bottom line.}
-Across $15/15$ clean single-environment within-seed-paired runs + \texttt{base\_unmodified} ($3$ fresh seeds $310\text{--}312$, $59{,}998{,}208$ exact native Qwen2.5 tokens/run, $0.0\%$ repetition; Seed 311 re-executed uniformly under \texttt{transformers==4.51.3} across all 5 arms + base to eliminate the earlier mid-seed \texttt{5.27.1 $\to$ 4.51.3} switch), \texttt{P0} ($100\%$ vs.\ $20\%$ PubMed) yields a massive held-out PubMed NLL positive control ($-0.02994$ nats/token, paired $t_2\,[-0.03099, -0.02888]$) with heavy broad forgetting ($+0.18613$), yet shifts biomedical macro MCQ accuracy downward ($40.18\%$ vs.\ $40.72\%$, $-0.54$ pp, paired $t_2\,[-0.65, -0.42]$; two-way seed$\times$item CI $[-1.34, +0.26]$ crosses zero). Within $100\%$ PubMed, clean-paired tilts move NLL by $\le 0.00073$ nats/token ($41\times$ smaller than P0; \texttt{P2} \texttt{gzip}\,$-$\,\texttt{dsir} $= -0.00048$, $t_2\,[-0.00113, +0.00016]$) with null MCQ differences (\texttt{P1} $-0.17$ pp $[-0.80, +0.46]$, \texttt{P2} $-0.19$ pp $[-1.06, +0.68]$, \texttt{P3b} $-0.61$ pp $[-2.01, +0.79]$) and \texttt{target\_only\_gzip\_max\_tilt4x} ($39.57\%$) ranking 5th of 5 arms on Biomedical Macro at $25.9\times$ higher elapsed wall time / $830\times$ higher nominal CPU core-seconds ($157.6$\,s wall, $5{,}043.6$ core-s vs.\ $6.08$\,s DSIR).
-Sources: \path{experiments/22_powered_cpt_positive_control_start_26Dec2026/results.md}, \path{results/analysis_clean_seed311.json} (clean-paired primary), and \path{results/analysis.json} (frozen initial record).
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+First minus second & Mean & Paired 95\% interval & Two-way 95\% interval\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Test loss in nats per token, lower is better}}\\
+100\% minus 20\%, target & $-0.02994$ & $[-0.03099,-0.02888]$ & $[-0.03104,-0.02885]$\\
+100\% minus 20\%, broad & $+0.18613$ & $[+0.18464,+0.18762]$ & $[+0.17891,+0.19357]$\\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Biomedical macro accuracy in percentage points, higher is better}}\\
+100\% minus 20\% & $-0.54$ & $[-0.65,-0.42]$ & $[-1.34,+0.26]$\\
+Gzip minus TF-IDF & $-0.17$ & $[-0.80,+0.46]$ & $[-0.71,+0.34]$\\
+Gzip minus DSIR & $-0.19$ & $[-1.06,+0.68]$ & $[-0.76,+0.38]$\\
+Gzip minus uniform & $-0.61$ & $[-2.01,+0.79]$ & $[-1.41,+0.07]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All 15/15 Qwen2.5-0.5B runs completed, plus an unmodified base evaluation. Each run used 59,998,208 native tokens. Loss used 1,024 target and 1,913 broad test blocks. Among the 5,261 benchmark items, 3,089 were biomedical. We averaged PubMedQA, MedMCQA and biomedical subject accuracy equally. The last three rows hold exposure at 100\% and compare maximum gzip similarity with maximum term frequency--inverse document frequency (TF-IDF), a Data Selection with Importance Resampling (DSIR) adaptation and uniform sampling.
+
+Student intervals use seeds 310--312. Two-way percentile intervals use 20,000 draws over seeds and blocks or items within benchmarks. The intervals allow practically important downstream differences in either direction.
+
+\paragraph{Provenance update, 12-30-2026.}
+The table uses the 12-29-2026 replacement for seed 311. All five replacement runs and the base logged Transformers 4.51.3 and PyTorch 2.6.0+cu124. The ten runs from seeds 310 and 312 omitted these fields. The loss reduction precision was unlogged throughout. Experiment~25 reports overlap-filtered results separately.
+
+\smallskip
+\href{https://github.com/brando90/zip-mix/blob/main/experiments/22_powered_cpt_positive_control_start_26Dec2026/results/analysis_clean_seed311.json}{Seed 311 replacement}
+\quad$\cdot$\quad
+\href{https://github.com/brando90/zip-mix/commit/7d6fe21}{Results, 7d6fe21}
+\quad$\cdot$\quad
+\href{https://github.com/brando90/zip-mix/blob/main/experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/results/exp22_provenance.json}{Software records}

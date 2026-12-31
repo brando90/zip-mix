@@ -4,13 +4,11 @@
 %% experiment: experiments/04_validation_guided_zipmix/expt_v2
 %% headline: Joint (domain, bin) Zip-Mix (4.81711 fresh target NLL) matches compact DoGE (4.81753) across 48/48 clean cells (+0.276 broad regression), while fixed-exposure within-stratum Zip-Mix wins 6/6 seeds (-0.03075 fresh nats, p=0.03125).
 
-\section*{Experiment 04 expt\_v2: Joint Domain $\times$ Compression-Bin Pretraining (11-29-2026)}
-
 \paragraph{Bottom line.}
 Across all $48/48$ clean pretraining cells ($8$ arms $\times$ $6$ paired seeds, $5.29\text{M}$-parameter models, $8{,}388{,}608$ final training tokens each), joint $(\text{domain}, \text{compression\_bin})$ Boltzmann weighting (\texttt{zipmix\_domain\_bin}, $38.77\%$ PubMed mass, $1.00\times$ final training FLOPs) closes the $\sim 0.40$-nat held-out target gap to compact \texttt{DoGE} ($4.81711$ vs.\ $4.81753$ nats/token on fresh non-overlapping \texttt{eval\_window2.npz}; paired difference $-0.00042\,[-0.01807, +0.01722]$, raw two-sided exact sign-test $p=1.0$) and beats \texttt{token\_proportional} ($-0.38600$), \texttt{zipmix\_static} ($-0.37552$), \texttt{shuffled\_domain\_bin} ($-0.44217$), \texttt{within\_domain\_conditional} ($-0.35525$), and compact \texttt{DoReMi} ($-0.46005$) in all $6/6$ paired seeds (raw $p=0.03125$, Holm $p=0.21875$). However, \texttt{zipmix\_domain\_bin} matches exact domain-marginal weighting (\texttt{domain\_matched\_zipmix}: diff $-0.00130\,[-0.00825, +0.00566]$, $p=0.6875$) and regresses $+0.27588\,[+0.26263, +0.28913]$ nats on fresh broad retention relative to \texttt{DoGE} ($5.16108$ vs.\ $4.88520$) because it keeps $26.04\%$ Pile-CC while starving DM Mathematics ($0.29\%$ vs.\ $5.50\%$). Separately, the fixed-exposure within-stratum arm (\texttt{within\_domain\_conditional} minus \texttt{token\_proportional}, identical $14.83\%$ PubMed and $(\text{domain}, \text{bin})$ cell marginals) reduces target NLL in $6/6$ seeds without broad regression: $-0.03075\,[-0.04192, -0.01958]$ ($p=0.03125$) on fresh W2 and $-0.03858\,[-0.04647, -0.03069]$ ($p=0.03125$) on continuity W1.
 Source: \path{experiments/04_validation_guided_zipmix/expt_v2/results.md} and \path{results/measured/analysis.json}.
 
-\paragraph{Results.}
+\medskip\textbf{Results.}\par
 \FitWidth{%
 \begin{tabular}{@{}l r l r l l r@{}}
 \toprule

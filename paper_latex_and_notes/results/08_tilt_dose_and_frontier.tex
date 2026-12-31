@@ -4,8 +4,6 @@
 %% experiment: experiments/08_tilt_dose_and_frontier_zipmix_start_01Dec2026
 %% headline: Across 96/96 runs (8 fresh seeds 18--25), 4x within-domain tilt beats 4x shuffled by -0.03879 nats/token (8/8 seeds), scaling monotonically from 2x (-0.01987) to 16x (-0.06022) with growing broad cost.
 
-\section*{Experiment 08: Tilt Dose-Response and Target--Broad Frontier (12-01-2026)}
-
 \paragraph{Bottom line.}
 Across $96/96$ completed runs ($12$ arms $\times$ $8$ fresh seeds $18\text{--}25$, $5.29\text{M}$ parameters, $8.39\text{M}$ tokens/run), \texttt{within\_domain\_conditional} ($4\times$ tilt) beats \texttt{tilt\_4x\_shuffled} by $-0.03879\,[-0.04205, -0.03524]$ nats/token on fresh target ($8/8$ seeds, exact sign-test $p=0.0078125$). Target gain scales monotonically from $-0.01987$ ($2\times$) to $-0.06022$ ($16\times$) while fresh broad NLL shifts from $-0.00216$ to $+0.01491$, justifying $r=4$ as the default tilt strength. Compact DoGE remains better on broad NLL than every static mixture along the convex frontier.
 Source: \path{experiments/08_tilt_dose_and_frontier_zipmix_start_01Dec2026/results.md}.

@@ -1,16 +1,27 @@
-% Mega tech report: all results of this repo, one section per result, in chronological order (Rule 93).
-% Do not list results here by hand: build_mega_report.py regenerates mega_results.tex from results/*.tex.
+% The chronological index comes from build_mega_report.py and the headers in results/.
 \documentclass[11pt]{article}
 \input{mega_preamble}
 \input{mega_meta}
-\title{Mega tech report: all results in chronological order}
+\usepackage{microtype}
+\usepackage{xurl}
+\setlength{\emergencystretch}{2em}
+\title{Zip-Mix\\[4pt]\large Validation-guided data selection for language models}
 \author{Brando Miranda}
-\date{Built \MegaBuilt\ ($\MegaCount$ results)}
+\date{Technical report as of \MegaBuilt\quad$\cdot$\quad\MegaCount\ results}
 \begin{document}
 \maketitle
-\noindent Every result of this repository, in the order it first landed on \texttt{main}. Each section is one file in
-\texttt{results/}; the experiment's \texttt{results.md} and Google Doc stay the working record. Metrics: RPS, CE and TVD
-(lower is better) come first, Spearman and Pearson are secondary.
+\noindent\textbf{Can a cheaper lexical score replace compression?}
+At a tolerance of 0.005 nats per token, the cleaned 124-million-parameter comparison supports that choice for PubMed. Legal still allows a larger benefit from compression. Experiment~25 reuses earlier training runs and records the separate biomedical training study in progress.
+
+\textbf{How to read the results.}
+Held-out negative log-likelihood (NLL) measures predictive loss in nats per token. Lower is better. Higher accuracy is better, with differences in percentage points (pp). Each result gives the subtraction order. The dates below mark the first results on the main branch. Later corrections appear with the original study.
+
+\textbf{Companion manuscript.}
+\emph{When Does Compression Improve Validation-Guided Data Selection?}
+by Brando Miranda, Elyas Obbad and Sanmi Koyejo.
+\href{https://github.com/brando90/zip-mix}{Repository}
+\quad$\cdot$\quad
+\href{https://docs.google.com/document/d/1Eq0iNrOo4EEL--WYsYVqfis1vOvm5zAIOrqNBfVM3GA/edit}{Companion document}
 \bigskip
 \input{mega_results}
 \end{document}

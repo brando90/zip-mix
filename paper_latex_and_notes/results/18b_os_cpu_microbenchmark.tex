@@ -1,15 +1,41 @@
-%% title: Experiment 18 Addendum: Single-threaded OS CPU timing microbenchmarks (128-token and 512-token chunks)
-%% result-date: 12-29-2026
-%% result-time: 14:30
+%% title: Experiment 18 addendum. Processor time for scoring
+%% result-date: 12-28-2026
+%% result-time: 13:58
 %% experiment: experiments/18_ncd_mechanistic_theory_start_25Dec2026
-%% headline: With OMP\_NUM\_THREADS=1 and decode excluded via resource.getrusage, naive gzip costs 789.0x (128-tok) and 271.4x (512-tok x86\_64) more pure OS CPU s than collision-free DSIR; compressobj.copy() gives 0.82x on 128-tok (967.6x vs. DSIR) and 1.16x on 512-tok (still 234.7x vs. DSIR, max diff 0.0).
+%% headline: Compression used $789.0\times$ the lexical processor time on compact rows and $271.4\times$ on 512-token rows. Each timing comes from one run.
 
-\section*{Experiment 18 Addendum: Controlled Single-Threaded OS CPU Microbenchmarks (12-28-2026 \& 12-29-2026)}
+\textbf{Compression took substantially more processor time.}
+We compared maximum compression similarity with Data Selection with Importance Resampling (DSIR) using exact unigrams and 131,072 hashed bigram bins, and with sparse term frequency--inverse document frequency (TF-IDF). All methods scored against 64 PubMed development blocks. The lexical methods each processed 10,000 training rows.
 
-\paragraph{Bottom line.}
-Measuring true single-process OS CPU seconds (\texttt{resource.getrusage}, \texttt{OMP\_NUM\_THREADS=1}, token decoding timed separately and excluded from scoring ratios, $1.000\times$ CPU/wall ratio) across both sequence lengths confirms a two-to-three order-of-magnitude intrinsic CPU gap:
-\begin{itemize}
-  \item \textbf{128-token (\texttt{seq\_len=129}, $\approx 423$\,B) PubMed chunks:} Naive \texttt{zlib} costs $789.0\times$ more pure OS CPU seconds than collision-free DSIR ($18.167$ vs.\ $0.023$ s/10k chunks; decode $0.199$ s/10k) and $107.2\times$ more than sparse TF-IDF ($0.170$ s/10k). State caching via \texttt{zlib.compressobj.copy()} is $22.6\%$ slower ($0.82\times$ speedup; $22.280$ s/10k, $967.6\times$ vs.\ DSIR, \texttt{max\_abs\_diff = 0.0}).
-  \item \textbf{512-token (\texttt{seq\_len=512}, $1{,}842.1$\,B, GPT-2 vocab $50{,}257$, Linux \texttt{x86\_64}) PubMed chunks:} Naive \texttt{zlib} costs $271.4\times$ more pure OS CPU seconds than collision-free DSIR ($66.441$ vs.\ $0.245$ s/10k chunks; decode $1.433$ s/10k) and $89.4\times$ more than sparse TF-IDF ($0.744$ s/10k). At 512 tokens, \texttt{zlib.compressobj.copy()} amortizes its 32\,KB LZ77 window copy for a $1.16\times$ speedup ($57.446$ s/10k, \texttt{max\_abs\_diff = 0.0}), yet still costs $234.7\times$ more pure OS CPU time than DSIR and $77.3\times$ more than TF-IDF.
-\end{itemize}
-Sources: \path{experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/cpu_timing_microbench_128tok.json} and \path{cpu_timing_microbench_512tok.json}.
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Measurement & Compact, macOS Arm & Longer, Linux x86-64\\
+\midrule
+Stored tokens per row & 129 & 512\\
+Mean bytes per row & 445.7 & 1,842.1\\
+Rows timed for compression & 2,000 & 1,000\\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Process CPU seconds per 10,000 rows, excluding decoding}}\\
+DSIR & 0.023 & 0.245\\
+TF-IDF, maximum and centroid & 0.170 & 0.744\\
+Compression from scratch & 18.167 & 66.441\\
+Compression with cached state & 22.280 & 57.446\\
+\midrule
+From scratch divided by DSIR & $789.0\times$ & $271.4\times$\\
+Cached divided by DSIR & $967.6\times$ & $234.7\times$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{What the clock measured.}
+Lower central processing unit (CPU) time means less processor work. We used \texttt{resource.getrusage} to sum user and system time, with \texttt{OMP\_NUM\_THREADS=1}. The ratios use the underlying timings before rounding. Compact rows contain 128 next-token predictions. Compressing 2,000 such rows from scratch used 3.6334 CPU seconds over 8.3234 elapsed seconds. For the 1,000 longer rows, those times were 6.6441 and 6.6445 seconds.
+
+\paragraph{Update on 12-29-2026.}
+Copying the compressor state left scores identical on both samples. It took 22.6\% more processor time on compact rows and yielded a $1.16\times$ speedup on longer rows. The two settings also differ in hardware and vocabulary. These single measurements have no repeat-run intervals and cannot separate hardware effects from sequence length.
+
+\smallskip
+\href{https://github.com/brando90/zip-mix/blob/main/experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/cpu_timing_microbench_128tok.json}{Compact measurements, f6d3fbb}
+\quad$\cdot$\quad
+\href{https://github.com/brando90/zip-mix/blob/main/experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/cpu_timing_microbench_512tok.json}{512-token measurements, 7d6fe21}

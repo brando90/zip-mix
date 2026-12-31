@@ -4,8 +4,6 @@
 %% experiment: experiments/16_capacity_check_30m_legal_code_start_14Dec2026
 %% headline: Across 296 runs (5.29M and 29.5M) with two-way seed x block CIs, within-domain tilting persists at 29.5M (-0.0345 to -0.0459, 28/28 seeds) while doc-prefix gzip trails chunk TF-IDF on PubMed (+0.0169) and Legal (+0.0343).
 
-\section*{Experiments 13--16: PubMed Fill-In, Two-Way Clustered CIs, and 29.5M Capacity Checks (12-14-2026)}
-
 \paragraph{Bottom line.}
 Exp.~13 ($128/128$ runs, 32 seeds) shows chunk TF-IDF beats doc-prefix gzip on DoGE on PubMed by $+0.01264$ ($[+0.0057, +0.0197]$ two-way, $3/29$ seeds). Exp.~14 confirms all target headlines survive two-way (seed $\times$ eval-block) pigeonhole bootstrap resampling. Exps.~15 and 16 ($72 + 96 = 168$ runs at $29.5\text{M}$ parameters) verify that within-domain tilting persists at $5.6\times$ larger capacity ($-0.0367$ PubMed $12/0$, $-0.0459$ Legal $8/0$, $-0.0345$ Code $8/0$), while doc-prefix gzip trails chunk TF-IDF on PubMed ($+0.0169$, $0/12$) and Legal ($+0.0343$, $0/8$), setting up the granularity confound solved in Exp.~17.
 Source: \path{experiments/13_pubmed_doge_tfidf_fill_in_start_14Dec2026/results.md}, \path{experiments/15_capacity_check_30m_pubmed_start_14Dec2026/results.md}, \path{experiments/16_capacity_check_30m_legal_code_start_14Dec2026/results.md}.

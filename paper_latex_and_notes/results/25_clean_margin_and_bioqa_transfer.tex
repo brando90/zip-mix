@@ -1,0 +1,40 @@
+%% title: Experiment 25. A practical loss tolerance and biomedical transfer
+%% result-date: 12-30-2026
+%% result-time: 18:34
+%% experiment: experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026
+%% headline: The lexical method met the 0.005 nats/token tolerance on PubMed alone. The cleaned Legal estimate still allows a larger compression benefit.
+
+\textbf{Only one of two targets met the tolerance.}
+We tested whether the cheaper lexical score could cost less than 0.005 nats per token in held-out loss. The upper end of the paired interval for this potential penalty is 0.002942 on PubMed and 0.006220 on Legal. We chose the tolerance, about 0.5\% in perplexity, after seeing the original results and the first filtered Legal comparison. This reanalysis uses existing runs.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Target & Mean & Paired 95\% interval & Two-way 95\% interval & Holm $p$\\
+\midrule
+PubMed & $+0.001125$ & $[-0.002942,+0.005192]$ & $[-0.001695,+0.004108]$ & 0.01390\\
+Legal & $-0.002886$ & $[-0.006220,+0.000448]$ & $[-0.005616,-0.000186]$ & 0.07657\\
+Legal repeat & $-0.003151$ & $[-0.007584,+0.001282]$ & $[-0.006614,-0.000242]$ & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The difference is gzip maximum minus the Data Selection with Importance Resampling adaptation using exact unigrams and hashed bigrams. Negative favors gzip. Removing exact matches and shared 13-word sequences retained 1,012/1,024 PubMed and 901/1,024 Legal test blocks. The paired Student intervals use seeds 210--214. The 20,000-draw two-way bootstrap resamples seeds and blocks. Blocks can share documents. The hardware repeat uses the same seeds.
+
+The one-sided paired tests asked whether the mean exceeds $-0.005$ nats/token. The raw $p$ values were 0.00695 and 0.07657. Both adjusted values needed to fall below 0.025. Both Legal bootstrap intervals favor gzip, while both paired intervals include zero.
+
+\paragraph{Audit of 90/90 runs plus base.}
+The replay included 75 pretraining runs and 15 continual-pretraining runs. The broad-loss shift of 0.001140 still exceeds the original 0.0010 bound. Screening retained 5,047/5,261 benchmark items. Biomedical macro accuracy for 100\% minus 20\% PubMed was $-0.6801$ percentage points over three seeds (higher is better), paired 95\% interval $[-0.7648,-0.5953]$ and two-way interval $[-1.5070,+0.1457]$. The Code check retained 1,967/2,048 broad blocks. No Code model was trained here.
+
+\paragraph{Biomedical study as of 12-30-2026, 18:53 Central.}
+The earlier Experiment~23 broad filter missed short-question and eight-word checks. The corrected pool has 109,153 biomedical and 198,337 broad training chunks. Scoring took 82.89 seconds for gzip and 1.64 seconds for lexical importance in a single run. The unmodified base scored 40.1717\% biomedical and 37.8130\% general macro accuracy on five benchmarks (5,261 items total, one evaluation). Higher is better. All five batches were active with 0/25 training runs complete. Comparing 50\% with 5\% biomedical exposure across five seeds must first show a gain of at least 1.5 points and pass the registered uncertainty checks. Transfer remains unresolved.
+
+\smallskip
+\href{https://github.com/brando90/zip-mix/commit/daf1147}{Registration, daf1147}
+\quad$\cdot$\quad
+\href{https://github.com/brando90/zip-mix/commit/c301bec}{Audit, c301bec}
+\quad$\cdot$\quad
+\href{https://github.com/brando90/zip-mix/blob/main/experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/results.md}{Live results}
+\quad$\cdot$\quad
+\href{https://docs.google.com/document/d/1Eq0iNrOo4EEL--WYsYVqfis1vOvm5zAIOrqNBfVM3GA/edit}{Companion document}

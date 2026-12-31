@@ -1,11 +1,41 @@
-%% title: Experiment 21: Stratified, collision-free 124.0M non-repeating scale-up (50/50 runs, PubMed + Legal)
+%% title: Experiment 21. Domain-matched sampling without replacement
 %% result-date: 12-27-2026
-%% result-time: 21:00
+%% result-time: 10:27
 %% experiment: experiments/21_stratified_collisionfree_125m_start_26Dec2026
-%% headline: Across 50/50 runs (1.5M pool, 200M non-repeating tok/run, exact domain parity, 5 seeds/target), within-domain tilting survives 0\% rep. on 2/2 targets (5/0 each), yet gzip clears 0/2 targets on paired $t_4$ vs. collision-free DSIR (PubMed +0.0009, 22.1x wall / 708x core; Legal -0.0033, $t_4$ crosses 0, 17.6x wall / 563x core).
+%% headline: Both methods reduced target loss relative to fixed domain weights alone. The paired intervals for gzip minus lexical scoring include zero on both targets.
 
-\section*{Experiment 21: Stratified, Collision-Free 124.0M Non-Repeating Scale-Up (12-27-2026)}
+\textbf{Selecting within domains improved prediction on both targets.}
+After matching domain counts, the estimated difference between compression and lexical scoring was smaller than the gain from either selection method over the domain-only reference.
 
-\paragraph{Bottom line.}
-Eliminating Exp.~19's pool saturation ($1.5\text{M}$-chunk pool, $26.0\%$ draw, per-domain stratified ES with \texttt{exact\_domain\_count\_parity = true}), DSIR hash collisions ($50{,}257$ exact unigrams $+$ $131{,}072$ separate bigrams, $\alpha=0.01$), and 3-seed noise across $50/50$ runs ($5$ fresh seeds $210\text{--}214$ $\times$ $5$ arms $\times$ $2$ targets, $0.0\%$ repetition) establishes: (1)~within-domain tilting survives zero repetition decisively on $2/2$ targets ($5/0$ seeds each: PubMed DSIR $-0.02232$, gzip $-0.02140$, TF-IDF cent $-0.01889$; Legal gzip $-0.01932$, DSIR $-0.01598$, TF-IDF cent $-0.00860$); (2)~gzip clears $0/2$ pre-registered paired-$t_4$ targets vs.\ collision-free DSIR: PubMed DSIR ranks \#1 ($+0.00092$, $t_4\,[-0.0032, +0.0050]$, $22.1\times$ faster elapsed wall / $708.4\times$ lower nominal core-s), and Legal \texttt{gzip}\,$-$\,\texttt{dsir} is $-0.00335$ (two-way $[-0.0061, -0.0007]$, paired $t_4\,[-0.0068, +0.0001]$ crossing zero, $p=0.054$---neither significant advantage nor proof of equivalence, $4/1$, $17.6\times$ wall / $563.0\times$ nominal core-s). Independent 48\,GB L40S native-batch-64 Legal replication reproduces the \texttt{gzip}\,$-$\,\texttt{dsir} point estimate ($-0.00333$, $t_4\,[-0.0080, +0.0013]$, $4/1$), while \texttt{bf16}/TF32 variance widens \texttt{U5}/\texttt{U7} paired-$t_4$ intervals to cross zero.
-Source: \path{experiments/21_stratified_collisionfree_125m_start_26Dec2026/results.md} and \path{results/{pubmed,legal_patent}_analysis.json}.
+\begin{center}
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Target & First minus second & Mean & Paired 95\% interval\\
+\midrule
+PubMed & Gzip minus DoGE & $-0.021403$ & $[-0.026121,-0.016685]$\\
+& DSIR minus DoGE & $-0.022323$ & $[-0.025792,-0.018854]$\\
+& Gzip minus DSIR & $+0.000920$ & $[-0.003186,+0.005026]$\\
+\midrule
+Legal & Gzip minus DoGE & $-0.019322$ & $[-0.022467,-0.016178]$\\
+& DSIR minus DoGE & $-0.015977$ & $[-0.020500,-0.011453]$\\
+& Gzip minus DSIR & $-0.003346$ & $[-0.006777,+0.000085]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Values are held-out negative log-likelihood differences on the original 1,024 test blocks per target, in nats per token. Negative favors the first method. Student intervals use five paired seeds (210--214). The two-way seed and block bootstrap interval for Legal gzip minus DSIR was $[-0.006076,-0.000717]$. It favors gzip, while the paired interval allows zero. Experiment~25 repeats the analysis after removing matching test blocks.
+
+\paragraph{Design.}
+All 50 primary runs completed (five arms, five seeds and two targets). Each 124-million-parameter model trained on a 26.0\% draw from 1.5 million 512-token chunks, without replacement. We fixed the domain counts from Domain Reweighting with Generalization Estimation (DoGE) across the arms. Our Data Selection with Importance Resampling (DSIR) adaptation used 50,257 exact unigrams and 131,072 hashed bigram bins with smoothing 0.01. Bigram collisions remain possible.
+
+\paragraph{Hardware repeat on 12-28-2026.}
+The 25/25 additional Legal runs used the same seeds. Gzip minus DSIR was $-0.003334$ nats/token, paired 95\% interval $[-0.007952,+0.001283]$. The repeat checks sensitivity to hardware and batching. The number of distinct training seeds stays at five.
+
+\smallskip
+\href{https://github.com/brando90/zip-mix/blob/main/experiments/21_stratified_collisionfree_125m_start_26Dec2026/results.md}{Experiment 21}
+\quad$\cdot$\quad
+\href{https://github.com/brando90/zip-mix/commit/913f8e0}{PubMed, 913f8e0}
+\quad$\cdot$\quad
+\href{https://github.com/brando90/zip-mix/commit/d15026e}{Legal, d15026e}
+\quad$\cdot$\quad
+\href{https://github.com/brando90/zip-mix/commit/f6d3fbb}{Repeat, f6d3fbb}

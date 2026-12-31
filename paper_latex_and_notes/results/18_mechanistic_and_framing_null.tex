@@ -1,11 +1,39 @@
-%% title: Experiment 18: Mechanistic decomposition and framing null control
+%% title: Experiment 18. Compressed length and the independent-text control
 %% result-date: 12-25-2026
-%% result-time: 14:00
+%% result-time: 14:52
 %% experiment: experiments/18_ncd_mechanistic_theory_start_25Dec2026
-%% headline: Proposition 1 verified to 1.11e-16 (mean-level partial rho -0.66 to -0.75); 27.4--27.7 B of raw zlib $I_C$ on ~440 B chunks already appear on zero-MI random ASCII (net LZ77 excess +3.02 to +10.17 B).
+%% headline: Even independent strings saved 27.4--27.7 bytes on average when compressed together. Raw savings include the cost of encoding separate streams.
 
-\section*{Experiment 18: Mechanistic Decomposition and Framing Null Control (12-25-2026)}
+\textbf{Candidate length matters even at fixed compression savings.}
+Let $C(x)$ denote the compressed byte count of text $x$ and $I_C(d,v)=C(d)+C(v)-C(d\mathbin{\|}v)$ the savings from concatenating candidate $d$ and validation text $v$. By the definition of normalized compression distance (NCD),
+\[
+1-\mathrm{NCD}_C(d,v)=\frac{I_C(d,v)}{\max\{C(d),C(v)\}}.
+\]
+The maximum numerical discrepancy was $1.11\times10^{-16}$ on 470,208 checks. Each of three targets contributed 2,449 sampled training chunks paired with 64 development blocks.
 
-\paragraph{Bottom line.}
-Across $470{,}208$ pair checks ($2{,}449$ chunks $\times$ $64$ dev blocks $\times$ $3$ targets), Proposition~1 ($1-\mathrm{NCD}_C(d,v)=I_C(d;v)/\max(C(d),C(v))$) holds to $1.11\times 10^{-16}$, inducing negative compressibility bias on mean similarity/savings (partial $\rho = -0.6590, -0.7408, -0.7472$). A $1{,}500$-pair framing null control (added 12-26-2026) shows that $27.4\text{--}27.7$ bytes of raw \texttt{zlib} (\texttt{wbits=15}) $I_C$ on $\approx 440$-byte chunks already occur on zero-MI i.i.d.\ ASCII pairs; cross-text byte mismatch ($-\tfrac{|x|+|y|}{8}\mathrm{JS}_\pi$) pulls real Huffman excess negative ($-1.66$ to $-9.38$ B) while net positive excess ($+3.02$ to $+10.17$ B) reflects LZ77 substring matching. Doc-prefix vs.\ chunk gzip within-domain $\rho$ is only $0.14\text{--}0.32$, and centroid TF-IDF concentrates $6.90\times$ on FreeLaw vs.\ $2.30\text{--}2.69\times$ for max/DSIR.
-Source: \path{experiments/18_ncd_mechanistic_theory_start_25Dec2026/results.md} and \path{results/framing_null_control.json}.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Target & Partial $\rho$ & Real savings & Independent strings & Difference\\
+\midrule
+PubMed & $-0.6590$ & 37.58 & 27.41 & $+10.17$\\
+Legal & $-0.7408$ & 36.01 & 27.39 & $+8.62$\\
+Code & $-0.7472$ & 30.73 & 27.71 & $+3.02$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Partial Spearman correlation compares mean similarity with candidate compressed length after controlling for mean savings across development blocks. A negative coefficient means the shorter compressed candidates tend to score higher at comparable savings. Experiment~24 examines the maximum similarity used by the trained selector.
+
+\paragraph{Independent-text control added 12-26-2026.}
+For 500 pairs per target, the last three columns report average \texttt{zlib} savings in bytes for real text and length-matched independent random strings, then real minus random. A positive difference means more savings on real text. These are descriptive controls. The observed excess can reflect both symbol frequencies and byte order. It cannot identify the contribution of any single compression mechanism.
+
+\paragraph{Limits of the explanation.}
+Disabling string matching reversed the predicted score gap between compression-ratio bins on all three targets. Dividing savings by validation length alone also failed to halve the gap on any target. The identity explains a length dependence in the score. It does not establish how changing the denominator will affect trained loss.
+
+\smallskip
+\href{https://github.com/brando90/zip-mix/blob/main/experiments/18_ncd_mechanistic_theory_start_25Dec2026/results.md}{Results and predictions}
+\quad$\cdot$\quad
+\href{https://github.com/brando90/zip-mix/commit/9d23277}{Identity checks, 9d23277}
+\quad$\cdot$\quad
+\href{https://github.com/brando90/zip-mix/commit/7c353c7}{Control, 7c353c7}
