@@ -25,9 +25,9 @@ git diff --check
 
 ## Reproduction package
 
-The [anonymous archive](../../paper_latex_and_notes/icml_2027_compression_not_special/icml2027_anonymous_supplement.zip) was built from [61f6293](https://github.com/brando90/zip-mix/commit/61f6293). Use this version for review. It supersedes the pre-recovery local archive. Its 1,966 members passed the independent identity scan, ZIP integrity check and offline extraction tests. All five figures regenerated with identical text and 100 dpi renderings. The anonymous paper bytes matched the committed PDF. The package contains code and selected receipts. It excludes raw corpora, checkpoints and private cluster paths.
+The [anonymous archive](../../paper_latex_and_notes/icml_2027_compression_not_special/icml2027_anonymous_supplement.zip) was built from [ce4df00](https://github.com/brando90/zip-mix/commit/ce4df00). Use this version for review. Its 1,966 members passed the independent identity scan, ZIP integrity check and offline extraction tests. The package contains code and selected receipts. It excludes raw corpora, checkpoints and private cluster paths.
 
-SHA-256 `05eca4f1335d0f8c4d1e73ab21dda6851f8f6eb59772c7e4f5a115ab7cc33fe7`.
+SHA-256 `c0449d8179e9def9c5f2c152be2e4ed2138f7cf235d1e902173e1296d9ff62b0`.
 
 ## Repository checks
 

@@ -10,7 +10,7 @@ Finish the registered biomedical transfer study and issue Q0–Q2 only after 25/
 ## What ran
 Wave 4 harvested the Wave 3 mercury1 batches. No new training was launched. No paid calls. Existing PREREG at daf1147 remains the freeze.
 ## Results
-20/25 training cells plus 1/1 base validated. Missing: the five `bioqa_50_dsir_tilt4x` seeds 320–324. Decision remains unset. No partial contrast is reported. The [progress receipt](results/batch_progress.csv) records the 23:12 Pacific cutoff and a later 23:17 Pacific harvest. At 23:17 Pacific, logs showed step 1,371/1,831 on seeds 320, 321, 322 and 324, and step 914/1,831 on seed 323.
+20/25 training cells plus 1/1 base validated. Missing: the five `bioqa_50_dsir_tilt4x` seeds 320–324. Decision remains unset. No partial contrast is reported. The [progress receipt](results/batch_progress.csv) records the 23:12 Pacific cutoff and a later 23:17 Pacific harvest. At 23:17 Pacific, logs showed step 1,371/1,831 on seeds 320, 321, 322 and 324, and step 914/1,831 on seed 323. At 23:20 Pacific all five last-arm logs were at step 1,371/1,831.
 ## Stuck / blocked
 Five finite tmux sessions `zm25_320`–`zm25_324` still train the last arm on mercury1 devices 4–8. Minute-45 polling stopped.
 ## Next steps
@@ -21,6 +21,7 @@ None.
 12-31-2026 00:31 CST -- Validated 20/25 cells. Last DSIR arm still training. No downstream decision.
 12-31-2026 01:13 CST -- Minute-45 cutoff. Still 20/25. Last-arm logs at step 914 or 1,371 of 1,831. Devices 4–8 remain occupied by these batches.
 12-31-2026 01:17 CST -- One wrap-up harvest. Still 20/25. Seeds 320, 321, 322 and 324 at step 1,371/1,831; seed 323 at 914/1,831. Devices 4–8 remain occupied. No Q0–Q2 analysis.
+12-31-2026 01:20 CST -- Final wrap-up status. Still 20/25. All five DSIR logs at step 1,371/1,831. Jobs left running. No Q0–Q2 analysis.
 
 ## Harvest command
 
