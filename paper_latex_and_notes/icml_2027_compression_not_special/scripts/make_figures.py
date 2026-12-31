@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate all 4 publication-grade vector PDF figures for the ICML 2027 manuscript.
+"""Generate all 5 publication-grade vector PDF figures for the ICML 2027 manuscript.
 
 Every data subplot calls ax.grid(True), uses Okabe-Ito colorblind-safe colors,
 and reads exclusively from frozen JSON receipts under experiments/.
@@ -338,9 +338,44 @@ def make_fig4() -> None:
     plt.close(fig)
 
 
+def make_fig5():
+    """Show the seed-level uncertainty on each clean target and the tolerance."""
+    path = REPO / "experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/results/margins.json"
+    margins = json.loads(path.read_text())
+    rows = [*margins["primary"], margins["hardware_sensitivity"]]
+    fig, ax = plt.subplots(figsize=(6.45, 1.78))
+    ax.grid(True)
+    ax.grid(axis="y", visible=False)
+    ax.set_axisbelow(True)
+    ax.axvline(0, color=OI["gray"], lw=1.0)
+    threshold = rows[0]["null"]
+    ax.axvline(threshold, color=OI["vermillion"], lw=1.3, ls="--")
+    ax.text(threshold, 2.54, "Tolerance", color=OI["vermillion"], ha="center", fontsize=8)
+    ax.text(0, 2.54, "Equal loss", color=OI["gray"], ha="center", fontsize=8)
+    for i, row in enumerate(rows):
+        y = 2 - i
+        left, right = row["ci95"]
+        color = OI["blue"] if i < 2 else "#5D6871"
+        ax.plot(row["per_seed"], [y + .21] * 5, "o", ms=3.6, mfc="white", mec=color, mew=.85)
+        ax.plot([left, right], [y, y], "|-", color=color, lw=1.7, ms=7)
+        ax.plot(row["mean"], y, "D", color=color, ms=5.1)
+    ax.set_yticks([2.1, 1.1, .1], ["PubMed", "Legal", "Legal repeat"])
+    ax.set_ylim(-.45, 2.97)
+    ax.set_xticks([-.008, -.005, -.002, 0, .002, .005, .008])
+    ax.set_xlim(-.00855, .00855)
+    ax.set_xlabel("Held-out loss, gzip minus DSIR (nats/token)     •     Negative favors gzip")
+    for side in ["left", "right", "top"]:
+        ax.spines[side].set_visible(False)
+    ax.tick_params(axis="y", length=0)
+    fig.tight_layout(pad=.2)
+    fig.savefig(FIG_DIR / "fig5_clean_margins.pdf", metadata={"CreationDate": None, "ModDate": None})
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     make_fig1()
     make_fig2()
     make_fig3()
     make_fig4()
-    print("Generated all 4 vector PDF figures in", FIG_DIR)
+    make_fig5()
+    print("Generated all 5 vector PDF figures in", FIG_DIR)

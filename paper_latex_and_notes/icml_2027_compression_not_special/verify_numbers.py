@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify every table row, prose contrast, timing receipt, PDF constraint, and regression guard in body.tex against committed JSON/CSV receipts (Exps 10-24)."""
+"""Verify receipt-backed table rows, contrasts, timing data and PDF constraints in body.tex against committed JSON/CSV receipts (Exps 10-25)."""
 from __future__ import annotations
 
 import argparse
@@ -171,7 +171,7 @@ def verify_tex(tex: str, *, check_pdfs: bool = True, require_part_a_c2: bool = T
     # 2b. Exp 18 controlled single-threaded OS CPU microbenchmarks (128-tok AND 512-tok)
     mb128 = json.loads((REPO / "experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/cpu_timing_microbench_128tok.json").read_text())
     for tok, mc in [
-        (f"{mb128['pure_cpu_ratios_excluding_decode']['gzip_naive_over_dsir']:.1f}\\times", 4),
+        (f"{mb128['pure_cpu_ratios_excluding_decode']['gzip_naive_over_dsir']:.1f}\\times", 1),
         (f"{mb128['pure_cpu_ratios_excluding_decode']['gzip_state_cached_over_dsir']:.1f}\\times", 1),
         (f"{mb128['pure_cpu_ratios_excluding_decode']['gzip_naive_over_tfidf']:.1f}\\times", 1),
         (f"{mb128['os_cpu_sec_per_10k_chunks']['gzip_naive_pure']:.3f}", 1),
@@ -181,7 +181,7 @@ def verify_tex(tex: str, *, check_pdfs: bool = True, require_part_a_c2: bool = T
 
     mb512 = json.loads((REPO / "experiments/18_ncd_mechanistic_theory_start_25Dec2026/results/cpu_timing_microbench_512tok.json").read_text())
     for tok, mc in [
-        (f"{mb512['pure_cpu_ratios_excluding_decode']['gzip_naive_over_dsir']:.1f}\\times", 2),
+        (f"{mb512['pure_cpu_ratios_excluding_decode']['gzip_naive_over_dsir']:.1f}\\times", 1),
         (f"{mb512['pure_cpu_ratios_excluding_decode']['gzip_state_cached_over_dsir']:.1f}\\times", 1),
         (f"{mb512['pure_cpu_ratios_excluding_decode']['gzip_naive_over_tfidf']:.1f}\\times", 1),
         (f"{mb512['pure_cpu_ratios_excluding_decode']['gzip_state_cached_over_tfidf']:.1f}\\times", 1),
@@ -276,8 +276,8 @@ def verify_tex(tex: str, *, check_pdfs: bool = True, require_part_a_c2: bool = T
     check_token("exp23:n_bioqa_chunks", f"{e23_q['n_bioqa_chunks']:,}".replace(",", "{,}"))
 
     check_token("exp17:M2_pubmed_crossref", "+0.0214", min_count=4)
-    check_token("exp21:U3_legal_crossref", "-0.0033", min_count=8)
-    check_token("exp22:P0_clean_crossref", "-0.02994", min_count=5)
+    check_token("exp21:U3_legal_crossref", "-0.0033", min_count=5)
+    check_token("exp22:P0_clean_crossref", "-0.02994", min_count=3)
     p0_tw = next(x for x in e22["contrasts"] if x["id"] == "P0_target_only_vs_tokprop")["biomedical_macro_pp"]["twoway_ci95"]
     check_token("exp22:P0_twoway", f"[{p0_tw[0]:+.2f},{p0_tw[1]:+.2f}]")
     if "5{,}043.6" not in tex or f"{e22_q['timing_sec']['dsir_wall_sec']:.2f}" not in tex:
@@ -311,7 +311,8 @@ def verify_tex(tex: str, *, check_pdfs: bool = True, require_part_a_c2: bool = T
         tlo, thi = c["target_nll"]["paired_t_ci95"]
         blo, bhi = c["biomedical_macro_pp"]["paired_t_ci95"]
         glo, ghi = c["general_macro_pp"]["paired_t_ci95"]
-        check_row(f"exp22:{arm_key}+{cid}", anch, arm_toks + [
+        check_row(f"exp22:arm:{arm_key}", anch, arm_toks)
+        check_row(f"exp22:{cid}", f"({cid.split('_')[0]}) &", [
             f"{c['target_nll']['mean']:+.5f}",
             f"[{tlo:+.5f},{thi:+.5f}]",
             f"{c['broad_nll']['mean']:+.5f}",
@@ -365,8 +366,65 @@ def verify_tex(tex: str, *, check_pdfs: bool = True, require_part_a_c2: bool = T
                 r_c2 = e24_a["H24_C2_2x3_dsir_and_es_attribution"][t]["residual_bigram_collision_131k_vs_exact_alpha0.01"]
                 check_token(f"exp24:C2_exact_rho:{t}", f"{r_c2['within_target_spearman']:.4f}")
 
+    # Audit the margin numbers against unrounded seed rows, not just the rounded table.
+    from scipy import stats
+    exp25 = REPO / "experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/results"
+    margin = json.loads((exp25 / "margins.json").read_text())
+    replay = json.loads((exp25 / "audit.json").read_text())
+    provenance = json.loads((exp25 / "exp22_provenance.json").read_text())
+    code = json.loads((exp25 / "code_split.json").read_text())
+    pool = json.loads((exp25 / "qa_pool_manifest.json").read_text())
+    logged = [m for m in provenance.values() if m["transformers_version"] is not None]
+    if (len(provenance) != 16 or len(logged) != 6 or
+            any((r["transformers_version"], r["torch_version"]) != ("4.51.3", "2.6.0+cu124")
+                or r["seed"] not in (311, None) for r in logged)):
+        errors.append("[ENVIRONMENT] recheck version claims")
+    if not replay["verdicts"]["H24_A_all_4_registered_cohorts_evaluated"] or any(
+            v for k, v in replay["verdicts"].items() if "invariance" in k):
+        errors.append("[REPLAY] incomplete or changed gate")
+    if margin["joint"] or margin["alpha"] != .025 or len(margin["primary"]) != 2:
+        errors.append("[MARGIN] inconsistent decision")
+    pvals = []
+    rows = margin["primary"] + [margin["hardware_sensitivity"]]
+    for label, row in zip(("PubMed primary", "Legal primary", "Legal repeat"), rows):
+        record = replay["H24_A_exp21_fullpool_audit"][row["target"]]
+        raw = record[row["cohort"]]["contrasts"]["U3_gzip_vs_dsir"]
+        x = np.array(raw["target_clean_per_seed"])
+        lo, hi = stats.t.interval(.95, 4, loc=x.mean(), scale=stats.sem(x))
+        count = record["split_counts"]["eval_target"]["clean_retained_blocks"]
+        if not np.allclose([x.mean(), lo, hi], [row["mean"], *row["ci95"]], atol=1e-12, rtol=0):
+            errors.append(f"[PAIRED] {label}")
+        tokens = [f"{count:,}", f"{x.mean():+.6f}", f"[{lo:+.6f},{hi:+.6f}]",
+                  "[{:+.6f},{:+.6f}]".format(*raw["target_clean_twoway_ci95"])]
+        if label != "Legal repeat":
+            pvals.append(stats.ttest_1samp(x, -.005, alternative="greater").pvalue)
+            tokens.append(f'{row["p_holm"]:.5f}')
+        check_row(label, label + " &", tokens)
+    small, large = sorted(pvals)
+    for r, p in zip(margin["primary"], pvals):
+        adj = min(1., 2*small if p == small else max(large, 2*small))
+        if (abs(r["p_holm"] - adj) > 1e-12 or r["passes"] != (adj < .025)
+                or r["null"] != -.005 or abs(r["p_right"] - p) > 1e-12):
+            errors.append("[MARGIN] Holm or null mismatch")
+        check_token("margin:adjusted", f"{adj:.5f}", min_count=3)
+        check_token("margin:raw", f"{p:.5f}")
+    check_token("code:clean", f"{code['n_eval_broad_blocks']:,}/2,048")
+    check_token("bioqa:pool", f"{pool['n_bioqa_chunks']:,}")
+    check_token("bioqa:broad", f"{pool['broad_pool_audit']['clean_broad_chunks']:,}")
+    re22 = replay["H24_A_exp22_fullpool_and_mcq_audit"]["clean_subset_reanalysis_clean_paired_exp22"]
+    check_token("replay:broad", f"{re22['max_abs_nll_shift']:.6f}")
+    check_token("replay:macro", f"{re22['max_abs_macro_pp_shift']:.4f}")
+    check_token("mb128:bytes", f"{mb128['mean_chunk_bytes']:.1f} bytes")
+    check_token("mb128:rows", f"{mb128['n_chunks_gzip']:,} gzip rows of {mb128['seq_len']} stored tokens")
+    for stale in ("collision-free DSIR", "pure dynamic-tree", "single-environment", "significantly beating",
+                  "globally decontaminated", "0.00054$", "0.14$ pp", "Verified (PubMed)"):
+        if stale in tex:
+            errors.append(f"[STALE] {stale}")
+
     # 8. Compiled PDF checks (strict Page-8 main body, Impact/AI Disclosure on Page 9, 0 Type-3 fonts, 0 anonymity leaks)
-    if check_pdfs and shutil.which("pdftotext") and shutil.which("pdffonts"):
+    if check_pdfs and not (shutil.which("pdftotext") and shutil.which("pdffonts")):
+        errors.append("[PDF] Poppler tools required")
+    elif check_pdfs:
         anon_pdf = HERE / "icml2027_anon.pdf"
         main_pdf = HERE / "main.pdf"
         pdfs_to_check = [anon_pdf] + ([main_pdf] if main_pdf.exists() else [])
@@ -397,7 +455,7 @@ def verify_tex(tex: str, *, check_pdfs: bool = True, require_part_a_c2: bool = T
 
 
 def run_self_test(base_tex: str) -> None:
-    """Apply >=14 targeted negative mutations across Exps 10-24 and assert 100% are caught."""
+    """Apply >=14 targeted negative mutations across Exps 10-25 and assert 100% are caught."""
     mutations = [
         ("table1_pubmed13", "+0.0126", "+0.0926"),
         ("table1_code16_sign", "3/5", "7/1"),
@@ -416,6 +474,14 @@ def run_self_test(base_tex: str) -> None:
         ("exp24_b1_argmax", "-0.5713", "-0.1713"),
         ("exp24_a_mcq_hits", "214/5{,}261", "999/5{,}261"),
         ("exp24_c2_exact_rho", "0.7408", "0.1408"),
+        ("margin_pubmed", "+0.001125", "+0.001205"),
+        ("margin_legal", "-0.006220", "-0.000620"),
+        ("margin_repeat", "-0.003151", "-0.003150"),
+        ("margin_p", "0.01390", "0.11390"),
+        ("broad_hits", "1,967/2,048", "2,048/2,048"),
+        ("max_macro", "0.1438", "0.1400"),
+        ("mb128_length", "445.7 bytes", "423.0 bytes"),
+        ("replacement_pool", "109,153", "109,999"),
         ("anonymity_guard", "non-repeating", "Sherlock non-repeating"),
     ]
     caught = 0
@@ -444,7 +510,7 @@ def main() -> None:
             print(" ", e)
         sys.exit(1)
 
-    print("PASS: 100% of Exp 10-24 table rows, bolding parity, 128/512-tok OS CPU microbenchmarks, clean Seed-311 CPT, PDF Page-8/Type-3/anonymization guards verified!")
+    print("PASS: receipt checks through Exp 25, paired margins, provenance and PDF guards.")
     if args.self_test:
         run_self_test(tex)
 

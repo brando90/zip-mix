@@ -150,7 +150,7 @@ REPLACEMENTS = [
     (r"mercury", "clusterB"),
     (r"skampere", "clusterC"),
     (r"\bsh0[0-9]-[0-9a-z]+\b", "gpu-node"),
-    (r'("prereg_commit"\s*:\s*)"[0-9a-f]{7,40}"', r'\1"withheld"'),
+    (r'("(?:prereg_commit|registration)"\s*:\s*)"[0-9a-f]{7,40}"', r'\1"withheld"'),
 ]
 REDACTIONS = [(re.compile(p, re.I), repl) for p, repl in REPLACEMENTS]
 
