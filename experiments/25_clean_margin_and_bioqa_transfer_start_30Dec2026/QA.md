@@ -28,3 +28,7 @@ git diff --check
 The [anonymous archive](../../paper_latex_and_notes/icml_2027_compression_not_special/icml2027_anonymous_supplement.zip) was built from [61f6293](https://github.com/brando90/zip-mix/commit/61f6293). Use this version for review. It supersedes the pre-recovery local archive. Its 1,966 members passed the independent identity scan, ZIP integrity check and offline extraction tests. All five figures regenerated with identical text and 100 dpi renderings. The anonymous paper bytes matched the committed PDF. The package contains code and selected receipts. It excludes raw corpora, checkpoints and private cluster paths.
 
 SHA-256 `05eca4f1335d0f8c4d1e73ab21dda6851f8f6eb59772c7e4f5a115ab7cc33fe7`.
+
+## Repository checks
+
+The 68 tests named above passed. The older experiment suites contributed 252 passing tests in an isolated checkout of the committed files. Five more checks passed against local frozen inputs for Experiments 06 and 07. Total **325 passed, 1 skipped**. The remaining historical check [requires the private Stage B data](../07_training_calibration/expt_v1/test_calibration.py#L128), absent from `07_training_calibration/expt_v1/data/stage_b/selection.npz`. No new Experiment 25 check was skipped. [Offline verification](RUNBOOK.md#verify-the-archived-snapshot-offline-12-30-2026) reproduces the saved margin and base census files.

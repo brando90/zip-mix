@@ -26,8 +26,26 @@ bash "$E/gpu.sh" "$GPU" "$SEED"
 python3 "$E/analyze25.py" harvest "$DEST" census.json
 ```
 
-The batch uses no inference server. Each seed runs at most five two-hour foreground commands, one per arm. An exit trap logs device state. Estimate 65–80 minutes per arm at high utilization from the 60-million-token baseline. The launch check requires an empty device before each cell. The finite process exits if the card is occupied. Resume only the same seed with identical inputs, after confirming no active writer. The trainer checks hashes before skipping a finished cell.
+The batch uses no inference server. Each seed runs at most five two-hour foreground commands, one per arm. An exit trap logs device state. Four training logs reached step 457 of 1,831 in 1,126–1,151 seconds. Linear extrapolation suggests about 75–77 minutes for the training loop alone, plus evaluation. This is an estimate. The launch check requires an empty device before each cell. The finite process exits if the card is occupied. Resume only the same seed with identical inputs, after confirming no active writer. The trainer checks hashes before skipping a finished cell.
 
 ## Checks before the sweep
 
 Expect initial training loss between zero and uniform log vocabulary size and below blank-context loss, stable repeated base loss on identical tokens, finite gradients and decreasing loss on 12 fixed-batch steps. These discarded weights never enter an evaluation. Verify 25/25 quotas and distinct indices, the packed-pool digest, benchmark order and runtime. Check per-device status during work and after exit. Collect logs, mixture and metric JSON files and both per-cell arrays in a single directory tree for analysis. Keep private text, paths and model weights out of version control.
+
+## Verify the archived snapshot offline, 12-30-2026
+
+These checks read only the small committed files. The first checks the paired loss analysis. The second compares every available base prediction and loss array to the census, including all five benchmark denominators. A pending decision is expected while training is incomplete.
+
+```bash
+set -eu
+E=experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+mkdir "$scratch/pool"
+cp "$E/results/qa_pool_manifest.json" "$scratch/pool/"
+ln -s "$PWD/$E/results/runs" "$scratch/runs"
+python3 -B "$E/analyze25.py" margin "$E/results/audit.json" "$scratch/margins.json"
+cmp "$scratch/margins.json" "$E/results/margins.json"
+python3 -B "$E/analyze25.py" harvest "$scratch" "$scratch/census.json"
+cmp "$scratch/census.json" "$E/results/census.json"
+```

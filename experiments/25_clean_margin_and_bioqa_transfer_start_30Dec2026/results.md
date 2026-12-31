@@ -4,7 +4,7 @@
 
 **Status:** RUNNING (started 12-30-2026 18:29 CST)
 
-**Last updated:** 12-30-2026 17:00 PST (19:00 CST)
+**Last updated:** 12-30-2026 17:06 PST (19:06 CST)
 
 In the descriptive reanalysis, the cheaper lexical selector met the chosen 0.005 nats/token loss tolerance on **one of two** targets. The Legal result still allows a useful compression benefit. The [registration](PREREG.md) at [daf1147](https://github.com/brando90/zip-mix/commit/daf1147) followed prior access to the unfiltered results and the primary Legal mask. This is an analysis of existing runs. The biomedical training study is separate.
 
@@ -49,7 +49,9 @@ The strict packed-block scan removed 242/44,405 MedMCQA chunks, 10/65,000 PubMed
 
 ## Biomedical transfer jobs
 
-At 18:53 CST on 12-30-2026, [the census](results/census.json) recorded 0/25 training cells and 1/1 base evaluations complete. Five finite local batches started at 18:44 CST on SNAP, host `mercury1`. The tmux sessions `zm25_320`, `zm25_321`, `zm25_322`, `zm25_323` and `zm25_324` own devices 4–8 respectively. Seed 320 evaluated the base before training. All five first-arm training programs were active at the snapshot. These are direct foreground programs without Slurm job IDs or inference servers. Each batch logs its final process and device status. Active training must finish before release can be verified.
+At the final check at 17:06 Pacific on 12-30-2026, [the census](results/census.json) recorded 0/25 training cells and 1/1 base evaluations complete. Five finite local batches started at 16:44 Pacific on SNAP, host `mercury1`. The tmux sessions `zm25_320`, `zm25_321`, `zm25_322`, `zm25_323` and `zm25_324` own devices 4–8 respectively. Seed 320 evaluated the base before training. All five first-arm training programs were active at the snapshot. These are direct foreground programs without Slurm job IDs or inference servers. Each batch logs its final process and device status. Active training must finish before release can be verified.
+
+[Progress and mixture hashes](results/batch_progress.csv) show 98–100% utilization. Four first-arm logs reached step 457/1,831 in 1,126.0–1,150.9 seconds. Seed 320 started after base evaluation and had no step entry yet. These are activity records. The 17:06 Pacific census was byte-identical to the first harvest after the base finished. Polling stopped before minute 45. The jobs release devices on exit. No server was started. New paid API spend was $0.00.
 
 The [training-only check](results/sanity.json) verified 25/25 schedules. The fixed-batch loss fell from 2.2004 to 0.1034 nats/token over 12 steps. Those weights were discarded. The manifest inherits the Experiment 23 preparation code name. This is the separately registered A4000 variant. No trained model comparison is available.
 
