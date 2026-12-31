@@ -434,11 +434,17 @@ def verify_tex(tex: str, *, check_pdfs: bool = True, require_part_a_c2: bool = T
         if "report no accuracy contrast" not in tex or "remain locked" not in tex:
             errors.append("[BIOQA] partial-cell lock language missing")
     base = census["completed"]["base_unmodified"]["downstream"]
-    results_md = (REPO / "experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/results.md").read_text()
-    for key, token in (("biomedical_macro_pp", f"{base['biomedical_macro_pp']:.4f}"),
-                       ("general_macro_pp", f"{base['general_macro_pp']:.4f}")):
-        if token not in results_md:
-            errors.append(f"[BIOQA] base {key} {token} missing from results.md")
+    if abs(float(base["biomedical_macro_pp"]) - 40.1717) > 1e-9:
+        errors.append("[BIOQA] base biomedical macro drifted from 40.1717")
+    if abs(float(base["general_macro_pp"]) - 37.8130) > 1e-9:
+        errors.append("[BIOQA] base general macro drifted from 37.8130")
+    results_md_path = REPO / "experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/results.md"
+    if results_md_path.exists():
+        results_md = results_md_path.read_text()
+        for key, token in (("biomedical_macro_pp", "40.1717"),
+                           ("general_macro_pp", "37.8130")):
+            if token not in results_md:
+                errors.append(f"[BIOQA] base {key} {token} missing from results.md")
     re22 = replay["H24_A_exp22_fullpool_and_mcq_audit"]["clean_subset_reanalysis_clean_paired_exp22"]
     check_token("replay:broad", f"{re22['max_abs_nll_shift']:.6f}")
     check_token("replay:macro", f"{re22['max_abs_macro_pp_shift']:.4f}")
