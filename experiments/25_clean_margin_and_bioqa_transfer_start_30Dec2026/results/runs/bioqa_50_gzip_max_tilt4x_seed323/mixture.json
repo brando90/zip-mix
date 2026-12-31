@@ -1,0 +1,20 @@
+{
+  "arm": "bioqa_50_gzip_max_tilt4x",
+  "seed": 323,
+  "pool_manifest_sha256": "f2cf6ef98473052eb9b5b2b4b493c35e835497a394ac2bf8473acae817152286",
+  "unique_chunks_trained": 58592,
+  "exact_qwen_tokens_trained": 29999104,
+  "repetition_rate": 0.0,
+  "transformers_version": "4.51.3",
+  "bioqa_chunks": 29296,
+  "broad_chunks": 29296,
+  "bioqa_share": 0.5,
+  "subdom_counts_trained": {
+    "0": 14648,
+    "1": 14648
+  },
+  "realized_top_vs_bottom_decile_ratio": {
+    "0": 3.026,
+    "1": 2.877
+  }
+}

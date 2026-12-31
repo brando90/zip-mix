@@ -1,0 +1,24 @@
+{
+  "status": "complete",
+  "pool_manifest_sha256": "f2cf6ef98473052eb9b5b2b4b493c35e835497a394ac2bf8473acae817152286",
+  "nll_reduction_dtype": "model",
+  "arm": "bioqa_50_flat",
+  "seed": 320,
+  "model_id": "Qwen/Qwen2.5-0.5B",
+  "transformers_version": "4.51.3",
+  "torch_version": "2.6.0+cu124",
+  "exact_qwen_tokens_trained": 29999104,
+  "repetition_rate": 0.0,
+  "target_nll_mean": 2.1128158569335938,
+  "broad_nll_mean": 2.2379962446351933,
+  "downstream": {
+    "pubmedqa": 59.0,
+    "medmcqa": 28.8,
+    "mmlu_biomedical": 33.4252,
+    "arc_challenge": 33.4471,
+    "hellaswag": 43.7,
+    "biomedical_macro_pp": 40.4084,
+    "general_macro_pp": 38.5735
+  },
+  "elapsed_sec": 4873.0
+}
