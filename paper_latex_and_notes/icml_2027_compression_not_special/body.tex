@@ -10,9 +10,10 @@ Can a small validation set identify useful pretraining text more effectively thr
 We compare gzip similarity with lexical selectors across 1,210 primary training runs on biomedical, legal and code targets.
 At 124 million parameters, favoring high-scoring chunks within each domain improves held-out loss on both tested targets, even when every training chunk appears at most once.
 The choice of scorer is less clear.
-In a registered reanalysis of five paired seeds per target, we excluded evaluation blocks sharing text with the training or development sets.
-A lexical selector stayed within 0.005 nats per token of gzip on PubMed (Holm-adjusted $p=0.01390$).
-On legal text the estimate favored gzip and we could not exclude a larger benefit ($p=0.07657$).
+After seeing the original results, we registered a reanalysis of five paired seeds per target and removed overlapping test blocks.
+The unadjusted 95\% paired intervals allow a lexical penalty up to 0.00294 nats/token on PubMed and 0.00622 on Legal.
+Only PubMed met our 0.005 tolerance (descriptive Holm-adjusted $p=0.01390$ and $p=0.07657$, respectively).
+% Wall ratios from experiments/21_*/results/{legal_patent,pubmed}_score_manifest.json, gzip_max_wall_sec divided by dsir_wall_sec.
 Gzip scoring took $17.6\text{--}22.1\times$ as long on these two pools.
 Increasing the share of biomedical articles lowered language modeling loss but gave no clear improvement in question answering.
 The evidence supports within-domain selection and leaves the value of compression dependent on the target and the tolerated loss.
@@ -45,7 +46,7 @@ We report four findings and the tests that limit them (Appendix~\ref{app:prereg}
     The PubMed difference of $+0.0214$ nats/token for gzip minus DSIR favors the lexical method, but the adjusted sign test misses 0.05 ($p=0.0547$).
     \item \textbf{Cost and tolerance.} Among 95 larger training runs, the 50-run comparison at 124 million parameters gives a mixed result.
     The Legal difference of $-0.0033$ nats/token favors gzip, with a paired interval that crosses zero.
-    A separate margin test after overlap removal rules out a 0.005-nat gzip advantage only on PubMed.
+    After overlap removal, only the PubMed interval excludes a 0.005-nat gzip advantage.
     We report both the scoring cost and the uncertainty that remains on Legal.
     For Qwen2.5-0.5B, increasing the PubMed share from 20\% to 100\% lowers target loss by 0.02994 nats/token but lowers observed biomedical accuracy by 0.54 percentage points.
 \end{enumerate}
@@ -221,17 +222,17 @@ The earlier global draw also changes pool size, sampling fraction and the defini
 These comparisons cannot identify a single cause for the change in loss.
 
 % Provenance: experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/results/{audit,margins}.json
-\paragraph{How large a benefit can we exclude?}
+\paragraph{How large a benefit fits these data?}
 A non-significant difference alone cannot answer this question.
 We registered a second analysis after seeing the original outcomes and the initial Legal sensitivity check.
 We removed evaluation blocks matching a training or development block exactly or sharing a 13-word sequence.
 For each target we tested whether mean gzip minus DSIR loss exceeds $-0.005$ nats/token.
-This tolerance corresponds to about 0.5\% perplexity, a choice motivated by the cost difference.
-We used paired one-sided $t_4$ tests with Holm correction over the two targets at family level 0.025, reserving 0.025 for a separate downstream study.
+This tolerance, about 0.5\% in perplexity, also appeared in earlier predictions (Table~\ref{tab:app_prereg}).
+The paired one-sided $t_4$ tests use Holm correction over two targets. Given prior access, we interpret them descriptively.
 
-On PubMed, 1,012 of 1,024 blocks remain and the adjusted test rules out a gzip gain of that size ($p=0.01390$).
-On Legal, 901 remain and the adjusted test does not ($p=0.07657$).
-A gain as large as 0.00622 nats/token remains compatible with the paired Legal interval.
+PubMed retained 1,012 of 1,024 blocks and met the 0.025 criterion ($p=0.01390$).
+Legal retained 901 and missed it ($p=0.07657$).
+A gain as large as 0.00622 nats/token remains compatible with the unadjusted paired Legal interval.
 The second hardware run uses the same five seeds and gives a similar point estimate (Appendix~\ref{app:margin}).
 Figure~\ref{fig:clean} shows how the same seeds vary on each target.
 
@@ -245,7 +246,7 @@ Figure~\ref{fig:clean} shows how the same seeds vary on each target.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig5_clean_margins.pdf}
-\caption{\textbf{How much could a cheaper selector cost?} On retained test blocks, the paired 95\% interval excludes a gzip advantage of 0.005 nats/token on PubMed alone. Circles show five seed differences, diamonds their means, and bars the paired $t_4$ intervals. The gray row repeats Legal on the same seeds. Appendix~\ref{app:margin} reports both adjusted tests.}
+\caption{\textbf{How much could a cheaper selector cost?} On retained test blocks, the unadjusted paired 95\% interval excludes a gzip advantage of 0.005 nats/token on PubMed alone. Circles show five seed differences, diamonds their means, and bars the paired $t_4$ intervals. The gray row repeats Legal on the same seeds. Appendix~\ref{app:margin} reports both adjusted tests.}
 \label{fig:clean}
 \end{figure*}
 
@@ -299,7 +300,7 @@ The timing comparison covers scoring on the hardware used here. It excludes trai
 
 \paragraph{How much could the choice matter?}
 With a tolerance of 0.001 nats/token, neither paired interval rules out a larger gzip advantage (Figure~\ref{fig:clean}).
-On Legal, the two-way intervals favor gzip while the paired intervals include zero.
+On Legal, both bootstrap intervals lie below zero while the paired intervals cross zero.
 Resampling seeds and blocks gives a different uncertainty estimate from fitting a Student interval to five paired differences.
 Hardware repeats cannot resolve uncertainty about new seeds.
 
@@ -441,10 +442,11 @@ Legal repeat & 901 & $-0.003151$ & $[-0.007584,+0.001282]$ & $[-0.006614,-0.0002
 \end{tabular}
 \end{center}
 These are target loss differences in nats/token (gzip minus DSIR), each from five seeds and a subset of 1,024 held-out blocks.
-The paired interval uses Student's $t_4$ over seeds.
+The paired interval uses Student's $t_4$ over seeds. All displayed intervals are unadjusted for multiplicity.
 The two-way interval uses 20,000 seed and block bootstrap draws and may be sensitive to dependence among blocks from one document.
 The one-sided null is a mean at or below $-0.005$.
-The two Legal bootstrap intervals favor gzip, while both paired intervals include zero.
+The 16\,GB Legal run is primary. The earlier Experiment 21 checkpoint identified the 48\,GB run as a repeat.
+Both Legal bootstrap intervals lie below zero while paired intervals include it. The bootstrap was a descriptive sensitivity analysis and may understate uncertainty with five seeds.
 The raw one-sided $p$ values for PubMed and primary Legal are 0.00695 and 0.07657.
 The registered joint criterion requires both Holm-adjusted values below 0.025.
 Only PubMed passes.
@@ -459,7 +461,10 @@ These results preserve the failure of the original joint stability criterion.
 \label{app:prereg}
 Table~\ref{tab:app_prereg} summarizes the main decisions and deviations.
 Only the winning-reference correlation test \texttt{H24-B1} met all its thresholds among the five Experiment 24 tests.
-The Experiment 25 plan preceded its new analyses, after earlier results were known.
+We registered Experiment 25 after seeing the original estimates and the first Legal mask.
+The original PubMed interval already excluded $-0.005$ and the Legal interval included it.
+We therefore withdraw the plan's combined 0.05 family error claim.
+The loss tests are descriptive. Only the prospective downstream family uses a confirmatory 0.025 level.
 The supplied protocols are repository records.
 The replacement biomedical question pool contains 109,153 training chunks (44,163 MedMCQA and 64,990 PubMedQA) and 198,337 retained broad training chunks.
 Its screening removed 384 of 198,721 broad training blocks and 49 of 1,913 broad evaluation blocks.

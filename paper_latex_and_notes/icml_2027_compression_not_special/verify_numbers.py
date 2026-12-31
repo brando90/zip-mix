@@ -240,6 +240,14 @@ def verify_tex(tex: str, *, check_pdfs: bool = True, require_part_a_c2: bool = T
     ]:
         check_token("exp21_timing", tok)
 
+    # The abstract gives the observed wall-time range for the two trained targets.
+    wall = [obj["timing_sec"] for obj in (e21_lg_sc, e21_pm_sc)]
+    ratios = [m["gzip_max_wall_sec"] / m["dsir_wall_sec"] for m in wall]
+    check_token("exp21:abstract:wall", r"{:.1f}\text{{--}}{:.1f}\times".format(*sorted(ratios)))
+    for timing in wall + [e21_cd_sc["timing_sec"]]:
+        for field in ("gzip_max_wall_sec", "dsir_wall_sec", "tfidf_max_and_cent_wall_sec"):
+            check_token("exp21:wall:" + field, f"{timing[field]:.1f}")
+
     e21_anchors = {
         "U6_dsir_vs_doge": "(U6)",
         "U4_gzip_vs_doge": "(U4)",
@@ -397,9 +405,16 @@ def verify_tex(tex: str, *, check_pdfs: bool = True, require_part_a_c2: bool = T
         tokens = [f"{count:,}", f"{x.mean():+.6f}", f"[{lo:+.6f},{hi:+.6f}]",
                   "[{:+.6f},{:+.6f}]".format(*raw["target_clean_twoway_ci95"])]
         if label != "Legal repeat":
+            if f"{-lo:.5f}" not in tex.split(r"\end{abstract}")[0]:
+                errors.append("[MARGIN] abstract interval limit mismatch " + label)
             pvals.append(stats.ttest_1samp(x, -.005, alternative="greater").pvalue)
             tokens.append(f'{row["p_holm"]:.5f}')
         check_row(label, label + " &", tokens)
+    abstract = tex.split(r"\end{abstract}")[0]
+    if ("After seeing the original results" not in abstract or
+            "descriptive Holm-adjusted" not in abstract or
+            "withdraw the plan's combined 0.05 family error claim" not in tex):
+        errors.append("[MARGIN] conditional analysis disclosure missing")
     small, large = sorted(pvals)
     for r, p in zip(margin["primary"], pvals):
         adj = min(1., 2*small if p == small else max(large, 2*small))
@@ -477,6 +492,9 @@ def run_self_test(base_tex: str) -> None:
         ("margin_pubmed", "+0.001125", "+0.001205"),
         ("margin_legal", "-0.006220", "-0.000620"),
         ("margin_repeat", "-0.003151", "-0.003150"),
+        ("margin_disclosure", "After seeing the original results", "Before seeing the original results"),
+        ("abstract_limit", "0.00294 nats/token", "0.00419 nats/token"),
+        ("abstract_ratio", r"17.6\text{--}22.1", r"15.0\text{--}22.1"),
         ("margin_p", "0.01390", "0.11390"),
         ("broad_hits", "1,967/2,048", "2,048/2,048"),
         ("max_macro", "0.1438", "0.1400"),

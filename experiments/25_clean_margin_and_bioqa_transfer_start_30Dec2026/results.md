@@ -4,9 +4,9 @@
 
 **Status:** RUNNING (started 12-30-2026 18:29 CST)
 
-**Last updated:** 12-30-2026 18:55 CST
+**Last updated:** 12-30-2026 17:00 PST (19:00 CST)
 
-The cheaper lexical selector stayed within the chosen 0.005 nats/token loss tolerance on **one of two** targets. The Legal result still allows a useful compression benefit. The [registration](PREREG.md) at [daf1147](https://github.com/brando90/zip-mix/commit/daf1147) followed prior access to the unfiltered results and the primary Legal mask. This is an analysis of existing runs. The biomedical training study is separate.
+In the descriptive reanalysis, the cheaper lexical selector met the chosen 0.005 nats/token loss tolerance on **one of two** targets. The Legal result still allows a useful compression benefit. The [registration](PREREG.md) at [daf1147](https://github.com/brando90/zip-mix/commit/daf1147) followed prior access to the unfiltered results and the primary Legal mask. This is an analysis of existing runs. The biomedical training study is separate.
 
 | Phase | State | Evidence |
 |---|---|---|
@@ -26,7 +26,15 @@ Held-out negative log-likelihood in nats per token, gzip maximum minus the Data 
 | Legal | 901/1,024 | −0.002886 [−0.006220, +0.000448] | [−0.005616, −0.000186] | 0.07657 | 0.07657 | No |
 | Legal, hardware repeat | 901/1,024 | −0.003151 [−0.007584, +0.001282] | [−0.006614, −0.000242] | n/a | n/a | Descriptive |
 
-The one-sided null is a gzip advantage of at least 0.005 nats/token (about 0.5% perplexity). Holm correction covers the two primary targets at family level 0.025, reserving 0.025 for the downstream study. The largest lexical loss compatible with the paired intervals is 0.002942 on PubMed and 0.006220 on primary Legal. Both Legal two-way intervals favor gzip, while both paired intervals cross zero. The tolerance is a cost trade-off chosen for this study. Smaller gains remain possible.
+The one-sided null is a gzip advantage of at least 0.005 nats/token (about 0.5% perplexity). We compared the two Holm-adjusted p-values to 0.025. All reported intervals are unadjusted for multiplicity. The largest lexical loss compatible with the paired intervals is 0.002942 on PubMed and 0.006220 on primary Legal. Both Legal two-way intervals fall below zero, while both paired intervals cross zero. The bootstrap is a descriptive sensitivity analysis. With only five seeds and correlated blocks, it may understate uncertainty. The tolerance is a cost trade-off chosen for this study. Smaller gains remain possible.
+
+### Interpretation of the registration, 12-30-2026
+
+**Deviation from the planned error claim.** We withdraw the combined 0.05 family-error claim in the frozen protocol. The original unfiltered paired intervals already excluded −0.005 on PubMed and included it on Legal. Part A's estimates and adjusted p-values describe those data conditional on the analysis choices. They do not provide independent confirmation. Only the prospective downstream tests in B retain a confirmatory Holm family level of 0.025 under the test assumptions. The tolerance appeared in [Experiment 17 M1](../17_matched_granularity_and_baselines_start_25Dec2026/PREREG.md) and [Experiment 19 S3/S4](../19_nonrepeating_scaleup_125m_start_25Dec2026/PREREG.md) before this reanalysis. Both protocols used it for an earlier comparison.
+
+The [Experiment 21 checkpoint](../21_stratified_collisionfree_125m_start_26Dec2026/CKPT_exp21_22.md#2b-wave-2-derisking-execution-12-28-2026-1414-cst) already identified the 48 GB run as the hardware replication. The original 16 GB Legal run is primary. The new registration says “primary Legal” without spelling out the device. The five seeds are shared.
+
+[Light QA and resolutions](QA.md) record the changes to interpretation and reporting.
 
 ## Recovered cohorts and data checks
 

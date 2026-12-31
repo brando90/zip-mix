@@ -1,0 +1,24 @@
+# Experiment 25 Light QA, 12-30-2026
+
+**Doc link:** <https://github.com/brando90/zip-mix/blob/main/experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/QA.md>
+
+**1 model, 1 stage.** Stanford Claude Opus 5.5 reviewed [e95b8d7](https://github.com/brando90/zip-mix/commit/e95b8d7) read-only. The verdict was **fail on framing**. The reviewer reproduced the seed means, intervals, p-values and Holm decision, checked the downstream control and found no inference from incomplete cells. The reviewer did not rerun the full archive audit. Codex revised and retested the draft without a second model pass.
+
+| Finding | Resolution |
+|---|---|
+| Knowledge of the original results could determine the apparent threshold outcome | The abstract leads with unadjusted interval limits and discloses prior access. Section 6 and Appendix E explain the descriptive status and earlier predictions. |
+| The registered combined 0.05 family claim is unjustified | The results and Appendix E withdraw it. Only the prospective question study uses a confirmatory family level of 0.025 under the test assumptions. Registration at [daf1147](https://github.com/brando90/zip-mix/commit/daf1147) is unchanged. |
+| Confusing ordinary intervals with multiplicity-corrected tests | The abstract, Figure 5, Appendix D and report identify the unadjusted intervals. Only p-values receive the Holm adjustment. |
+| Primary Legal hardware was implicit | The [prior checkpoint](../21_stratified_collisionfree_125m_start_26Dec2026/CKPT_exp21_22.md) identifies the 48 GB run as a repeat. The 16 GB run is primary. |
+| Legal bootstrap sensitivity | Both percentile intervals are below zero. This is descriptive and uncertainty may be understated with five seeds. Both paired intervals cross zero. |
+| Wall-time ratio source | The two trained-target score manifests give 471.84/26.82 and 729.26/32.94 seconds. The paper’s 17.6–22.1× range uses these wall times. The verifier now checks them. |
+| Result time versus batch status | The first result landed at 16:34 Pacific ([c301bec](https://github.com/brando90/zip-mix/commit/c301bec)). The 16:53 Pacific base snapshot is later. |
+
+The [number verifier](../../paper_latex_and_notes/icml_2027_compression_not_special/verify_numbers.py) detected 29/29 mutations, including a reversal of prior access and changes to the headline timing range and loss limit. The main text ends on page eight of both PDFs. Impact and AI disclosure start on page nine. Rerun from the repository root with the commands below.
+
+```bash
+P=paper_latex_and_notes/icml_2027_compression_not_special
+python3 -B "$P/verify_numbers.py" --self-test
+HF_HUB_OFFLINE=1 python3 -m pytest -q -p no:langsmith experiments/{17,18,19,20,21,22,23,24,25}*/test_exp*.py "$P/test_anonymous_supplement.py"
+git diff --check
+```
