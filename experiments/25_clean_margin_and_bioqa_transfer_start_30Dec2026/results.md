@@ -4,7 +4,7 @@
 
 **Status:** RUNNING (started 12-30-2026 18:29 CST)
 
-**Last updated:** 12-31-2026 00:31 CST
+**Last updated:** 12-31-2026 01:13 CST
 
 In the descriptive reanalysis, the cheaper lexical selector met the chosen 0.005 nats/token loss tolerance on **one of two** targets. The Legal result still allows a useful compression benefit. The [registration](PREREG.md) at [daf1147](https://github.com/brando90/zip-mix/commit/daf1147) followed prior access to the unfiltered results and the primary Legal mask. This is an analysis of existing runs. The biomedical training study is separate.
 
@@ -51,7 +51,7 @@ The strict packed-block scan removed 242/44,405 MedMCQA chunks, 10/65,000 PubMed
 
 At 00:31 CST on 12-31-2026, [the census](results/census.json) recorded 20/25 training cells and 1/1 base evaluations complete. The five missing cells are `bioqa_50_dsir_tilt4x` on seeds 320–324. Five finite local batches started at 16:44 Pacific on 12-30-2026 on SNAP, host `mercury1`. The tmux sessions `zm25_320`, `zm25_321`, `zm25_322`, `zm25_323` and `zm25_324` own devices 4–8 respectively. These are direct foreground programs without Slurm job IDs or inference servers. Each batch logs its final process and device status. Active training must finish before release can be verified. No downstream contrast is computed from the incomplete set.
 
-The 20 completed cells passed the registered receipt checks: Qwen2.5-0.5B, Transformers 4.51.3, PyTorch 2.6.0+cu124, 29,999,104 tokens, zero repetition, and the frozen pool digest. The last-arm directories contain mixture records and no metrics files yet. Devices 4–8 remained at 99–100% utilization. The jobs release devices on exit. No server was started. New paid API spend was $0.00.
+The 20 completed cells passed the registered receipt checks: Qwen2.5-0.5B, Transformers 4.51.3, PyTorch 2.6.0+cu124, 29,999,104 tokens, zero repetition, and the frozen pool digest. The last-arm directories contain mixture records and no metrics files yet. At the 23:12 Pacific cutoff, logs showed step 914/1,831 on seeds 320, 321 and 323, and step 1,371/1,831 on seeds 322 and 324. Devices 4–8 remained at 98–100% utilization. Polling then stopped. The jobs release devices on exit. No server was started. New paid API spend was $0.00.
 
 The [training-only check](results/sanity.json) verified 25/25 schedules. The fixed-batch loss fell from 2.2004 to 0.1034 nats/token over 12 steps. Those weights were discarded. The manifest inherits the Experiment 23 preparation code name. This is the separately registered A4000 variant. No trained model comparison is available.
 
