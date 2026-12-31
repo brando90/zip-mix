@@ -51,3 +51,5 @@ The 68 tests named above passed. The older experiment suites contributed 252 pas
 Grok 4.7 (Cursor Ultra) independently checked the registration, final census, two-way intervals, paper, verifier and report at staged tree `282490a14de5326be7173cee6b1c70a60a743045`. Codex prepared the changes. Automated Claude work was on hold. Light review, 1 model, 1 stage. Verdict PASS_WITH_FIXES with zero critical issues.
 
 The reviewer confirmed 25/25 plus base, the 1.173-point gain and the missed 1.5-point threshold. The coordinator corrected the assessment and checkpoint that still described 20/25 as current and changed the documentation from 29 to 31 negative tests. The historical snapshot remains dated. The suite passed 68 tests and all 31 mutations were detected. See [results](results.md).
+
+The [anonymous supplement](../../paper_latex_and_notes/icml_2027_compression_not_special/icml2027_anonymous_supplement.zip) was rebuilt from committed source `28e4b570b57058223bec8bdfab5c1992244566dd`. Its offline replay, privacy scan of 1,966 entries and ZIP integrity check passed. SHA-256 `5da2b52ce8eff7cbae04856216914e5c8dc9c0f3beea966d30177299241ed98e`.
