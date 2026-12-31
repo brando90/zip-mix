@@ -1,7 +1,7 @@
 # Experiment 25 checkpoint, 12-30-2026
 
 Created: 12-30-2026 18:29 CST
-Last updated: 12-30-2026 18:47 CST
+Last updated: 12-30-2026 18:55 CST
 
 ## Goal
 Bound the clean loss gap and test downstream sensitivity on biomedical questions.
@@ -21,11 +21,15 @@ None.
 12-30-2026 18:42 CST -- New 109,153-chunk pool scored on CPU. Next stage uses verified copies and identical framework versions.
 12-30-2026 18:47 CST -- Training launched after all 25 schedules and the training-only check passed.
 
+12-30-2026 18:55 CST -- Base recovered. Local census matches the remote output byte for byte.
+
 ## Biomedical transfer jobs
 
-At 18:47 CST on 12-30-2026, [the census](results/census.json) recorded 0/25 training cells and 0/1 base evaluations complete. Five finite local batches started at 18:44 CST on SNAP, host `mercury1`. The tmux sessions `zm25_320`, `zm25_321`, `zm25_322`, `zm25_323` and `zm25_324` own devices 4–8 respectively. Seed 320 evaluates the base before training. These are direct foreground programs without Slurm job IDs or inference servers. Each batch logs its final process and device status. Active training must finish before release can be verified.
+At 18:53 CST on 12-30-2026, [the census](results/census.json) recorded 0/25 training cells and 1/1 base evaluations complete. Five finite local batches started at 18:44 CST on SNAP, host `mercury1`. The tmux sessions `zm25_320`, `zm25_321`, `zm25_322`, `zm25_323` and `zm25_324` own devices 4–8 respectively. Seed 320 evaluated the base before training. All five first-arm training programs were active at the snapshot. These are direct foreground programs without Slurm job IDs or inference servers. Each batch logs its final process and device status. Active training must finish before release can be verified.
 
 The [training-only check](results/sanity.json) verified 25/25 schedules. The fixed-batch loss fell from 2.2004 to 0.1034 nats/token over 12 steps. Those weights were discarded. The manifest inherits the Experiment 23 preparation code name. This is the separately registered A4000 variant. No trained model comparison is available.
+
+The unmodified Qwen2.5-0.5B model scored **40.1717% biomedical** and **37.8130% general** macro accuracy. Higher is better. Equal-weight benchmark means use PubMedQA 587/1,000, MedMCQA 294/1,000 and MMLU biomedical 353/1,089, then ARC-Challenge 373/1,172 and HellaSwag 438/1,000. Held-out loss was 2.387016 nats/token on 1,024 target blocks and 2.374116 on 1,864 broad blocks, lower is better. This single base evaluation has no training-seed interval. [Metrics](results/runs/base_unmodified/metrics.json), [per-item correctness](results/runs/base_unmodified/downstream_preds.npz) and [per-block losses](results/runs/base_unmodified/heldout_nll.npz) reproduce the census locally.
 
 Run this on the training host to collect all finished cells without changing the training runs.
 

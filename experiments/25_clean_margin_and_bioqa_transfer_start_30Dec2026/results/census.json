@@ -3,7 +3,6 @@
   "n_training": 0,
   "n_planned": 25,
   "missing": [
-    "base_unmodified",
     "tokprop_5pct_seed320",
     "bioqa_50_flat_seed320",
     "bioqa_50_gzip_max_tilt4x_seed320",
@@ -30,6 +29,27 @@
     "bioqa_50_tfidf_cent_tilt4x_seed324",
     "bioqa_50_dsir_tilt4x_seed324"
   ],
-  "completed": {},
+  "completed": {
+    "base_unmodified": {
+      "status": "complete",
+      "arm": "base_unmodified",
+      "model_id": "Qwen/Qwen2.5-0.5B",
+      "pool_manifest_sha256": "f2cf6ef98473052eb9b5b2b4b493c35e835497a394ac2bf8473acae817152286",
+      "nll_reduction_dtype": "model",
+      "transformers_version": "4.51.3",
+      "torch_version": "2.6.0+cu124",
+      "target_nll_mean": 2.3870162963867188,
+      "broad_nll_mean": 2.374115645118026,
+      "downstream": {
+        "pubmedqa": 58.7,
+        "medmcqa": 29.4,
+        "mmlu_biomedical": 32.4151,
+        "arc_challenge": 31.8259,
+        "hellaswag": 43.8,
+        "biomedical_macro_pp": 40.1717,
+        "general_macro_pp": 37.813
+      }
+    }
+  },
   "decision": null
 }

@@ -1,36 +1,47 @@
-# Experiment 21 Results: Stratified, Collision-Free 124.0M Non-Repeating Scale-Up (`12-27-2026`)
+# Experiment 21 — Stratified selection with 124 million parameters, 12-30-2026
 
-**Status: 100% COMPLETE (`50/50` runs, `0` failed, `exact_domain_count_parity_across_arms = true`, `repetition_rate = 0.0` on all 50 runs).**
-- **PubMed (`25/25` runs):** Completed on Sherlock 48/80GB GPU (`57181755`, 5 fresh seeds `210–214`). Receipt: [`results/pubmed_analysis.json`](results/pubmed_analysis.json).
-- **Legal (`legal_patent`, `25/25` runs):** Completed on `mercury2` 16 GB RTX A4000 GPUs (`--batch-size 64 --grad-accum 4`, exact effective batch size parity, 5 fresh seeds `210–214`; Sherlock `57224967` superseded). Receipt: [`results/legal_patent_analysis.json`](results/legal_patent_analysis.json).
-- **Pre-registration:** Committed before running in `9a4bd5d` ([`PREREG.md`](PREREG.md)). Unit tests (`4/4` passing): [`test_exp21.py`](test_exp21.py). Pool & scoring receipts: [`results/pool_manifest.json`](results/pool_manifest.json), [`results/pubmed_score_manifest.json`](results/pubmed_score_manifest.json), [`results/legal_patent_score_manifest.json`](results/legal_patent_score_manifest.json).
+**Doc link:** <https://github.com/brando90/zip-mix/blob/main/experiments/21_stratified_collisionfree_125m_start_26Dec2026/results.md>
 
-## 1. Headline Verdict Across Both Targets (`50/50` Runs, `124.0M` GPT-2, `200.0M` Non-Repeating Tokens/Run)
+**Status:** COMPLETE for the two registered targets. The later Code split has no training result.
 
-1. **Pre-registered `2/2`-target decision rule decisively falsifies compression (`0/2` targets clear the paired-$t_4$ bar vs collision-free DSIR):**
-   - **PubMed (`U3 = gzip_max − dsir`):** **`+0.00092`** (collision-free DSIR ranks **#1 overall** at `3.07347` vs `3.07439` gzip; two-way 95% CI `[-0.0019, +0.0039]`, paired $t_4$ `[-0.0032, +0.0050]`, `3/2`) at **`708.4×` lower CPU core-second cost** (`32.94s` wall vs `23,336.4` core-s).
-   - **Legal (`U3 = gzip_max − dsir`):** **`-0.00335`** (`4/1` seeds; two-way 95% CI `[-0.0061, -0.0007]`, **paired $t_4$ 95% CI `[-0.0068, +0.0001]` crosses zero**) at **`563.0×` higher CPU core-second cost** (`26.82s` wall vs `15,098.8` core-s in committed `legal_patent_score_manifest.json`).
-   - Across both targets, Exp. 19's apparent `-0.0067` gzip win over DSIR was a **10k-bucket hash-collision artifact**: once DSIR uses exact `50,257` unigrams + `131,072` separate bigrams, the mean target-NLL difference between gzip and DSIR across PubMed and Legal is a negligible `-0.0012` nats/token.
-2. **Within-domain tilting survives `0%` repetition decisively on `2/2` targets (`5/0` seeds each):**
-   - **PubMed:** `dsir − doge = -0.02232` (`5/0`, $t_4$ `[-0.0258, -0.0189]`), `gzip − doge = -0.02140` (`5/0`, $t_4$ `[-0.0261, -0.0167]`), `tfidf_cent − doge = -0.01889` (`5/0`, $t_4$ `[-0.0225, -0.0153]`).
-   - **Legal:** `gzip − doge = -0.01932` (`5/0`, $t_4$ `[-0.0225, -0.0162]`), `dsir − doge = -0.01598` (`5/0`, $t_4$ `[-0.0205, -0.0115]`), `tfidf_cent − doge = -0.00860` (`5/0`, $t_4$ `[-0.0127, -0.0045]`).
-   - Both DSIR and gzip clear the pre-registered `-0.010` threshold on `2/2` targets.
-3. **Target-dependent broad-NLL behavior at `0%` repetition:** On PubMed, broad NLL *improves* for gzip (`-0.00384`) and TF-IDF centroid (`-0.00848`, `5/0`, best broad NLL overall) while DSIR is `+0.00274`; on Legal, broad NLL *modestly worsens* for gzip (`+0.00684`, `0/5`) and DSIR (`+0.00810`, `0/5`), while TF-IDF centroid remains neutral (`-0.00020`, `2/3`).
-4. **Why `chunk_tfidf_max` struggles at 50k-vocab 512-token scale:** Sparse max-over-64 cosine collapses on PubMed (`U5 = +0.00038`, `1/4`) and delivers only `-0.00532` on Legal (`U1 = -0.01400`, `5/0`), confirming that lexical aggregation and hash-table sizing matter far more than compression.
+**Last updated:** 12-30-2026 18:49 CST
 
-## 2. PubMed (`25/25` Runs, `5` Fresh Seeds `210–214`, `1,024` Target / `2,048` Broad Blocks, NLL in nats/token, ↓ Better)
+On the original held-out splits, gzip and the lexical selector each improved target loss over flat within-domain sampling for all five paired seeds on both targets. Gzip failed the [registered](PREREG.md) comparison against the best lexical method on **both** targets. The intervals still allow a small gzip advantage on Legal.
+
+| Phase | State | Evidence |
+|---|---|---|
+| Primary, 12-27-2026 | DONE | [PubMed](results/pubmed_analysis.json) 25/25 and [Legal](results/legal_patent_analysis.json) 25/25, seeds 210–214 |
+| Legal hardware repeat | DONE | [25/25, the same five seeds](results/legal_patent_analysis_sherlock.json) |
+| Code split and scoring, 12-29-2026 | DONE | [Original 1.5 million scores](results/code_qa_score_manifest.json), [corrected broad split](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/results/code_split.json) |
+| Code training | PENDING | Outside the original two-target design. Experiment 25 audited the inputs only. |
+
+## 1. What the comparison measures
+
+Each of the 50 primary runs used 390,592 distinct row indices from the [1,500,000-chunk pool](results/pool_manifest.json), or 199,983,104 tokens at 512 tokens per chunk. Within a seed, all five methods used identical domain counts from Domain Reweighting with Generalization Estimation (DoGE). The baseline samples uniformly within each domain. The alternatives tilt selection toward higher scores. Data Selection with Importance Resampling (DSIR) here uses 50,257 exact unigrams and **131,072 hashed bigram bins** with smoothing 0.01. Bigrams can collide. TF-IDF denotes term frequency–inverse document frequency.
+
+Sections 2 and 3 retain the original evaluation sets. Lower held-out negative log-likelihood (NLL) in nats per token is better. Differences subtract the second named method from the first. Arm deltas subtract DoGE. The two 95% confidence intervals use a paired Student test across five seeds (4 degrees of freedom) and a 20,000-draw bootstrap over seeds and blocks. Blocks may share documents. The original decision required both intervals to favor gzip on both targets. U7 was added after [registration at 9a4bd5d](https://github.com/brando90/zip-mix/commit/9a4bd5d).
+
+[PubMed](results/pubmed_score_manifest.json) and [Legal](results/legal_patent_score_manifest.json) timings are single wall-clock measurements, excluding training and the DoGE proxy. TF-IDF computes maximum and centroid scores together. Nominal gzip worker-seconds divided by DSIR wall seconds gave the earlier 708.4× and 563.0× ratios. These are resource estimates. Elapsed times are shown below.
+
+### Follow-up after overlap filtering, 12-30-2026
+
+[Experiment 25](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/results.md) registered a new tolerance analysis after the original results and first Legal mask were known. Gzip minus DSIR on held-out target loss was +0.001125 nats/token on PubMed (1,012/1,024 blocks, paired 95% interval [−0.002942, +0.005192]) and −0.002886 on Legal (901/1,024 blocks, [−0.006220, +0.000448]). The [one-sided tests](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/results/margins.json) excluded a gzip advantage of 0.005 nats/token or more only on PubMed (Holm-adjusted p = 0.01390 and 0.07657, respectively, family threshold 0.025). Five of 64 Legal development blocks also matched training. Post-training evaluation masks cannot reverse their influence on selection.
+
+The earlier [Experiment 19](../19_nonrepeating_scaleup_125m_start_25Dec2026/results.md) changed the pool, draw fraction, stratification, feature representation and smoothing together relative to this study. Its difference in loss has no single identified cause.
+
+## 2. PubMed, 25/25 runs on 1,024 target and 2,048 broad evaluation blocks
 
 ### Arm Means
 
-| Arm (exact DoGE `domain_counts_trained`, `0.0%` rep.) | Target NLL (Δ DoGE) | Broad NLL (Δ DoGE) | Scoring Cost (1.5M chunks) |
+| Arm (exact DoGE `domain_counts_trained`, `0.0%` rep.) | Target NLL (Δ DoGE) | Broad NLL (Δ DoGE) | Scoring wall time (1.5M chunks) |
 |---|---:|---:|---:|
-| **`doge_chunk_dsir_tilt4x`** (50k uni + 131k bi) | **3.07347 (−0.02232)** | 3.07338 (+0.00274) | **32.9 s** (`1×`) |
-| `doge_chunk_gzip_max_tilt4x` | 3.07439 (−0.02140) | 3.06681 (−0.00384) | 23,336.4 core-s (**`708.4×`**) |
-| `doge_chunk_tfidf_centroid_tilt4x` | 3.07690 (−0.01889) | **3.06217 (−0.00848)** | 114.4 s (`3.5×`; `204.1×` cheaper than gzip) |
-| `doge` (flat per-domain stratified) | 3.09579 (+0.00000) | 3.07065 (+0.00000) | 0 s |
+| **`doge_chunk_dsir_tilt4x`** (exact unigrams, hashed bigrams) | **3.07347 (−0.02232)** | 3.07338 (+0.00274) | **32.9 s** (`1×`) |
+| `doge_chunk_gzip_max_tilt4x` | 3.07439 (−0.02140) | 3.06681 (−0.00384) | 729.26 s |
+| `doge_chunk_tfidf_centroid_tilt4x` | 3.07690 (−0.01889) | **3.06217 (−0.00848)** | 114.4 s |
+| `doge` (flat per-domain stratified) | 3.09579 (+0.00000) | 3.07065 (+0.00000) | No within-domain scoring |
 | `doge_chunk_tfidf_max_tilt4x` | 3.09617 (+0.00038) | 3.07689 (+0.00624) | 114.4 s |
 
-### Pre-Registered Contrasts (`U1–U7`, `A − B` in nats/token, Negative Favors A)
+### Registered contrasts U1–U6 and additional comparison U7
 
 | ID | Contrast (`A − B`) | Target Mean | Two-Way 95% CI | Paired $t_4$ 95% CI | Seeds (`−/+`) | Broad Mean |
 |---|---|---:|---|---|---:|---:|
@@ -42,19 +53,19 @@
 | `U6` | `dsir − doge` | **−0.02232** | `[−0.0250, −0.0197]` | `[−0.0258, −0.0189]` | 5/0 | +0.00274 |
 | `U7` | `tfidf_cent − doge` | **−0.01889** | `[−0.0218, −0.0165]` | `[−0.0225, −0.0153]` | 5/0 | −0.00848 |
 
-## 3. Legal (`legal_patent`, `25/25` Runs, `5` Fresh Seeds `210–214`, `1,024` Target / `2,048` Broad Blocks, NLL in nats/token, ↓ Better)
+## 3. Legal, 25/25 runs on 1,024 target and 2,048 broad evaluation blocks
 
 ### Arm Means
 
-| Arm (exact DoGE `domain_counts_trained`, `0.0%` rep.) | Target NLL (Δ DoGE) | Broad NLL (Δ DoGE) | Scoring Cost (1.5M chunks, Sherlock / mercury2) |
+| Arm (exact DoGE `domain_counts_trained`, `0.0%` rep.) | Target NLL (Δ DoGE) | Broad NLL (Δ DoGE) | Scoring wall time (1.5M chunks) |
 |---|---:|---:|---:|
-| **`doge_chunk_gzip_max_tilt4x`** | **2.85380 (−0.01932)** | 3.11136 (+0.00684) | 15,098.8 core-s (**`563.0×`**) |
-| `doge_chunk_dsir_tilt4x` (50k uni + 131k bi) | 2.85714 (−0.01598) | 3.11263 (+0.00810) | **26.8 s** (`1×`) |
-| `doge_chunk_tfidf_centroid_tilt4x` | 2.86452 (−0.00860) | **3.10432 (−0.00020)** | 80.0 s (`188.7×` cheaper than gzip) |
+| **`doge_chunk_gzip_max_tilt4x`** | **2.85380 (−0.01932)** | 3.11136 (+0.00684) | 471.84 s |
+| `doge_chunk_dsir_tilt4x` (exact unigrams, hashed bigrams) | 2.85714 (−0.01598) | 3.11263 (+0.00810) | **26.8 s** (`1×`) |
+| `doge_chunk_tfidf_centroid_tilt4x` | 2.86452 (−0.00860) | **3.10432 (−0.00020)** | 80.0 s |
 | `doge_chunk_tfidf_max_tilt4x` | 2.86780 (−0.00532) | 3.10986 (+0.00534) | 80.0 s |
-| `doge` (flat per-domain stratified) | 2.87312 (+0.00000) | 3.10452 (+0.00000) | 0 s |
+| `doge` (flat per-domain stratified) | 2.87312 (+0.00000) | 3.10452 (+0.00000) | No within-domain scoring |
 
-### Pre-Registered Contrasts (`U1–U7`, `A − B` in nats/token, Negative Favors A)
+### Registered contrasts U1–U6 and additional comparison U7
 
 | ID | Contrast (`A − B`) | Target Mean | Two-Way 95% CI | Paired $t_4$ 95% CI | Seeds (`−/+`) | Broad Mean |
 |---|---|---:|---|---|---:|---:|
@@ -66,18 +77,16 @@
 | `U6` | `dsir − doge` | **−0.01598** | `[−0.0193, −0.0124]` | `[−0.0205, −0.0115]` | 5/0 | +0.00810 |
 | `U7` | `tfidf_cent − doge` | **−0.00860** | `[−0.0118, −0.0054]` | `[−0.0127, −0.0045]` | 5/0 | −0.00020 |
 
-### Cross-Hardware Legal Replication (`25/25` Runs on 48 GB L40S GPUs, Native `batch_size = 64`, [`results/legal_patent_analysis_sherlock.json`](results/legal_patent_analysis_sherlock.json))
+### Same-seed hardware repeat
 
-- Re-running all 5 Legal seeds (`210–214`) × 5 arms natively at `batch_size = 64` (without gradient accumulation) reproduces `U3 = gzip_max − dsir = −0.00333` nats/token (`4/1` seeds, paired $t_4$ `[−0.0080, +0.0013]` crossing zero, matching the 16 GB 4× grad-accum mean `−0.00335` to `0.00002` nats/token), while smaller lexical-tilt edges (`U7 = −0.0042`, $t_4$ `[−0.0088, +0.0005]`; `U5 = −0.0044`, $t_4$ `[−0.0094, +0.0007]`) lose $t_4$ significance under `bf16`/TF32 reduction-order variance.
+The primary PubMed job used 48/80 GB devices. Primary Legal used 16 GB devices and four accumulation steps per batch of 64. The [48 GB Legal repeat](results/legal_patent_analysis_sherlock.json) used a native batch of 64. It completed 25/25 cells on seeds 210–214 and adds no independent seeds. Gzip minus DSIR was −0.00333 nats/token (4/5 seeds favored gzip, paired 95% interval [−0.0080, +0.0013]). U7 was −0.0042 [−0.0088, +0.0005] and U5 was −0.0044 [−0.0094, +0.0007]. This comparison does not isolate the effects of numerical precision or hardware.
 
-## 4. Third Target (`code_qa`) Globally Decontaminated Split & 1.5M-Chunk Scoring (`12-29-2026`)
+## 4. Additional Code split and scoring, 12-29-2026
 
-- **Split manifest ([`results/code_qa_split_manifest.json`](results/code_qa_split_manifest.json)):** `3,200` standalone-document `Github` + `StackExchange` blocks from tail Pile shards `29..10` (zero cross-document buffer bleed) scanned against all `1,500,000` training chunks (`0` exact hits, `937` 13-gram hits dropped, `101` dev-vs-eval 13-gram/doc overlaps dropped) $\to$ `64` dev blocks, `1,024` eval target blocks, `2,048` eval broad blocks with **`verified_train_overlap_in_retained = 0`** and **`verified_global_dev_eval_overlap = 0`** (`48.02 s`).
-- **Scoring manifest ([`results/code_qa_score_manifest.json`](results/code_qa_score_manifest.json), `1,500,000` chunks, `24` CPU workers):**
-  - Collision-free DSIR (`50,257` exact unigrams + `131,072` separate bigrams, $\alpha = 0.01$): **`22.30 s`** wall (`1.0×`).
-  - Sparse TF-IDF (`chunk_tfidf_max` + `chunk_tfidf_centroid`): **`91.14 s`** wall (`4.1×` DSIR wall).
-  - `chunk_gzip_max`: **`569.21 s`** wall (**`25.5×`** DSIR wall, **`6.2×`** TF-IDF wall; **`13,661.1`** nominal core-s = **`612.7×`** DSIR, **`149.9×`** TF-IDF).
-  - 100k-subsample Spearman rank correlations: `tfidf_max_vs_dsir = 0.7209`, `gzip_vs_dsir = 0.6352`, `gzip_vs_tfidf_max = 0.4817`, `gzip_vs_tfidf_cent = 0.3571`.
-- **Stage 3 (`code_qa` 25-run 124.0M GPU training, seeds `210–214`):** Staged on shared DFS `/dfs/scratch0/brando9/zipmix_icml2027/pool_1p5m/` ready to launch as soon as 1 GPU frees up (`0/44` SNAP GPUs currently idle; Sherlock `gpu` QOS at `100/100`).
+The [original split](results/code_qa_split_manifest.json) screened 3,200 single-document GitHub and StackExchange candidates against training. It dropped 937 candidates with shared 13-word sequences and 101 for document or 13-word overlap with development. The development and target sets retained 64 and 1,024 blocks, respectively. The original overlap checks did **not** cover the inherited 2,048 broad blocks.
 
-**TLDR-end:** [zip-mix: Exp 21 stratified collision-free 124M scale-up] Completed `50/50` primary runs + `25/25` Legal cross-hardware replication (`chunk_gzip_max` clears `0/2` paired-$t_4$ targets vs. collision-free DSIR at `563–708×` higher core-second cost while within-domain tilting wins `5/0` seeds on both targets), and completed globally zero-overlap `code_qa` split + `1.5M`-chunk scoring (`612.7×` core-s / `25.5×` wall costlier for gzip).
+[Experiment 25's separate audit](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/results/code_split.json) verified the frozen source files and score hashes. It removed 81/2,048 broad blocks sharing 13 words with training. There were no exact training-row hits or additional development hits. The corrected broad set contains 1,967 blocks. The unfiltered file remains available for sensitivity checks.
+
+The [original scores](results/code_qa_score_manifest.json) took 22.30 seconds for DSIR, 91.14 seconds for both TF-IDF scores and 569.21 seconds for gzip with 24 workers (25.5× DSIR elapsed time). On the 100,000-row subsample, Spearman correlations were 0.6352 for gzip versus DSIR, 0.4817 for gzip versus maximum TF-IDF and 0.3571 for gzip versus centroid TF-IDF. These are scoring results only.
+
+**TLDR-end:** [zip-mix: Experiment 21] All 50 primary and 25 same-seed repeat runs finished. The two-target gzip criterion failed. A useful improvement on Legal remains possible.

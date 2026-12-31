@@ -1,20 +1,28 @@
-# Experiment 22 Results: Powered Native-Tokenized Qwen2.5-0.5B Continual Pretraining (`12-28-2026`)
+# Experiment 22 — Native-token continual pretraining of Qwen2.5-0.5B, 12-30-2026
 
-**Status: 100% COMPLETE (`15/15` CPT runs + `base_unmodified`, `0` failed, `0.0%` within-run chunk repetition, `59,998,208` exact native Qwen2.5 tokens/run).**
-- **Hardware & Environment:** Completed on `mercury2` 16 GB RTX A4000 GPUs (`--micro-batch 4 --grad-accum 8`, exact effective batch size `32` parity with Sherlock; Sherlock job `57224970` failed on `datasets 2.14.4` glob bug and was superseded). Final 3 `seed 311` arms ran offline under `transformers==4.51.3` after verifying bit-for-bit `0.000000` NLL parity against `base_unmodified/heldout_nll.npz`.
-- **Receipts:** [`results/analysis.json`](results/analysis.json), [`results/qwen_pool_manifest.json`](results/qwen_pool_manifest.json), [`PREREG.md`](PREREG.md), [`test_exp22.py`](test_exp22.py) (`2/2` pytest pass).
+**Doc link:** <https://github.com/brando90/zip-mix/blob/main/experiments/22_powered_cpt_positive_control_start_26Dec2026/results.md>
 
-## 1. Headline Verdict (`Qwen/Qwen2.5-0.5B`, `60.00M` Exact Native Qwen2.5 Tokens/Run, `3` Fresh Seeds `310–312`, `5,261` Downstream Items)
+**Status:** COMPLETE, 15/15 training cells plus the unmodified base. Framework provenance is partial.
 
-1. **Massive NLL positive control (`P0`: `100%` PubMed vs `20%` PubMed):**
-   - `token_proportional` (20% PubMed / 80% broad) reduces PubMed NLL from `2.3906 → 2.2876` (`-0.1030`) and broad NLL from `2.3716 → 2.2090` (`-0.1626`), lifting biomedical macro accuracy from `40.00% → 40.74%` (`+0.74` pp: MMLU-Biomedical `+1.41` pp, MedMCQA `+0.73` pp, PubMedQA `+0.07` pp).
-   - `target_only_flat` (100% PubMed) lowers PubMed NLL by a further **`-0.02992` nats/token** vs `token_proportional` (two-way 95% CI `[-0.03104, -0.02882]`) at a heavy broad-NLL forgetting cost (`+0.18620` nats/token, `2.3952` vs `2.2090`), yet **does not further improve zero-shot biomedical MCQ accuracy** (`40.27%` vs `40.74%`, pooled `-0.46` pp `[-1.26, +0.33]`), showing that raw-text continual pretraining saturates zero-shot MCQ gains at `20%` target mix while `100%` PubMed induces format/general-distribution shift.
-2. **Zero practical advantage for compression within the `100%` PubMed regime (`P1`, `P2`, `P3a–c`):**
-   - On PubMed NLL, all three $4\times$ within-domain tilts sit within **`< 0.0007` nats/token** of `target_only_flat` (`40×` smaller than `P0 = -0.02992`): `P2` (`gzip − dsir`) = `-0.00049` (`[-0.00096, -0.00002]`), `P1` (`gzip − tfidf_max`) = `-0.00071` (`[-0.00118, -0.00024]`), `P3b` (`gzip − flat`) = `-0.00065`.
-   - On **biomedical MCQ accuracy (`3,089` items)**, **`target_only_gzip_max_tilt4x` (`39.47%`) ranks LAST of all 5 arms** (`-0.79` pp vs `target_only_flat` `[-1.83, +0.06]`; `-0.35` pp vs `dsir` `[-1.01, +0.32]`; `-0.33` pp vs `tfidf_max` `[-1.04, +0.31]`), while **collision-free DSIR (`39.82%`) and TF-IDF max (`39.81%`) both numerically edge out gzip at `830×` and `210×` lower CPU core-second scoring cost** (`6.08s` / `23.99s` vs `5,043.6` core-s on `294,420` native Qwen PubMed chunks).
-   - On **general retention (`2,172` items: ARC-Challenge + HellaSwag)**, all scorer contrasts straddle zero within `±0.3` pp.
+**Last updated:** 12-30-2026 18:49 CST
 
-## 2. Arm Means (`3` Fresh Seeds `310–312`, `1,024` Target / `1,913` Broad Native Qwen Blocks; Accuracy in %, ↑ Better; NLL in nats/token, ↓ Better)
+Training on 100% instead of 20% PubMed lowered held-out target loss by 0.02994 nats per token but gave no clear gain in biomedical multiple-choice accuracy. **Use Section 4 for the revised primary comparison.** The original results in Sections 2–3 precede the seed-311 rerun.
+
+| Phase | State | Evidence |
+|---|---|---|
+| Initial 15 cells and base, 12-28-2026 | DONE | [Original results](results/analysis.json), mixed environment reported for seed 311 |
+| Replace five seed-311 cells and base, 12-29-2026 | DONE | [Revised results](results/analysis_clean_seed311.json), still three independent training seeds |
+| Later sensitivity analysis, 12-30-2026 | DONE | [Experiment 25 overlap audit](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/results/audit.json) and [software records](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/results/exp22_provenance.json) |
+
+## 1. Design and limitations
+
+Each of five arms used seeds 310–312 and 59,998,208 native tokens per run. The [pool](results/qwen_pool_manifest.json) contained 294,420 PubMed and 198,721 broad training chunks, 64 development blocks, 1,024 target and 1,913 broad evaluation blocks. The [registration](PREREG.md) anticipated about 950,000 broad chunks, 2,048 broad evaluation blocks and a 151,936-entry vocabulary. The tokenizer exposed 151,665 entries. The training run used a microbatch of four and eight accumulation steps, preserving the planned effective batch of 32.
+
+Lower negative log-likelihood (NLL) in nats per token and higher accuracy are better. Differences subtract the second named arm from the first. P0 compares 100% flat PubMed with 20% PubMed plus 80% broad text. Other contrasts compare selection methods within 100% PubMed. DSIR denotes the Data Selection with Importance Resampling adaptation with exact unigrams and 131,072 hashed bigram bins. TF-IDF denotes term frequency–inverse document frequency. Scoring the 294,420 PubMed chunks took 157.61 seconds for gzip, 6.08 for DSIR and 23.99 for TF-IDF in a single timing run. The earlier 830× ratio compares nominal gzip worker-seconds with DSIR wall time. Gzip took 25.9× as long by elapsed time.
+
+The primary biomedical macro gives equal weight to PubMedQA (1,000), MedMCQA (1,000) and MMLU-Biomedical (1,089). General macro averages ARC-Challenge (1,172) and HellaSwag (1,000). Accuracy differences use percentage points (pp). The secondary pooled analysis weights all items in each group equally. Two-way 95% confidence intervals resample seeds and blocks or items with 20,000 draws, stratifying by benchmark for macro accuracy. Paired Student intervals use the three seed differences (2 degrees of freedom).
+
+## 2. Original arm means on 1,024 target and 1,913 broad evaluation blocks, 12-28-2026
 
 | Arm (`59,998,208` exact native Qwen2.5 tokens, `0.0%` rep.) | Tgt NLL | Brd NLL | PubMedQA | MedMCQA | MMLU-Bio | **Bio Macro** | ARC-C | HellaSwag | **Gen Macro** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -25,7 +33,7 @@
 | `target_only_tfidf_max_tilt4x` (100% PM) | 2.2577 | 2.3960 | 56.87 | 29.23 | 33.33 | 39.81 | 30.69 | 44.67 | 37.68 |
 | `target_only_dsir_tilt4x` (100% PM) | 2.2575 | 2.3958 | 56.97 | 29.03 | 33.46 | 39.82 | 30.97 | 44.50 | 37.74 |
 
-## 3. Pre-Registered Contrasts (`P0–P3c`, `A − B`; NLL Negative Favors A; Pooled Accuracy pp Positive Favors A; Two-Way 95% CIs)
+## 3. Original item-pooled contrasts with two-way 95% intervals
 
 | ID | Contrast (`A − B`) | Tgt NLL Δ (95% CI) | Brd NLL Δ | Bio Pooled Δ pp (95% CI) | Gen Pooled Δ pp (95% CI) |
 |---|---|---:|---:|---:|---:|
@@ -36,11 +44,11 @@
 | `P3b` | `gzip_max − flat` | −0.00065 `[−0.00113, −0.00017]` | +0.00064 | −0.79 `[−1.83, +0.06]` | −0.09 `[−0.58, +0.40]` |
 | `P3c` | `dsir − flat` | −0.00016 `[−0.00065, +0.00033]` | +0.00062 | −0.44 `[−1.13, +0.23]` | −0.29 `[−1.00, +0.35]` |
 
-## 4. Clean Within-Seed Single-Environment Seed-311 Resolution (`12-28-2026` / `12-29-2026` Harvest; [`results/analysis_clean_seed311.json`](results/analysis_clean_seed311.json))
+## 4. Primary macro comparison after rerunning seed 311, 12-29-2026
 
-In the initial receipt ([`results/analysis.json`](results/analysis.json), preserved unchanged), Seed 311's `token_proportional` and `target_only_flat` arms ran under `transformers==5.27.1` while its three tilted arms ran offline under `transformers==4.51.3`. To eliminate that mid-seed `transformers` switch completely, all **5 arms + `base_unmodified` for Seed 311** were rerun inside one uniform pinned offline environment (`torch==2.6.0+cu124`, `transformers==4.51.3`, `datasets==3.6.0`, `--micro-batch 4 --grad-accum 8`) on `mercury2` GPU 4, so every within-seed paired contrast $D_s = Y_{A,s} - Y_{B,s}$ across `s in {310, 311, 312}` (`15/15` runs) is strictly single-environment paired:
+The original log describes a Transformers version change within seed 311. The [replacement records](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/results/exp22_provenance.json) show Transformers 4.51.3 and PyTorch 2.6.0+cu124 on **five of fifteen** training cells, all from seed 311, plus the base. All ten records from seeds 310 and 312 lack both versions. No record specifies the original loss reduction precision. Pairing is by seed. A common software environment across all cells cannot be verified.
 
-| Arm (Clean-Paired `15/15` Runs) | Tgt NLL | Brd NLL | PubMedQA | MedMCQA | MMLU-Bio | **Bio Macro (%)** | ARC-C | HellaSwag | **Gen Macro (%)** |
+| Arm (15/15 runs with seed 311 replaced) | Tgt NLL | Brd NLL | PubMedQA | MedMCQA | MMLU-Bio | **Bio Macro (%)** | ARC-C | HellaSwag | **Gen Macro (%)** |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `base_unmodified` (`tf 4.51.3`) | 2.3906 | 2.3716 | 58.70 | 29.40 | 32.42 | 40.17 | 31.83 | 43.80 | 37.81 |
 | `token_proportional` (`20%` PM) | 2.2876 | **2.2090** | **58.17** | **30.23** | **33.76** | **40.72** | **31.23** | 44.37 | 37.80 |
@@ -49,7 +57,7 @@ In the initial receipt ([`results/analysis.json`](results/analysis.json), preser
 | `target_only_tfidf_max_tilt4x` | 2.2577 | 2.3960 | 56.63 | 29.23 | 33.36 | 39.74 | 30.75 | 44.67 | 37.71 |
 | `target_only_dsir_tilt4x` | 2.2575 | 2.3957 | 56.93 | 28.97 | 33.39 | 39.76 | 30.92 | 44.57 | 37.74 |
 
-| ID | Clean-Paired Contrast (`A − B`) | Tgt NLL Δ (Paired $t_2$ 95% CI) | Brd NLL Δ | Bio Macro Δ pp (Paired $t_2$ / Two-Way 95% CI) | Gen Macro Δ pp (Paired $t_2$ 95% CI) |
+| ID | Revised contrast (`A − B`) | Tgt NLL Δ (Paired $t_2$ 95% CI) | Brd NLL Δ | Bio Macro Δ pp (Paired $t_2$ / Two-Way 95% CI) | Gen Macro Δ pp (Paired $t_2$ 95% CI) |
 |---|---|---:|---:|---:|---:|
 | `P0` | `target_only_flat − tokprop` | **−0.02994** `[−0.03099, −0.02888]` | +0.18613 | −0.54 `[−0.65, −0.42]` / `[−1.34, +0.26]` | +0.12 `[−1.04, +1.28]` |
 | `P1` | `gzip_max − tfidf_max` | −0.00073 `[−0.00125, −0.00020]` | −0.00020 | −0.17 `[−0.80, +0.46]` / `[−0.71, +0.34]` | +0.21 `[−0.91, +1.33]` |
@@ -58,6 +66,18 @@ In the initial receipt ([`results/analysis.json`](results/analysis.json), preser
 | `P3b` | `gzip_max − flat` | −0.00070 `[−0.00091, −0.00048]` | +0.00067 | −0.61 `[−2.01, +0.79]` / `[−1.41, +0.07]` | −0.00 `[−0.55, +0.55]` |
 | `P3c` | `dsir − flat` | −0.00021 `[−0.00078, +0.00035]` | +0.00058 | −0.42 `[−1.58, +0.74]` / `[−1.10, +0.25]` | −0.18 `[−1.55, +1.19]` |
 
-Removing the mid-seed `transformers` switch tightens `P3b` (`-0.79 → -0.61` pp) and `P1`/`P2` (`-0.34 → -0.17/-0.19` pp) while confirming every finding: `P0` lowers target NLL by `-0.02994` nats/token yet decreases biomedical macro MCQ by `-0.54` pp (`t_2 [-0.65, -0.42]`, two-way `[-1.34, +0.26]`), within-domain tilts shift NLL by `<= 0.00073` nats/token, and all scorer MCQ differences straddle zero (`gzip_max` still ranking 5th of 5 arms on Bio Macro at `39.57%`).
+Gzip minus DSIR changed biomedical accuracy by −0.19 pp (paired 95% interval [−1.06, +0.68], two-way [−0.76, +0.38]). The target loss difference was −0.00048 nats/token [−0.00113, +0.00016] across seeds. The measurements allow small differences in either direction.
 
-**TLDR-end:** [zip-mix: Exp 22 native Qwen2.5-0.5B CPT positive control] Completed clean single-environment within-seed-paired `15/15` runs + `base_unmodified` (`60.00M` exact native Qwen tokens): `100%` vs `20%` PubMed cuts target NLL by `-0.02994` nats/token while lowering Biomedical Macro MCQ by `-0.54` pp (`t_2 [-0.65, -0.42]`, two-way `[-1.34, +0.26]`), and within-domain tilts yield null MCQ differences (`P1 -0.17`, `P2 -0.19`, `P3b -0.61` pp) at `830×` higher core-second cost for gzip.
+## 5. Filtered replay, 12-30-2026
+
+The [later audit](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/results.md) evaluated the same predictions on 1,013/1,024 target blocks, 1,866/1,913 broad blocks and 5,047/5,261 benchmark items after lexical overlap exclusions. The biomedical macro retained 977 PubMedQA, 969 MedMCQA and 948 MMLU-Biomedical items. The base scored 40.4701% on those three benchmarks averaged equally, a single evaluation.
+
+| P0, 100% minus 20% PubMed | Filtered mean | Paired 95% interval | Two-way 95% interval |
+|---|---:|---:|---:|
+| Target NLL, nats/token | −0.029948 | [−0.031072, −0.028824] | [−0.031057, −0.028840] |
+| Broad NLL, nats/token | +0.187266 | [+0.185760, +0.188771] | [+0.179831, +0.194893] |
+| Biomedical macro, pp | −0.6801 | [−0.7648, −0.5953] | [−1.5070, +0.1457] |
+
+The broad loss difference moved by 0.001140 nats/token. This exceeds the [Experiment 24](../24_fullpool_decontam_and_causal_attribution_audit_start_29Dec2026/PREREG.md) stability limit of 0.0010. Filtering cannot rule out paraphrases or remove the effect of training on overlapping examples.
+
+**TLDR-end:** [zip-mix: Experiment 22] Across three paired seeds the revised biomedical difference was −0.54 pp (paired 95% interval [−0.65, −0.42], two-way [−1.34, +0.26]). The loss improvement did not establish improved biomedical accuracy.

@@ -1,43 +1,39 @@
-# Experiment 23 Results: Powered Biomedical-QA Continual Pretraining Positive Control (`12-29-2026`)
+# Experiment 23 — Biomedical question-answering data preparation, 12-30-2026
 
-**Status:** RUNNING / STAGE 1 COMPLETE (`Stage 1` globally decontaminated pool prep & all 4 scorers completed on `mercury2` CPU -> shared DFS `/dfs/scratch0/brando9/zipmix_icml2027/exp23_qa_pool/`; `Stage 2` GPU training staged pending GPU slot)
-**Last updated:** `12-29-2026 15:25 CST`
+**Doc link:** <https://github.com/brando90/zip-mix/blob/main/experiments/23_powered_qa_cpt_positive_control_start_28Dec2026/results.md>
 
-## Phase Table
+**Status:** SUPERSEDED after preparation. The original training design has 0/25 completed cells and no base evaluation.
 
-| Phase | Target / Scope | Status | Notes |
-|---|---|---|---|
-| Stage 0 | Pre-registration (`PREREG.md`) & unit tests (`test_exp23.py`, 3/3 passing) | DONE | Frozen pre-GPU with global template-invariant 8/13-gram decontam, `--broad-pool-dir` audit, & 5 seeds (`320–324`, $t_4$) |
-| Stage 1 | Native Qwen2.5 Bio-QA pool prep, global decontam vs 5,261 MCQ items + broad pool, and 4-scorer pass (`prepare_qa_pool.py`) | DONE | Completed in `538.0s` (`results/qa_pool_manifest.json`); `110,210` Bio-QA chunks + `198,720/198,721` clean broad chunks (`verified_global_decontam = true`) |
-| Stage 2 | `Qwen/Qwen2.5-0.5B` CPT (`30.0M` exact native Qwen tokens, 25 runs + base, 5 seeds `320–324`) | PENDING (GPU-GATED) | `0/20` `mercury*` GPUs idle (`0/44` SNAP total) & Sherlock `gpu` QOS at `100/100`; ready 1-command launcher staged below |
-| Stage 3 | Two-way + paired-$t_4$ analysis (`analyze.py`) | PENDING | Pending Stage 2 |
+**Last updated:** 12-30-2026 18:50 CST
 
-## Stage 1 Verified Decontamination & Scoring Receipt ([`results/qa_pool_manifest.json`](results/qa_pool_manifest.json))
+The [12-29-2026 pool](results/qa_pool_manifest.json) cannot support a zero-overlap claim. The original broad screen looked only for 13-word matches. It missed the required eight-word and short-question checks, and the old trainer could fall back to unfiltered data if the index was missing. The manifest's `verified_global_decontam` field was hardcoded. **Do not train on that pool.** [Experiment 25](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/results.md) uses a separately registered replacement and reports its own training progress.
 
-- **Strict global decontamination (`5,261` held-out MCQ items indexed: `9,354` normalized question/prompt keys + `507,394` 13-grams):**
-  - `medmcqa_train`: `148,777` clean standalone QA docs (`3,709` benchmark-overlap dropped, `30,326` duplicate questions dropped, `3,216` cross-holdout 13-gram overlaps dropped) $\to$ **`45,210`** standalone 512-token native Qwen2.5 training chunks.
-  - `pubmedqa_artificial`: `211,040` clean standalone QA docs (`82` benchmark-overlap dropped, `147` duplicate questions dropped, `90` cross-holdout 13-gram overlaps dropped) $\to$ **`65,000`** standalone 512-token native Qwen2.5 training chunks.
-  - **Combined Bio-QA pool:** **`110,210`** native Qwen2.5 (`vocab_size = 151,665`, `seq_len = 512`) training chunks, **`64`** dev blocks, **`1,024`** eval target blocks (`verified_global_decontam = true`).
-  - **Broad-pool audit (`198,721` native Qwen broad Pile chunks):** **`198,720 / 198,721`** clean chunks retained (`1` benchmark-overlapping chunk dropped via `clean_broad_indices.npy`).
-- **Scoring runtime (`110,210` chunks vs `64` dev blocks, `16` CPU workers):**
-  - Collision-free DSIR (`151,665` exact unigrams + `262,144` separate bigrams, $\alpha = 0.01$): **`1.71 s`** wall (`1.0×`).
-  - Sparse TF-IDF (`chunk_tfidf_max` + `chunk_tfidf_centroid`): **`7.65 s`** wall (`4.5×` DSIR wall).
-  - `chunk_gzip_max`: **`83.86 s`** wall (**`49.0×`** DSIR wall, **`11.0×`** TF-IDF wall; **`1,341.7`** nominal core-s = **`784.9×`** DSIR, **`175.4×`** TF-IDF).
-- **Rank correlations across `110,210` Bio-QA chunks:** `dsir_vs_tfidf_cent = 0.6074`, `gzip_vs_tfidf_max = 0.2396`, `gzip_vs_dsir = 0.1633`, `gzip_vs_tfidf_cent = 0.0972` (low gzip–lexical rank overlap on QA-formatted chunks ensures high discriminatory leverage once Stage 2 GPU runs execute).
+| Phase | State | Evidence |
+|---|---|---|
+| Design, 12-28-2026 | DONE | [Original plan](PREREG.md), five methods × seeds 320–324 plus one unmodified model |
+| Original preparation, 12-29-2026 | DONE | [Historical counts and timing](results/qa_pool_manifest.json), incomplete overlap checks |
+| Original training and inference | SUPERSEDED | No accuracy or loss result for this design |
+| Replacement preparation, 12-30-2026 | DONE in Experiment 25 | [Packed-block audit, masks and hashes](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/results/qa_pool_manifest.json) |
 
-### Ready-to-Run Stage 2 GPU Launcher (`mercury2` 16 GB A4000 `--micro-batch 4 --grad-accum 8`, Resumable)
+## What the original run measured
 
-```bash
-export WORK=/dfs/scratch0/brando9/zipmix_icml2027 HF_HOME=$WORK/hf_cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false
-ARMS=(broad_dominant_5pct bioqa_50pct_flat bioqa_50pct_gzip_max_tilt4x bioqa_50pct_tfidf_cent_tilt4x bioqa_50pct_dsir_tilt4x)
-for S in 320 321 322 323 324; do
-  for i in "${!ARMS[@]}"; do
-    EXTRA=""; [ "$S" -eq 320 ] && [ "$i" -eq 0 ] && EXTRA="--eval-base"
-    CUDA_VISIBLE_DEVICES=0 $WORK/venv/bin/python $WORK/zip-mix/experiments/23_powered_qa_cpt_positive_control_start_28Dec2026/train_exp23.py \
-      --qa-pool-dir $WORK/exp23_qa_pool --broad-pool-dir $WORK/qwen_pool --out-dir $WORK/exp23_runs \
-      --arm "${ARMS[$i]}" --seed "$S" --tokens 30000000 --micro-batch 4 --grad-accum 8 $EXTRA
-  done
-done
-```
+The original script indexed 5,261 benchmark items. It produced 64 development and 1,024 target evaluation blocks. Each packed block contains 512 native Qwen2.5 tokens. The counts below reproduce the historical receipt. A retained block may still contain an overlap missed by that screen.
 
-**TLDR-end:** [zip-mix: Exp 23 powered Bio-QA CPT positive control] Completed globally decontaminated Stage 1 Bio-QA pool preparation and 4-method scoring (`110,210` Bio-QA chunks + `198,720/198,721` clean broad chunks, `0` retained benchmark overlaps, `gzip` `49.0×` wall / `784.9×` core-s costlier than DSIR); Stage 2 25-run `Qwen2.5-0.5B` CPT is staged on `/dfs/scratch0/brando9/zipmix_icml2027/exp23_qa_pool/` awaiting a free GPU.
+| Source | Documents retained after initial screen | Benchmark exclusions | Duplicate questions | Later holdout exclusions | Packed training blocks |
+|---|---:|---:|---:|---:|---:|
+| MedMCQA train | 148,777 | 3,709 | 30,326 | 3,216 | 45,210 |
+| PubMedQA artificial | 211,040 | 82 | 147 | 90 | 65,000 |
+
+The old broad screen retained 198,720/198,721 training blocks. Its evaluation path used all 1,913 inherited broad blocks. The 110,210 biomedical training blocks took 1.71 seconds to score by the Data Selection with Importance Resampling (DSIR) adaptation, 7.65 seconds by term frequency–inverse document frequency (TF-IDF) maximum and centroid together, and 83.86 seconds by maximum gzip with 16 workers. These are single elapsed timings from the 538.0-second preparation. DSIR used 151,665 exact unigrams and **131,072 hashed bigram bins** with smoothing 0.01.
+
+Across those 110,210 blocks the Spearman correlations were 0.6074 for DSIR versus TF-IDF centroid, 0.2396 for gzip versus TF-IDF maximum, 0.1633 for gzip versus DSIR and 0.0972 for gzip versus TF-IDF centroid. Different rankings by themselves establish no difference in downstream accuracy.
+
+## Replacement study and launch procedure
+
+[Experiment 25's registration](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/PREREG.md) keeps the 50% versus 5% biomedical comparison but changes hardware and software. Experiment 23 specified 48/80 GB devices, Transformers 4.57.6 and a microbatch of eight accumulated four times. Experiment 25 uses 16 GB RTX A4000 devices, Transformers 4.51.3 and a microbatch of four accumulated eight times. Each new run requires 29,999,104 tokens. Results from the two designs must remain separate.
+
+The [current preparation script](prepare_qa_pool.py) screens source documents and packed blocks, including short questions, question and choice eight-word matches, and full-text 13-word matches. The [trainer](train_exp23.py) checks the benchmark order, both masks and input hashes against the manifest. The replacement has 44,163 MedMCQA and 64,990 PubMedQA training blocks (109,153 total), 198,337/198,721 broad training blocks and 1,864/1,913 broad evaluation blocks. The biomedical documents were re-filtered and repacked, so the difference in pool sizes cannot be interpreted as the number of contaminated blocks in the old pool.
+
+The old launcher used invalid arm names. The [Experiment 25 runbook](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/RUNBOOK.md), [frozen manifest](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/manifest.json) and [per-seed launcher](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/gpu.sh) supersede it. Check the [live ledger](../25_clean_margin_and_bioqa_transfer_start_30Dec2026/results.md) before any recovery.
+
+**TLDR-end:** [zip-mix: Experiment 23] The historical data preparation finished, but its screening was incomplete. The revised study belongs to Experiment 25. No original-design training result is claimed.
