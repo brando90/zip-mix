@@ -22,3 +22,9 @@ python3 -B "$P/verify_numbers.py" --self-test
 HF_HUB_OFFLINE=1 python3 -m pytest -q -p no:langsmith experiments/{17,18,19,20,21,22,23,24,25}*/test_exp*.py "$P/test_anonymous_supplement.py"
 git diff --check
 ```
+
+## Reproduction package
+
+The [anonymous archive](../../paper_latex_and_notes/icml_2027_compression_not_special/icml2027_anonymous_supplement.zip) was built from [61f6293](https://github.com/brando90/zip-mix/commit/61f6293). Use this version for review. It supersedes the pre-recovery local archive. Its 1,966 members passed the independent identity scan, ZIP integrity check and offline extraction tests. All five figures regenerated with identical text and 100 dpi renderings. The anonymous paper bytes matched the committed PDF. The package contains code and selected receipts. It excludes raw corpora, checkpoints and private cluster paths.
+
+SHA-256 `05eca4f1335d0f8c4d1e73ab21dda6851f8f6eb59772c7e4f5a115ab7cc33fe7`.
