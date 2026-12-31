@@ -1,0 +1,555 @@
+**TLDR-end:** [zip-mix: Round-5 read-only audit] **HOLD.** The central empirical result survives independent numerical verification, but the anonymous supplement leaks author identities, and several methodological claims exceed the evidence at commit `0cc9b60`.
+
+# Round-5 independent SAC / Reviewer 2 audit
+
+**Audited commit:** [`0cc9b606586ff18ab67e11f127b377ffe3cf4ea0`](https://github.com/brando90/zip-mix/commit/0cc9b606586ff18ab67e11f127b377ffe3cf4ea0)
+**Date:** 12-29-2026
+**Mode:** Strictly read-only. No repository files created, modified, or deleted. Final Git status and `git diff --check` were clean.
+
+## 1. Overall verdict
+
+| Severity | Count | Disposition |
+|---|---:|---|
+| **CRITICAL (P0)** | **1** | Submission blocker |
+| **MAJOR (P1)** | **10** | Scientific, statistical, or reproducibility corrections required |
+| **MINOR (P2)** | **5** | Reporting and presentation corrections |
+| **Total** | **16** | **HOLD** |
+
+**My assessment as SAC:** This is a substantial empirical audit with unusually extensive controls, a useful negative result, and a credible systems-cost finding. The strongest contribution is the controlled comparison of within-domain selection methods across repeating and non-repeating training regimes.
+
+The weakest contribution is the claimed mechanistic isolation. The manuscript repeatedly converts descriptive comparisons into causal explanations. The preregistered Experiment 24 results themselves contain enough evidence to challenge several of those explanations.
+
+I found no evidence of fabricated results. I found material discrepancies between what the receipts establish and what the manuscript says they establish.
+
+---
+
+# 2. Independent verification results
+
+## 2.1 Manuscript and submission hygiene
+
+I independently inspected both committed PDFs using `pdfinfo`, `pdftotext`, `pdffonts`, and PyMuPDF. I also located existing build logs in `/tmp/zipmix_latex_build/` and verified that both corresponding build PDFs are byte-identical to the committed PDFs.
+
+| Check | `icml2027_anon.pdf` | `main.pdf` |
+|---|---|---|
+| Total pages | 12 | 12 |
+| Main body ends on page 8 | PASS | PASS |
+| Complete Limitations paragraph on page 8 | PASS | PASS |
+| Impact Statement starts on page 9 | PASS | PASS |
+| AI Disclosure starts on page 9 | PASS | PASS |
+| References start on page 9 | PASS | PASS |
+| Type-3 fonts | 0 | 0 |
+| Overfull warnings | 0 | 0 |
+| Undefined warnings | 0 | 0 |
+| Underfull warnings | 43 | 48 |
+| Hyperref warnings | 2 | 2 |
+| Author metadata | Anonymous Authors | Correct named authors |
+| Direct identifying PDF links | None detected | Expected repository link |
+
+The anonymous PDF itself passes my direct anonymity inspection. The third-person ZIP-FIT reference is legitimate prior-work citation.
+
+**The anonymous supplement fails.** See P0-1.
+
+The [official ICML 2027 author instructions](https://icml.cc/Conferences/2027/AuthorInstructions) confirm the eight-page body limit, mandatory AI disclosure, and anonymization requirement for supplementary code.
+
+## 2.2 Numerical and statistical verification
+
+| Independent check | Result |
+|---|---|
+| Git commit identity and clean checkout | PASS |
+| `verify_numbers.py --self-test` | PASS, 18/18 supplied mutations |
+| Additional adversarial verifier mutations | **FAIL, 7/8 escaped detection** |
+| Experiment 18 and 24 unit tests | PASS, 8/8 |
+| Experiment 21–23 remaining unit tests | PASS, 9 directly and 2 using cached tokenizer/in-memory fixtures |
+| Experiment 17 primary contrast means | PASS, 21/21 |
+| Experiment 17 Holm-adjusted sign tests | PASS, 21/21 |
+| Experiment 21 paired means and Student intervals | PASS, 42/42 |
+| Experiment 22 paired means and Student intervals | PASS, 24/24 |
+| Experiment 24 Legal unfiltered contrasts against Experiment 21 | PASS, 14/14 |
+| Experiment 24 unfiltered Experiment 22 contrasts | PASS, 24/24 |
+| Experiment 24 joint Holm correction | PASS, 12/12 |
+| Exact-bigram implementation against independent small-vocabulary reference | PASS |
+| README ranks 1–17 and local links | PASS structurally |
+
+The two adapted tests used the existing cached GPT-2 tokenizer and in-memory NumPy serialization because the read-only environment prevented temporary-file creation. I did not report these as an ordinary unmodified cold-environment pytest run.
+
+**Reproducibility boundary:** The repository does not commit the underlying Experiment 21–22 per-block and per-item `.npz` arrays. I could independently regenerate paired Student intervals from saved seed values and reconcile aggregate receipts. I could not independently replay the original corpus scans, training runs, or all 20,000-draw two-way bootstrap intervals from raw observations.
+
+## 2.3 Headline results that survive verification
+
+All NLL differences below are held-out negative log-likelihood in nats per token, with lower values preferred. The subtraction order is shown explicitly. Intervals are 95%.
+
+| Experiment | Contrast | Recomputed mean | Paired Student CI | Two-way CI from receipt |
+|---|---|---:|---|---|
+| 21 PubMed | gzip − DSIR | +0.000920 | [−0.003186, +0.005026] | [−0.00190, +0.00392] |
+| 21 Legal, 16 GB | gzip − DSIR | −0.003346 | [−0.006777, +0.000085] | [−0.00608, −0.00072] |
+| 21 Legal, 48 GB | gzip − DSIR | −0.003334 | [−0.007952, +0.001283] | [−0.00679, −0.00037] |
+| 22 P0 | 100% PubMed − 20% PubMed | −0.029936 | [−0.030992, −0.028881] | [−0.03104, −0.02885] |
+| 22 P1 | gzip − TF-IDF max | −0.000727 | [−0.001253, −0.000202] | [−0.00119, −0.00027] |
+| 22 P2 | gzip − DSIR | −0.000481 | [−0.001125, +0.000164] | [−0.000957, −0.00000381] |
+| 22 P3b | gzip − flat | −0.000696 | [−0.000909, −0.000482] | [−0.00116, −0.00023] |
+
+Experiment 21 uses five paired training seeds and Experiment 22 uses three.
+
+The Legal headline paired-test result is correct. I independently obtained **two-sided \(p=0.053689\)**. The hardware replication gives \(p=0.115448\).
+
+The Legal gzip advantage remains plausible. The hardware replication uses the same seeds and should not be treated as five additional independent observations.
+
+### Clean Experiment 22 downstream results
+
+Biomedical macro multiple-choice accuracy differences in percentage points, higher preferred, over 3,089 biomedical items and three paired training seeds.
+
+| Contrast | Mean | Paired \(t_2\) CI | Two-way seed × item CI |
+|---|---:|---|---|
+| P0, flat − token-proportional | −0.5363 | [−0.6522, −0.4203] | [−1.3363, +0.2605] |
+| P1, gzip − TF-IDF max | −0.1714 | [−0.8010, +0.4581] | [−0.7088, +0.3354] |
+| P2, gzip − DSIR | −0.1927 | [−1.0644, +0.6789] | [−0.7585, +0.3798] |
+| P3b, gzip − flat | −0.6122 | [−2.0096, +0.7851] | [−1.4061, +0.0732] |
+
+These agree with the clean receipt. **P0 demonstrates target-NLL sensitivity but fails as a positive downstream accuracy control.** The scorer uncertainty still permits practically meaningful downstream differences.
+
+## 2.4 Experiment 24 preregistration and gate accounting
+
+The Git history establishes the following order.
+
+| Commit | CST timestamp | Contents |
+|---|---|---|
+| `7d6fe21` | 15:07:33 | Preregistration and OSF/AsPredicted draft |
+| `b786dbd` | 15:13:59 | Initial implementation and unit tests |
+| `0cc9b60` | 15:54:09 | Receipts, paper updates, and further implementation changes |
+
+The preregistration files precede the committed implementation and results and remain unchanged. Git history alone cannot prove the absence of earlier uncommitted execution or establish the remote push time.
+
+The official [ICML 2027 anti-p-hacking announcement](https://blog.icml.cc/2026/12/28/introducing-protections-against-p-hacking-and-llm-based-p-hacking/) explicitly makes public preregistration optional. The synthetic-data disclosure is appropriate.
+
+### Actual registered gate outcomes
+
+| Gate | Independent verdict | Evidence |
+|---|---|---|
+| H24-A | **FAIL / incomplete** | Broad P0 shift +0.001140 exceeds 0.0010. Two registered Experiment 21 cohorts lack clean reanalysis. |
+| H24-B1 | **PASS** | Both partial correlations below −0.40 on 3/3 targets. Joint Holm \(p=0.0012\). |
+| H24-B2 | **FAIL** | Fixed-Huffman null residual 3.77–4.06 bytes exceeds the registered 3.0-byte bound. |
+| H24-C1 | **FAIL** | All three wrapper rank-correlation gates miss. Two of three Jaccard gates miss. |
+| H24-C2 | **FAIL** | Within-target Spearman 0.7408–0.8967 against the registered 0.990 threshold. |
+
+**One of five reported subgates passes in full.** This is valuable scientific evidence, especially because several failed predictions are informative. The interpretation needs to preserve those failures consistently.
+
+### H24-B1 and B2 receipt reconciliation
+
+| Target | Argmax partial \(\rho\) given winning savings | 95% chunk-bootstrap CI | Huffman-only minus fixed, ASCII | Fixed real minus permuted |
+|---|---:|---|---:|---:|
+| PubMed | −0.57132 | [−0.59639, −0.54391] | +18.310 B | +13.552 B |
+| Legal | −0.70489 | [−0.72147, −0.68657] | +18.412 B | +9.406 B |
+| Code | −0.77408 | [−0.79059, −0.75709] | +18.788 B | +8.530 B |
+
+I verified all six byte differences directly from their component means. The reported \(12\times0.0001=0.0012\) joint Holm correction is arithmetically correct.
+
+The interpretation of the Huffman comparison and the null hypothesis of its statistical test require correction.
+
+---
+
+# 3. CRITICAL findings
+
+## P0-1. The anonymous supplementary archive explicitly reveals author identities
+
+**Files**
+
+- [`build_anonymous_supplement.py:84–94`](paper_latex_and_notes/icml_2027_compression_not_special/build_anonymous_supplement.py#L84)
+- [`build_anonymous_supplement.py:104–134,165–176`](paper_latex_and_notes/icml_2027_compression_not_special/build_anonymous_supplement.py#L165)
+- [`verify_numbers.py:49–53,388–392`](paper_latex_and_notes/icml_2027_compression_not_special/verify_numbers.py#L388)
+- `experiments/04_validation_guided_zipmix/expt_v1/cc.md:5`
+- `experiments/04_validation_guided_zipmix/preflight.md:7`
+- `experiments/08_tilt_dose_and_frontier_zipmix_start_01Dec2026/plan/qa_report.md:51`
+
+I inspected the actual existing archive:
+
+`/tmp/icml2027_zipmix_anonymous_supplement.zip`
+
+- 3,787 files.
+- ZIP integrity check passed.
+- Contents matched the current builder's output logic.
+- The anonymous PDF matched the committed PDF byte-for-byte.
+- SHA-256 prefix `306f2f3badfb06c9`.
+
+The builder deliberately exempts `verify_numbers.py` from both ordinary redaction and the final content scanner. Its packaged line 389 contains the author names, GitHub identifiers, institutional domain, and cluster identifiers in a regular-expression literal.
+
+Additional packaged Markdown files retain the first name Brando and Stanford infrastructure descriptions.
+
+I also reproduced the package selection using only tracked files in memory. The same identity leak survives, while **232 additional files in the existing archive come from untracked or ignored local material**.
+
+The existing scanner reports zero leaks despite these disclosures.
+
+**Fix:** Build from a committed-file allowlist. Remove private identity regression literals from the distributed verifier and run them externally during packaging. Exclude internal agent instructions and QA notes. Scan the final archive independently, including every text extension, filenames, PDF metadata, and hyperlink destinations.
+
+**Do not submit the current ZIP.** Under ICML's double-blind rules, this creates a genuine administrative-rejection risk.
+
+---
+
+# 4. MAJOR findings
+
+## P1-1. H24-A did not execute the full preregistered clean-subset analysis
+
+**Files:** [PREREG.md:24–30](experiments/24_fullpool_decontam_and_causal_attribution_audit_start_29Dec2026/PREREG.md#L24), `run_part_a_c2_scaleup.py:165–268,340–350,402–425,550–569`, `results/part_a_c2_scaleup.json:9–220`, `results.md:3–13,31–37`, `body.tex:174,314–318,338`.
+
+The protocol requires:
+
+- 25 PubMed runs.
+- 25 Legal 16 GB runs.
+- 25 Legal 48 GB replication runs.
+- 15 clean Experiment 22 runs and base evaluation.
+
+The receipt contains clean reanalysis for **25/75 registered Experiment 21 runs**, exclusively Legal 16 GB. PubMed has 12 contaminated target blocks and 99 contaminated broad blocks, so it cannot qualify for the zero-exclusion shortcut.
+
+The 48 GB Legal cohort has no dedicated input argument. The Experiment 22 base is absent from the clean reanalysis. Several promised uncertainty intervals are missing.
+
+The gate implementation checks the Legal 16 GB U3 interval only and substitutes `[-1,1]` when unavailable.
+
+**Fix:** Require every registered cohort, enforce completeness before evaluating the gate, calculate both interval types for each registered outcome, and publish masking indices or equivalent reproducible receipts. Until then, label H24-A **failed and incompletely evaluated**.
+
+## P1-2. Experiment 23's global decontamination guarantee is unsupported
+
+**Files:** [Exp. 23 PREREG.md:10–14](experiments/23_powered_qa_cpt_positive_control_start_28Dec2026/PREREG.md#L10), `prepare_qa_pool.py:71–96,269–281,344`, `train_exp23.py:126–130`, `results.md:11,18–21,43`, `body.tex:213`, `README.md:25`.
+
+The preregistration requires exact normalized questions, eight-word question matches, and thirteen-word full-text matches across the reused broad pool.
+
+The broad-pool implementation computes only thirteen-word sequences before testing membership against the combined index.
+
+I constructed two independent counterexamples.
+
+| Embedded evidence | Experiment 24 strict predicate | Experiment 23 broad-pool predicate |
+|---|---|---|
+| Exact short question, “What is ATP?” | Detected | Missed |
+| Matching nine-word question inside unrelated prose | Detected | Missed |
+
+`verified_global_decontam` is written as a literal `True`. The trainer also silently falls back to the full broad pool if the clean-index file is absent.
+
+The manifest's **110,210 Bio-QA chunks and 198,720 retained broad chunks are genuine recorded counts**. Zero remaining benchmark overlap has not been established.
+
+**Fix:** Apply the strict Experiment 24 predicate to every retained packed chunk, including broad data. Recompute all exclusion counts. Require the clean-index file and validate its digest before training. Freeze corrected inputs before the staged GPU runs.
+
+## P1-3. The Code split is clean on target evaluation but contaminated on broad evaluation
+
+**Files:** `experiments/21_stratified_collisionfree_125m_start_26Dec2026/prepare_code_qa_split.py:261–277,353–375`, `results/code_qa_split_manifest.json:8–17`, `Exp. 24 results/part_a_c2_scaleup.json:188–218`, `body.tex:212`, readiness assessment line 37.
+
+The later exhaustive receipt establishes:
+
+| Code split | Excluded | Retained |
+|---|---:|---:|
+| Development | 0/64 | 64 |
+| Target evaluation | 0/1,024 | 1,024 |
+| Broad evaluation | **81/2,048** | 1,967 |
+
+The broad split was assembled from earlier PubMed and Legal evaluation material without equivalent full-pool verification.
+
+The readiness assessment's claim that Code is globally decontaminated is false.
+
+**Fix:** Freeze and document the 1,967 clean broad blocks before Stage 2. Preserve the original 2,048-block result as a sensitivity analysis. Scope the manifest's zero-overlap statements to the splits actually checked.
+
+## P1-4. H24-B2 does not isolate pure dynamic Huffman-tree overhead
+
+**Files:** `exp24_core.py:107–113`, `run_part_b_c1_compact.py:230–314`, `body.tex:6,20,57,68–71,256`, `paper_latex_and_notes/results/24_fullpool_decontam_and_attribution.tex:13`, `README.md:5,23`.
+
+This is the most consequential scientific problem.
+
+The [zlib manual](https://zlib.net/manual.html) establishes that `Z_FIXED` retains string matching while disabling dynamic Huffman codes. `Z_HUFFMAN_ONLY` disables string matching.
+
+The contrast therefore changes multiple components simultaneously:
+
+- LZ77 matching.
+- Huffman codeword lengths.
+- Dynamic-tree representation.
+- Block-selection behavior.
+
+The measured 18.31–18.79-byte difference is valid as a **compressor-strategy contrast**. Its identification as pure dynamic-tree header amortization is unjustified.
+
+The approximately four-byte `Z_FIXED` residual on the ASCII null reinforces this concern.
+
+Likewise, real-minus-permuted `Z_FIXED` identifies sensitivity to byte order under fixed-code DEFLATE. It does not fully separate cross-document matching from changes to within-document parsing.
+
+**Fix:** Rename these as strategy and permutation contrasts throughout the paper. For genuine mechanistic isolation, instrument the encoded bitstream or compressor to count header bits, literal bits, match bits, and stored blocks separately under matched tokenization.
+
+## P1-5. The H24-B2 reported p-value tests the wrong null for the 18-byte threshold claim
+
+**Files:** `PREREG.md:37–42`, `exp24_core.py:199–224`, `run_part_b_c1_compact.py:287–289,405–412`, `body.tex:70,340`.
+
+The registered tree threshold is \(+18\) bytes.
+
+The actual sign-flip procedure evaluates the observed differences against a zero-centered distribution. Consequently, \(p_{\mathrm{Holm}}=0.0012\) supports a difference from zero under the test assumptions.
+
+It does not establish the same adjusted significance against the 18-byte threshold.
+
+The reported bootstrap lower bounds are 18.122, 18.228, and 18.614 bytes. All exceed 18 individually. Those are unadjusted 95% intervals.
+
+The paper currently conflates these two inferential statements.
+
+**Fix:** Explicitly separate the zero-null p-values from threshold comparisons. If claiming adjusted significance above 18 bytes, evaluate the threshold-centered hypothesis with an appropriate test and correction, labeling any subsequently introduced analysis as such.
+
+## P1-6. H24-C1 establishes ranking changes without identifying the cause of the NLL improvement
+
+**Files:** `run_part_b_c1_compact.py:164–175,316–382`, `results.md:56–64`, `body.tex:7,21,128–129,341`.
+
+The factorial provides convincing evidence that changing the text representation perturbs rankings substantially more than switching the wrapper alone.
+
+However, the document-prefix condition uses reconstructed document references, while the chunk condition uses decoded development blocks. Both candidate and reference representations change. The experiment does not train all four factorial cells.
+
+Therefore, attributing the entire Legal NLL improvement of −0.0443 nats/token primarily to candidate text span goes beyond the available intervention.
+
+The wrapper result is also weaker than the manuscript implies.
+
+| Target | Spearman | Kendall | Pearson | Top-decile Jaccard |
+|---|---:|---:|---:|---:|
+| PubMed | 0.96574 | 0.85121 | 0.97820 | 0.83653 |
+| Legal | 0.96507 | 0.84890 | 0.96930 | 0.9208 |
+| Code | 0.96746 | 0.85930 | 0.95890 | 0.5715 |
+| Registered threshold | >0.98 | >0.90 | >0.99 | >0.90 |
+
+Every target fails all three correlation thresholds. PubMed and Code also fail the Jaccard threshold.
+
+**Fix:** State that span and reference representation changes dominate ranking sensitivity in this diagnostic. Reserve attribution of the NLL gain for a matched training factorial.
+
+## P1-7. Calling the trained DSIR comparator collision-free is mathematically incorrect
+
+**Files:** `experiments/21_stratified_collisionfree_125m_start_26Dec2026/score_target.py:109–145`, `exp24_core.py:300–407`, `body.tex:8,23,151,155,170,179,210`, `README.md:5,20`, `experiments/README.md:31`.
+
+The trained comparator has exact unigram counts and **131,072 hashed bigram buckets**.
+
+The Experiment 24 receipt reports 29,822,817 distinct observed bigrams. Their average bucket load is approximately 227.5. Collision freedom is impossible.
+
+The exact implementation correctly addresses all \(50,257^2=2,525,766,049\) possible bigrams. My independent small-vocabulary calculation agreed with this implementation to below \(6\times10^{-8}\) for both smoothing settings.
+
+The exact-versus-trained ranking differences are substantial:
+
+| Target | Pooled Spearman | Within-target Spearman | Within-target top-decile Jaccard |
+|---|---:|---:|---:|
+| PubMed | 0.95863 | 0.74080 | 0.36466 |
+| Legal | 0.94298 | 0.84787 | 0.64596 |
+| Code | 0.91492 | 0.89672 | 0.48843 |
+
+**Fix:** Use “exact-unigram, 131k-hashed-bigram DSIR” everywhere the trained arm is discussed. Reserve “collision-free” for Experiment 24's exact diagnostic. Do not claim downstream training parity with exact bigram DSIR.
+
+## P1-8. H24-C2 confounds sampling regime, pool size, and measurement definition
+
+**Files:** `run_part_a_c2_scaleup.py:490–545`, `exp24_core.py:380–398`, `Exp. 21 train_exp21.py:96–138`, `body.tex:149,174`, `Exp. 24 results.md:68–74`.
+
+The saturation comparison uses:
+
+- One sampling seed.
+- Fixed nominal 30% target mass.
+- A 600,000-chunk subset versus a 1.5-million-chunk pool.
+- Pooled target deciles for global sampling.
+- Mean per-subdomain decile ratios for stratified sampling.
+- A literal `0.3000` for the stratified realized target share.
+
+The actual Experiment 21 trained DSIR arm's first-seed target allocations are **31.38% PubMed and 29.35% Legal**, confirmed from the committed domain counts.
+
+Thus, 24.3% → 30.0% is an illustrative nominal-weight simulation. The manuscript presents it too closely as measured restoration in the trained runs.
+
+There is a second mathematical issue. With identical 512-token rows, the \(V^2\alpha\) bigram normalization term contributes the same additive shift to every chunk. That constant cannot by itself change rank ordering. The count aggregation and per-feature smoothing can change the rankings.
+
+**Fix:** Use identical decile definitions, report realized counts, separate the pool-size and sampling interventions, and distinguish simulated nominal weights from observed DoGE allocations. Correct the explanation of the normalization constant.
+
+## P1-9. Several statistical conclusions claim significance or equivalence beyond the tests
+
+**Files:** `body.tex:22,38,111,130–131,179,185,204,327`, `Exp. 17 PREREG.md:34,46–52`.
+
+Three examples matter.
+
+1. **PubMed M2.** The exact adjusted sign-test p-value is 0.0546875. The two-way interval excludes zero. The introduction's unqualified “significantly beating gzip” obscures the disagreement.
+2. **M1 equivalence.** The Legal and Code point estimates exceed the registered −0.005 tolerance in magnitude. All three intervals span zero, but that does not establish equivalence.
+3. **Experiment 22 downstream.** P3b permits approximately −2.01 to +0.79 percentage points under paired-seed uncertainty. “Leave downstream MCQ unchanged” overstates precision.
+
+The legal scale-up paragraph is substantially more careful, explicitly acknowledging that failure to reject zero does not demonstrate equivalence. Apply that standard consistently.
+
+**Fix:** Report the test-specific inference and use “no statistically resolved difference” where appropriate. Require equivalence intervals contained within a prespecified practical margin before claiming equality.
+
+## P1-10. Seed-311 provenance and the claimed universal verification are insufficient
+
+**Files:** `Exp. 22 analyze.py:95–119`, `train_exp22.py:50–64,221–230`, `results/analysis_clean_seed311.json:8–25,112–830`, `verify_numbers.py:24–35,163–169,355–395,447`, `body.tex:203,224,228–230`.
+
+The new receipt demonstrates changed seed-311 results and preserves the other paired seed observations. However, the **only `transformers_version` field in the committed clean analysis belongs to `base_unmodified`**.
+
+The analyzer reads each run's metrics, then retains token counts and elapsed time without storing or checking each arm's software versions.
+
+Consequently, the claimed uniform environment across all 15 training cells is plausible but cannot be independently authenticated from the committed receipt.
+
+The NLL evaluator also computes cross-entropy and block means before explicitly converting to float32. The saved target differences exhibit a quantization grid of \(2^{-18}\) after averaging 1,024 blocks. This merits a float32 evaluation sensitivity check for the smallest effects.
+
+Separately, I applied additional in-memory mutations to the manuscript verifier.
+
+| Deliberate corruption | Detected? |
+|---|---|
+| Clean Legal U3 value | No |
+| Broad P0 exclusion shift | No |
+| First joint Holm p-value | No |
+| Argmax bootstrap CI endpoint | No |
+| Exact Qwen training-token budget | No |
+| Total run count | No |
+| First Experiment 17 Holm p-value | No |
+| Repeated argmax coefficient | Yes |
+
+The supplied 18/18 self-test result is genuine. The printed “100%” coverage statement is unsupported.
+
+**Fix:** Commit per-cell environment and evaluation manifests. Check the retained software versions automatically. Evaluate NLL reductions in float32. Bind each manuscript value to its corresponding receipt field and location, including intervals, denominators, gate statuses, and prose claims. Narrow the universal verification statement in the AI disclosure until supported.
+
+---
+
+# 5. MINOR findings
+
+## P2-1. Rounded upper bounds understate measured maxima
+
+**Files:** `body.tex:174,204,338`, `README.md:23`, `paper_latex_and_notes/results/24_fullpool_decontam_and_attribution.tex:14`, readiness assessment line 28.
+
+| Published bound | Receipt |
+|---|---:|
+| Legal shift ≤0.00054 | 0.000543 |
+| Macro MCQ shift ≤0.14 pp | 0.1438 pp |
+
+Use the full reported maxima or round conservative bounds upward to 0.00055 and 0.15 pp.
+
+## P2-2. CPU microbenchmark reporting contains an incorrect 128-token description
+
+**Files:** `paper_latex_and_notes/results/18b_os_cpu_microbenchmark.tex:10–13`, `Exp. 18 results.md:77–101`, `body.tex:171`.
+
+The 512-token measurements reconcile correctly.
+
+| Method | CPU seconds per 10,000 chunks | Relative to DSIR |
+|---|---:|---:|
+| DSIR | 0.245 | 1× |
+| TF-IDF max and centroid | 0.744 | 3.04× |
+| Naive compression | 66.441 | 271.4× |
+| Cached compression | 57.446 | 234.7× |
+
+The reported speedup is approximately 1.1566×. The score difference is zero in the receipt.
+
+The 128-token technical-report addendum says approximately 423 bytes. The receipt says **445.7 bytes**. Its naive and cached CPU/wall ratios are approximately 0.437 and 0.291 respectively. The report's 1.000× statement applies to the 512-token Linux benchmark.
+
+Also, the microbenchmarks contain one aggregate timing measurement per configuration. They do not establish run-to-run variance.
+
+**Fix:** Correct the byte count, scope CPU/wall parity to Linux 512-token measurements, specify that the cached 128-token implementation takes 22.6% longer, and distinguish single-run measurements from repeated systems benchmarking.
+
+## P2-3. The preregistration and appendix omit some promised reporting
+
+**Files:** `PREREG.md:22,33–35,47–48`, `run_part_b_c1_compact.py:213–228,385–395`, `body.tex:314–342`.
+
+Missing or incomplete disclosures include:
+
+- Within-subfamily Holm p-values, promised alongside the joint adjustment.
+- Both active-branch partial correlations and associated uncertainty.
+- The registered sparse exact-bigram implementation changed to dense `uint32` count arrays with `uint64` indices.
+- Experiment 17 M4's actual Legal subdomain prediction.
+
+For M4, the saved max-minus-centroid NLL reductions are −0.00761 for FreeLaw and −0.00063 for USPTO. These point estimates do not support the predicted relative USPTO improvement.
+
+**Fix:** Extend the appendix audit to include these deviations and failed directional predictions.
+
+## P2-4. The strict page limit is achieved at a substantial readability cost
+
+**Files:** `body.tex:54–57,136–139,176–179,317–342`.
+
+Measured effective PDF text sizes include:
+
+- Figure 1 labels around 3.03 pt.
+- Figure 3 labels around 2.78 pt.
+- Figure 4 labels around 2.86 pt.
+- Table 8 body text around 3.37 pt.
+
+This is a serious usability weakness despite technical page-limit compliance. The [official ICML formatting example](https://media.icml.cc/Conferences/ICML2027/styles/example_paper.pdf) calls for legible figures and tables.
+
+**Fix:** Reduce the number of plotted comparisons, enlarge the principal figures, and split Table 8 over multiple appendix tables. Appendix space is available.
+
+## P2-5. Cross-document editorial claims are more confident than the receipts
+
+**Files:** `README.md:5,8,20–26`, `experiments/README.md:31–34`, `Exp. 22 results.md:3–12,39–63`, readiness assessment lines 1–15, 23–29, 36–38.
+
+The ranked guide contains all 17 ranks and its local links resolve. Its ordering is defensible.
+
+The problems are the declarations that every methodological criticism has been closed, the unconditional global-cleanliness descriptions, the readiness assessment's “ready to submit as-is” judgment, and Experiment 22 retaining superseded results under its opening headline.
+
+The OSF draft at `OSF_ASPREDICTED_PREREG_DRAFT.md:11–12` should also distinguish depositing an existing timestamped Git protocol after analysis from obtaining a prospective public registration.
+
+**Fix:** Promote the clean Experiment 22 receipt to the opening headline. Mark earlier results explicitly as superseded. Synchronize failed and incomplete gates throughout the README, experiment index, technical report, and assessment.
+
+---
+
+# 6. What I would defend at the SAC meeting
+
+### Strongest defensible claims
+
+1. **Within-domain selection has useful training effects.** The controlled Experiment 21 results support this on both completed targets under non-repeating sampling.
+2. **Compression has no demonstrated consistent advantage over the tested lexical alternatives.** This remains a defensible empirical conclusion when carefully scoped.
+3. **Compression scoring is substantially more expensive in these implementations.** The controlled 512-token microbenchmark materially strengthens this claim.
+4. **The normalized compression distance denominator creates a genuine mathematical dependence on candidate compressed size.** Proposition 1 is correct, and the argmax association is strong.
+5. **Data-selection conclusions are sensitive to representation, hashing, smoothing, and sampling choices.** Experiment 24 supplies informative evidence of that sensitivity.
+
+### Claims I would reject in their present form
+
+- Pure dynamic Huffman-tree header isolation.
+- Causal attribution of the Legal training improvement to text span.
+- Collision-free DSIR performance in trained Experiments 21–22.
+- Exhaustively established clean-subset invariance across all registered cohorts.
+- Demonstrated downstream equivalence of the competing selectors.
+- Global zero contamination for both staged GPU studies.
+- Universal receipt verification and zero-leak supplementary packaging.
+
+The narrower paper remains scientifically worthwhile.
+
+---
+
+# 7. Calibrated venue and award assessment
+
+These are my independent reviewer judgments on a ten-point scale. The percentages are subjective forecasts, with substantial uncertainty. They are not empirically estimated acceptance rates.
+
+I separate scientific competitiveness from the administrative risk of submitting the leaking archive.
+
+| Scenario | ICML 2027 Main Track | ICML acceptance | TMLR | TMLR acceptance | ICML Best/Outstanding |
+|---|---:|---:|---:|---:|---:|
+| **Today, scientific content at `0cc9b60`** | **4.5/10** | **12–22%** | **6.0/10** | **45–65%** | **<0.05%** |
+| After the identified corrections, without new GPU results | 5.5/10 | 25–38% | 7.5/10 | 70–85% | <0.1% |
+| After corrections and both GPU studies, favorable informative outcomes | **6.5/10** | **45–60%** | **8.0/10** | **80–90%** | **0.1–0.3%** |
+| After corrections and both GPU studies, downstream control still fails | 5.5/10 | 25–40% | 7.5/10 | 70–85% | <0.1% |
+
+**Submitting the existing anonymous ZIP unchanged would reduce my ICML acceptance forecast to below 5%**, given the explicit identifying material and conference anonymity rules.
+
+The repository's current assessment of 35–48% ICML acceptance today and 85–95% TMLR acceptance today is too optimistic.
+
+## What would move my ICML score
+
+The post-GPU forecast assumes:
+
+- Experiment 23 is decontaminated under its actual registered predicate.
+- Q0 achieves at least +1.5 biomedical macro percentage points, with all five seeds positive and both registered confidence intervals above zero.
+- Q1 and Q2 provide sufficiently informative comparisons against DSIR and TF-IDF centroid.
+- The Code scale-up completes all 25 cells with the corrected evaluation split.
+- Outcomes are reported regardless of direction.
+- The mechanistic and equivalence claims are narrowed appropriately.
+
+A convincing positive control would materially improve the downstream evidence. Simply completing another 50 GPU runs earns little additional credit by itself.
+
+## TMLR assessment
+
+TMLR remains the stronger venue fit. Its [acceptance criteria](https://www.jmlr.org/tmlr/acceptance-criteria.html) emphasize whether claims are supported by convincing evidence and whether the work would interest the research community. An informative negative result can satisfy both criteria.
+
+The present mechanistic overclaims and reproducibility gaps directly weaken that case. Correcting them would have more immediate value than increasing the primary run count.
+
+## Award assessment
+
+The strongest possible version of this study could be a valuable reference for data-selection methodology. The current contribution lacks the conceptual novelty, generality, and decisive causal evidence I would expect from an Outstanding Paper candidate.
+
+**I would not nominate it today.** Even favorable staged results leave the award probability very low.
+
+---
+
+# 8. Prioritized correction order
+
+| Priority | Required action |
+|---|---|
+| **[p 10/10]** | Remove the actual supplementary identity leaks and rebuild exclusively from tracked, approved material. |
+| **[p 10/10]** | Correct and validate Experiment 23's broad-pool predicate before GPU training. Freeze clean Code broad evaluation. |
+| **[p 10/10]** | Complete the missing H24-A cohorts or explicitly downgrade the registered conclusion. |
+| **[p 9/10]** | Remove unsupported pure-Huffman, collision-free, sampling-causality, and equivalence claims. |
+| **[p 9/10]** | Strengthen Seed-311 environment provenance, numerical precision checks, and verifier mutation coverage. |
+| **[p 8/10]** | Improve figure readability and synchronize all reporting surfaces. |
+| **[p 8/10]** | Execute the staged GPU studies after correcting their input validation. |
+
+No corrections or GPU runs were performed, consistent with the strict read-only instruction.
+
+**TLDR-end:** [zip-mix: Round-5 read-only audit] **HOLD — 1 P0, 10 P1, 5 P2.** The headline training arithmetic, paired intervals, CPU cost result, and eight-page layout survive verification. The actual supplement leaks identities, only one of five Experiment 24 subgates passes fully, and the staged data-cleanliness guarantees require correction. My scientific ICML forecast is **12–22% today**, rising to **45–60% after corrections and favorable staged results**.
