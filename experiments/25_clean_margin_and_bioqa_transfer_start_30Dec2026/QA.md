@@ -32,3 +32,16 @@ SHA-256 `05eca4f1335d0f8c4d1e73ab21dda6851f8f6eb59772c7e4f5a115ab7cc33fe7`.
 ## Repository checks
 
 The 68 tests named above passed. The older experiment suites contributed 252 passing tests in an isolated checkout of the committed files. Five more checks passed against local frozen inputs for Experiments 06 and 07. Total **325 passed, 1 skipped**. The remaining historical check [requires the private Stage B data](../07_training_calibration/expt_v1/test_calibration.py#L128), absent from `07_training_calibration/expt_v1/data/stage_b/selection.npz`. No new Experiment 25 check was skipped. [Offline verification](RUNBOOK.md#verify-the-archived-snapshot-offline-12-30-2026) reproduces the saved margin and base census files.
+
+## Wave 4 Light QA, 12-31-2026
+
+**1 model, 1 stage.** Stanford Claude Opus 5.5 reviewed [c1a8949](https://github.com/brando90/zip-mix/commit/c1a8949) read-only. The verdict was **PASS_WITH_FIXES**. The reviewer confirmed the descriptive Part A numbers, the 20/25 census with no Q0–Q2 decision, the 5/10 ICML hold, and page-8/page-9 layout. No partial-cell inference leaked.
+
+| Finding | Resolution |
+|---|---|
+| Cutoff step counts had no committed receipt | [batch_progress.csv](results/batch_progress.csv) now records the 23:12 Pacific log recovery and the 23:17 Pacific harvest. |
+| Paper withheld the accuracy contrast for the wrong reason | [body.tex](../../paper_latex_and_notes/icml_2027_compression_not_special/body.tex) now cites the registration’s partial-cell rule. |
+| README omitted the 12-31 assessment | The [root README](../../README.md) now links that assessment. |
+| Harvest instructions disagreed | Harvesting finished cells is allowed at any time. The registered analysis still waits for 25/25 plus base. |
+| Assessment said no new data were generated | The note now says Wave 4 generated no new pool and ran no new final test. |
+| Verifier missed Last, First names and the 20/25 census | `verify_numbers.py` now checks those claims. Self-test is 30/30. |

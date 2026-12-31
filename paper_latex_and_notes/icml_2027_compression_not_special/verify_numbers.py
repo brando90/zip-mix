@@ -426,6 +426,19 @@ def verify_tex(tex: str, *, check_pdfs: bool = True, require_part_a_c2: bool = T
     check_token("code:clean", f"{code['n_eval_broad_blocks']:,}/2,048")
     check_token("bioqa:pool", f"{pool['n_bioqa_chunks']:,}")
     check_token("bioqa:broad", f"{pool['broad_pool_audit']['clean_broad_chunks']:,}")
+    census = json.loads((exp25 / "census.json").read_text())
+    n_done, n_plan = int(census["n_training"]), int(census["n_planned"])
+    check_token("bioqa:census", f"{n_done} of {n_plan}")
+    check_token("bioqa:census_slash", f"{n_done}/{n_plan}")
+    if census.get("decision") is None and n_done < n_plan:
+        if "report no accuracy contrast" not in tex or "remain locked" not in tex:
+            errors.append("[BIOQA] partial-cell lock language missing")
+    base = census["completed"]["base_unmodified"]["downstream"]
+    results_md = (REPO / "experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/results.md").read_text()
+    for key, token in (("biomedical_macro_pp", f"{base['biomedical_macro_pp']:.4f}"),
+                       ("general_macro_pp", f"{base['general_macro_pp']:.4f}")):
+        if token not in results_md:
+            errors.append(f"[BIOQA] base {key} {token} missing from results.md")
     re22 = replay["H24_A_exp22_fullpool_and_mcq_audit"]["clean_subset_reanalysis_clean_paired_exp22"]
     check_token("replay:broad", f"{re22['max_abs_nll_shift']:.6f}")
     check_token("replay:macro", f"{re22['max_abs_macro_pp_shift']:.4f}")
@@ -465,6 +478,10 @@ def verify_tex(tex: str, *, check_pdfs: bool = True, require_part_a_c2: bool = T
             )
             if leak_m:
                 errors.append(f"[ANONYMITY LEAK] icml2027_anon.pdf contains '{leak_m.group(0)}'")
+            pre_refs = re.split(r"\nReferences\b", full_anon, maxsplit=1)[0]
+            last_first = re.search(r"(Miranda,\s*B\.?|Koyejo,\s*S\.?)", pre_refs, re.IGNORECASE)
+            if last_first:
+                errors.append(f"[ANONYMITY LEAK] icml2027_anon.pdf body contains '{last_first.group(0)}'")
 
     return errors
 
@@ -500,6 +517,7 @@ def run_self_test(base_tex: str) -> None:
         ("max_macro", "0.1438", "0.1400"),
         ("mb128_length", "445.7 bytes", "423.0 bytes"),
         ("replacement_pool", "109,153", "109,999"),
+        ("bioqa_partial", "20 of 25", "25 of 25"),
         ("anonymity_guard", "non-repeating", "Sherlock non-repeating"),
     ]
     caught = 0

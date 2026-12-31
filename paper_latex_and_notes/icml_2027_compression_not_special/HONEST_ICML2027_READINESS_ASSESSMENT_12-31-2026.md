@@ -16,7 +16,7 @@ An award paper would need a clear, surprising, well-powered finding that changes
 
 ## What Wave 4 changed
 
-Wave 3 left 0/25 training cells complete. Wave 4 validated 20/25 cells and the base against the frozen pool digest, software versions, token counts and evaluation arrays. No new registration was required because no new data were generated and no new final test was run. The existing [Experiment 25 registration](../../../experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/PREREG.md) remains the freeze. The ICML 2027 p-hacking form answer remains **Yes**.
+Wave 3 left 0/25 training cells complete. Wave 4 validated 20/25 cells and the base against the frozen pool digest, software versions, token counts and evaluation arrays. Wave 4 generated no new pool and ran no new final test, so the existing [Experiment 25 registration](../../../experiments/25_clean_margin_and_bioqa_transfer_start_30Dec2026/PREREG.md) remains the freeze. The ICML 2027 p-hacking form answer remains **Yes**.
 
 ## #1 blocker for the next wave
 

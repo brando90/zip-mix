@@ -4,7 +4,7 @@
 
 **Status:** RUNNING (started 12-30-2026 18:29 CST)
 
-**Last updated:** 12-31-2026 01:13 CST
+**Last updated:** 12-31-2026 01:22 CST
 
 In the descriptive reanalysis, the cheaper lexical selector met the chosen 0.005 nats/token loss tolerance on **one of two** targets. The Legal result still allows a useful compression benefit. The [registration](PREREG.md) at [daf1147](https://github.com/brando90/zip-mix/commit/daf1147) followed prior access to the unfiltered results and the primary Legal mask. This is an analysis of existing runs. The biomedical training study is separate.
 
@@ -51,13 +51,13 @@ The strict packed-block scan removed 242/44,405 MedMCQA chunks, 10/65,000 PubMed
 
 At 00:31 CST on 12-31-2026, [the census](results/census.json) recorded 20/25 training cells and 1/1 base evaluations complete. The five missing cells are `bioqa_50_dsir_tilt4x` on seeds 320–324. Five finite local batches started at 16:44 Pacific on 12-30-2026 on SNAP, host `mercury1`. The tmux sessions `zm25_320`, `zm25_321`, `zm25_322`, `zm25_323` and `zm25_324` own devices 4–8 respectively. These are direct foreground programs without Slurm job IDs or inference servers. Each batch logs its final process and device status. Active training must finish before release can be verified. No downstream contrast is computed from the incomplete set.
 
-The 20 completed cells passed the registered receipt checks: Qwen2.5-0.5B, Transformers 4.51.3, PyTorch 2.6.0+cu124, 29,999,104 tokens, zero repetition, and the frozen pool digest. The last-arm directories contain mixture records and no metrics files yet. At the 23:12 Pacific cutoff, logs showed step 914/1,831 on seeds 320, 321 and 323, and step 1,371/1,831 on seeds 322 and 324. Devices 4–8 remained at 98–100% utilization. Polling then stopped. The jobs release devices on exit. No server was started. New paid API spend was $0.00.
+The 20 completed cells passed the registered receipt checks: Qwen2.5-0.5B, Transformers 4.51.3, PyTorch 2.6.0+cu124, 29,999,104 tokens, zero repetition, and the frozen pool digest. The last-arm directories contain mixture records and no metrics files yet. The [progress receipt](results/batch_progress.csv) now holds the 23:12 Pacific cutoff rows, recovered from the still-present training logs, and a 23:17 Pacific harvest. At 23:12 Pacific the logs showed step 914/1,831 on seeds 320, 321 and 323, and step 1,371/1,831 on seeds 322 and 324. At 23:17 Pacific the logs showed step 1,371/1,831 on seeds 320, 321, 322 and 324, and step 914/1,831 on seed 323. Devices 4–8 remained at 99–100% utilization. Polling then stopped. The jobs release devices on exit. No server was started. New paid API spend was $0.00.
 
 The [training-only check](results/sanity.json) verified 25/25 schedules. The fixed-batch loss fell from 2.2004 to 0.1034 nats/token over 12 steps. Those weights were discarded. The manifest inherits the Experiment 23 preparation code name. This is the separately registered A4000 variant. No trained model comparison is available.
 
 The unmodified Qwen2.5-0.5B model scored **40.1717% biomedical** and **37.8130% general** macro accuracy. Higher is better. Equal-weight benchmark means use PubMedQA 587/1,000, MedMCQA 294/1,000 and MMLU biomedical 353/1,089, then ARC-Challenge 373/1,172 and HellaSwag 438/1,000. Held-out loss was 2.387016 nats/token on 1,024 target blocks and 2.374116 on 1,864 broad blocks, lower is better. This single base evaluation has no training-seed interval. [Metrics](results/runs/base_unmodified/metrics.json), [per-item correctness](results/runs/base_unmodified/downstream_preds.npz) and [per-block losses](results/runs/base_unmodified/heldout_nll.npz) reproduce the census locally.
 
-Run this on the training host to collect all finished cells without changing the training runs.
+Run this on the training host to collect finished cells without changing the training runs. Harvesting a partial set is safe because the registered analysis stays locked until 25 validated training cells and the base exist.
 
 ```bash
 cd "$HOME/zipmix_wave3_30Dec" || exit 1
@@ -67,5 +67,7 @@ export PYTHONDONTWRITEBYTECODE=1
 ```
 
 Copy the census and completed directories in `runs/` to the experiment results. Check each exit log, device occupancy and per-cell receipts. Keep any failed or missing runs in the denominator. Only 25 validated training cells and the base unlock the registered analysis. See [runbook](RUNBOOK.md).
+
+Light QA on 12-31-2026 found no partial-cell leakage. The [QA note](QA.md) records the wording and receipt fixes.
 
 **TLDR-end:** [zip-mix: Wave 4] Twenty of 25 biomedical training cells validated. The registered transfer tests stay locked until the last five cells finish.
