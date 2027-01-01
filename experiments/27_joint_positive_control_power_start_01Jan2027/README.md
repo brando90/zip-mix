@@ -2,6 +2,8 @@
 
 Experiment 27 estimates the probability of passing the full positive-control rule for a hypothetical validation comparison of 50% versus 5% uniform biomedical question share. This supplies the joint-gate calculation proposed by [Experiment 26](../26_train_val_calibration_start_31Dec2026/results.md) for prospective planning. See the [preregistration](PREREG.md), [findings](results.md) and [complete counts](power.csv).
 
+**01-01-2027 · Protocol deviation.** The [original simulator](simulate.py#L70-L85) draws independent item effects conditional on a seed effect shared by both sources. The [preregistration](PREREG.md#variance-and-sensitivity-assumptions) specified independent sources. In [the historical CSV](power.csv), `independent` describes different seed pairs and different items within a source. See the [separate sensitivity check](expt_v1/README.md) for independent source draws under both interpretations of the archived seed variance.
+
 ## Reproduce offline
 
 Run from the repository root. The reported run used Python 3.11, NumPy 2.2.6 and SciPy 1.16.3. The script takes the pinned aggregate census from Git history on standard input and emits one CSV. It uses the two archived Q0 interval widths after verifying the checksum of the input. The command requires the named Git object to be present locally. No private exports are arguments to the simulator.

@@ -8,7 +8,7 @@
 
 [Experiment 26](experiments/26_train_val_calibration_start_31Dec2026/PREREG.md) checks whether a clean, source- and compression-balanced validation split can support a future positive control for validation-guided training-data selection.
 
-[Experiment 27](experiments/27_joint_positive_control_power_start_01Jan2027/results.md) simulates whether the fixed positive-control rule could detect a prospective gain from changing the training-data mixture on the validation target.
+[Experiment 27](experiments/27_joint_positive_control_power_start_01Jan2027/results.md) simulates whether the fixed positive-control rule could detect a prospective gain from changing the training-data mixture on the validation target. Its original simulation shared seed effects across sources. See the [independent-source sensitivity check](experiments/27_joint_positive_control_power_start_01Jan2027/expt_v1/README.md) for the protocol deviation and its effect on power.
 
 ## Submission verdict on 12-31-2026
 
