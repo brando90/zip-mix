@@ -8,6 +8,8 @@
 
 [Experiment 26](experiments/26_train_val_calibration_start_31Dec2026/PREREG.md) checks whether a clean, source- and compression-balanced validation split can support a future positive control for validation-guided training-data selection.
 
+[Experiment 27](experiments/27_joint_positive_control_power_start_01Jan2027/PREREG.md) simulates whether the fixed positive-control rule could detect a prospective gain from changing the training-data mixture on the validation target.
+
 ## Submission verdict on 12-31-2026
 
 **ICML 2027 main track 5/10, hold. Target venue Transactions on Machine Learning Research (TMLR) 7/10 after revision. Award NO.** These scores are editorial judgments. The strongest contribution is the controlled comparison of example selection with domain reweighting. A claim that compression is generally unnecessary would go beyond the evidence. The 124M comparison covers two targets with five independent seeds per target. A hardware repeat reuses the Legal seeds. Experiment 25B missed its minimum gain, leaving selector advantages unresolved. The [12-31-2026 assessment](paper_latex_and_notes/icml_2027_compression_not_special/HONEST_ICML2027_READINESS_ASSESSMENT_12-31-2026.md) records this verdict. The [12-29-2026 assessment](paper_latex_and_notes/icml_2027_compression_not_special/HONEST_ICML2027_READINESS_ASSESSMENT_12-29-2026.md) records the earlier evidence.
